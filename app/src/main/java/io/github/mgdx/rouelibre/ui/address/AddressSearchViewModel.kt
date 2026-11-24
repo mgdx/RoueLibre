@@ -95,7 +95,12 @@ class AddressSearchViewModel(
     /** The screen's current state. */
     val state: StateFlow<AddressSearchUiState> = mutableState.asStateFlow()
 
-    private val typed = MutableStateFlow("")
+    /**
+     * The searches asked for, one after another, all run by the one pipeline in
+     * [init]: a keystroke and a re-run go the same way, so a later request
+     * always cancels an earlier one and no answer lands over a newer query.
+     */
+    private val requested = MutableStateFlow(SearchRequest(query = "", attempt = 0))
 
     init {
         // The index's availability is observed rather than read once, so an
@@ -120,7 +125,7 @@ class AddressSearchViewModel(
             // although it has been stable in practice for years; the 150 ms
             // debounce is a requirement of SPEC §4.3, not a comfort choice.
             @OptIn(FlowPreview::class)
-            typed.debounce(TYPING_PAUSE_MILLIS).collectLatest(::search)
+            requested.debounce(TYPING_PAUSE_MILLIS).collectLatest { search(it.query) }
         }
     }
 
@@ -139,11 +144,29 @@ class AddressSearchViewModel(
      * is left alone: the guard re-runs only a query the absence cancelled, and
      * no more than once — so the live signal and the way-back read cannot both
      * owe it, and a no-match query cannot flicker and rescan.
+     *
+     * The query is not searched here but asked of the typing pipeline again,
+     * under a new [SearchRequest.attempt]. Searched here, it would run outside
+     * `collectLatest`: a letter typed meanwhile would not cancel it, and its
+     * late answer would land over the newer query — stale rows, or a false
+     * "no match found" for a search still owed. And run from the caller's
+     * scope, a screen that went away mid-scan would leave the state searching
+     * for good, with nothing left to finish it. The search is owed from this
+     * instant, as for a keystroke ([onQueryChanged]).
      */
-    private suspend fun reRunPendingQuery() {
-        val state = mutableState.value
-        if (state.isSearching || state.queryAnswered || state.query.isBlank()) return
-        search(state.query)
+    private fun reRunPendingQuery() {
+        var owed: String? = null
+        mutableState.update { state ->
+            if (state.isSearching || state.queryAnswered || state.query.isBlank()) {
+                owed = null
+                state
+            } else {
+                owed = state.query
+                state.copy(isSearching = true)
+            }
+        }
+        val query = owed ?: return
+        requested.update { SearchRequest(query, it.attempt + 1) }
     }
 
     /**
@@ -162,7 +185,7 @@ class AddressSearchViewModel(
      * together; the re-run is idempotent ([AddressSearchUiState.queryAnswered]),
      * so the live signal and this return cannot owe the same query twice.
      */
-    suspend fun refreshIndexAvailability() {
+    fun refreshIndexAvailability() {
         val installed = isIndexInstalled()
         mutableState.update { it.copy(isIndexInstalled = installed) }
         if (installed) reRunPendingQuery()
@@ -195,7 +218,7 @@ class AddressSearchViewModel(
                 queryAnswered = false,
             )
         }
-        typed.value = query
+        requested.update { it.copy(query = query) }
     }
 
     private suspend fun search(query: String) {
@@ -248,6 +271,15 @@ class AddressSearchViewModel(
             ) as T
         }
     }
+
+    /**
+     * One search asked of the pipeline.
+     *
+     * @property query the query to search.
+     * @property attempt bumped to ask for the same query again: the pipeline
+     *   is a [StateFlow], which would let an equal request go by unheard.
+     */
+    private data class SearchRequest(val query: String, val attempt: Int)
 
     private companion object {
         /**

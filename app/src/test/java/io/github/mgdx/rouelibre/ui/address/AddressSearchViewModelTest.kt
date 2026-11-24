@@ -8,6 +8,7 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -44,10 +45,24 @@ class AddressSearchViewModelTest {
     /** The index's availability, as the storage screen re-emits it. */
     private val indexInstalled = MutableStateFlow(true)
 
-    private fun model() = AddressSearchViewModel(
-        isIndexInstalled = { indexInstalled.value },
+    /**
+     * The searches asked for, each answered when the test completes its own
+     * deferred: what tells an old query's late answer from a new one's.
+     */
+    private val asked = mutableMapOf<String, CompletableDeferred<Outcome<List<AddressResult>>>>()
+
+    private fun model(
+        installedOnDisk: () -> Boolean = { indexInstalled.value },
+        lookUp: suspend (String) -> Outcome<List<AddressResult>> = { pending.await() },
+    ) = AddressSearchViewModel(
+        isIndexInstalled = installedOnDisk,
         indexInstalled = indexInstalled,
-        lookUpAddresses = { pending.await() },
+        lookUpAddresses = lookUp,
+    )
+
+    /** A model whose every query waits on its own entry in [asked]. */
+    private fun modelAnsweringPerQuery() = model(
+        lookUp = { query -> asked.getOrPut(query) { CompletableDeferred() }.await() },
     )
 
     private fun answer(results: List<AddressResult>) {
@@ -228,7 +243,7 @@ class AddressSearchViewModelTest {
 
         // The way-back read asks the index directly, at once.
         indexInstalled.value = true
-        launch { viewModel.refreshIndexAvailability() }
+        viewModel.refreshIndexAvailability()
         advanceUntilIdle()
         assertTrue(viewModel.state.value.isIndexInstalled)
     }
@@ -254,7 +269,7 @@ class AddressSearchViewModelTest {
         // the flag and re-runs the cancelled query, so the empty list does not
         // read as "no match found" for a search that was never run.
         indexInstalled.value = true
-        launch { viewModel.refreshIndexAvailability() }
+        viewModel.refreshIndexAvailability()
         advanceUntilIdle()
 
         assertTrue(
@@ -300,12 +315,83 @@ class AddressSearchViewModelTest {
 
         // The way-back read must not re-owe the same query: a second scan would
         // flicker NoMatch → Searching → NoMatch and burn a full index scan.
-        launch { viewModel.refreshIndexAvailability() }
+        viewModel.refreshIndexAvailability()
         advanceUntilIdle()
         assertFalse(
             "an already-answered query must not be re-owed",
             viewModel.state.value.isSearching,
         )
+    }
+
+    @Test
+    fun `a re-run overtaken by typing does not answer for the new query`() = runTest(dispatcher) {
+        indexInstalled.value = false
+        val viewModel = modelAnsweringPerQuery()
+        viewModel.onQueryChanged("Rue de la Gare")
+        advanceUntilIdle()
+
+        // The index arrives: the cancelled query is re-run, and is in flight.
+        indexInstalled.value = true
+        advanceUntilIdle()
+        assertTrue("the re-run is under way", asked.containsKey("Rue de la Gare"))
+
+        // A letter is typed before it answers, and the new query is in flight.
+        viewModel.onQueryChanged("Rue de la Garenne")
+        advanceUntilIdle()
+        assertTrue(asked.containsKey("Rue de la Garenne"))
+
+        // The old query answers late, and with nothing: that must neither end
+        // the new search nor announce an absence for it.
+        asked.getValue("Rue de la Gare").complete(Outcome.Success(emptyList()))
+        advanceUntilIdle()
+        assertTrue(
+            "the new query is still owed",
+            viewModel.state.value.isSearching,
+        )
+        assertFalse(
+            "an old query's empty answer is not the new query's absence",
+            viewModel.state.value.hasNoMatch,
+        )
+
+        // Nor may an old query's rows stand for the new one.
+        asked.getValue("Rue de la Garenne").complete(Outcome.Success(listOf(RESULT)))
+        advanceUntilIdle()
+        assertEquals(listOf(RESULT), viewModel.state.value.results)
+        assertFalse(viewModel.state.value.isSearching)
+    }
+
+    @Test
+    fun `a re-run outlives the screen that asked for it`() = runTest(dispatcher) {
+        // As on the device: the live signal never tells the model, only the
+        // screen's read on return finds the index on disk.
+        var onDisk = false
+        indexInstalled.value = false
+        val viewModel = model(installedOnDisk = { onDisk })
+        viewModel.onQueryChanged("Rue de la Gare")
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.isSearching)
+
+        // The screen resumes from its own scope, asks, then goes away
+        // mid-scan — a rotation, or the home button.
+        onDisk = true
+        val screen = launch {
+            viewModel.refreshIndexAvailability()
+            awaitCancellation()
+        }
+        advanceUntilIdle()
+        assertTrue("the return re-owes the query", viewModel.state.value.isSearching)
+        screen.cancel()
+        advanceUntilIdle()
+
+        // The search finishes all the same, instead of leaving the screen
+        // searching until the next keystroke.
+        answer(listOf(RESULT))
+        advanceUntilIdle()
+        assertFalse(
+            "a search must not stay owed once its screen has gone",
+            viewModel.state.value.isSearching,
+        )
+        assertEquals(listOf(RESULT), viewModel.state.value.results)
     }
 
     private companion object {
