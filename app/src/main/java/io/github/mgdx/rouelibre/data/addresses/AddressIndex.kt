@@ -22,6 +22,8 @@ import io.github.mgdx.rouelibre.core.geo.distanceInMetresTo
 import io.github.mgdx.rouelibre.data.datasets.DatasetStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -83,6 +85,19 @@ class AddressIndex(
 
     /** True if the index is installed on the device. */
     fun isInstalled(): Boolean = datasetStore.fileOf(DatasetKind.Addresses) != null
+
+    /**
+     * The address index's availability, re-emitted on every change to the
+     * installed sets.
+     *
+     * A flow rather than a read: an index installed while the search screen sits
+     * behind the storage screen must reach it on the way back without the two
+     * telling one another. The storage screen re-emits it there, and this is the
+     * same signal it observes (SPEC §4.3). The one-shot [isInstalled] is kept
+     * beside it for the per-query guard, where the answer is needed at once.
+     */
+    val isIndexInstalled: Flow<Boolean> =
+        datasetStore.installed.map { it[DatasetKind.Addresses] != null }
 
     /**
      * Looks up an address.
