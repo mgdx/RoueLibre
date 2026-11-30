@@ -58,7 +58,10 @@ class MainMapFramingTest {
 
     @Test
     fun `the opening framing is the position at the street's zoom`() {
-        assertEquals(Framing(IN_LILLE, USER_POSITION_ZOOM), openingFraming(IN_LILLE, DEFAULTS))
+        assertEquals(
+            Framing(IN_LILLE, USER_POSITION_ZOOM),
+            openingFraming(Framing(IN_LILLE, USER_POSITION_ZOOM), DEFAULTS),
+        )
     }
 
     @Test
@@ -70,7 +73,12 @@ class MainMapFramingTest {
     @Test
     fun `a framing handed over inside the city is opened on`() {
         val street = Framing(IN_LILLE, 17.5)
-        assertEquals(street, framingToOpenOn(street, LILLE, DEFAULTS) { LILLE_CENTRE })
+        assertEquals(
+            street,
+            framingToOpenOn(street, LILLE, DEFAULTS) {
+                Framing(LILLE_CENTRE, USER_POSITION_ZOOM)
+            },
+        )
     }
 
     @Test
@@ -83,7 +91,9 @@ class MainMapFramingTest {
     fun `a framing handed over from another city gives way to the opening one`() {
         assertEquals(
             Framing(IN_LILLE, USER_POSITION_ZOOM),
-            framingToOpenOn(Framing(IN_PARIS, 17.5), LILLE, DEFAULTS) { IN_LILLE },
+            framingToOpenOn(Framing(IN_PARIS, 17.5), LILLE, DEFAULTS) {
+                Framing(IN_LILLE, USER_POSITION_ZOOM)
+            },
         )
         assertEquals(
             Framing(LILLE_CENTRE, 12.5),

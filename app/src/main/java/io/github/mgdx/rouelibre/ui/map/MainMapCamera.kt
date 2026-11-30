@@ -75,15 +75,15 @@ internal class MainMapCamera(
      * the city; otherwise the one handed over, if that suits it; otherwise the
      * opening one.
      *
-     * @param positionToOpenOn the position the system already holds, inside
-     *   the city — asked for only when nothing remembered suits, since that is
-     *   the only case it is used in.
+     * @param framingOnPosition the framing on the position the system already
+     *   holds, inside the city — asked for only when nothing remembered suits,
+     *   since that is the only case it is used in.
      */
     fun open(
         view: MapView,
         map: MapLibreMap,
         configuration: CityConfiguration,
-        positionToOpenOn: () -> Coordinates?,
+        framingOnPosition: () -> Framing?,
     ) {
         val remembered = lastCamera?.takeIf {
             rememberedFramingSuits(it.target?.toCoordinates(), configuration.boundingBox)
@@ -93,7 +93,7 @@ internal class MainMapCamera(
                 handedOver(),
                 configuration.boundingBox,
                 configuration.map,
-                positionToOpenOn,
+                framingOnPosition,
             ).toCameraPosition()
         holdOverServedArea(view, map, configuration)
     }

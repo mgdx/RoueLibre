@@ -13,7 +13,11 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
  * holds, and how much of the map a city reaching the screen rebuilds.
  */
 
-/** The zoom the map settles at on the user's position. */
+/**
+ * The zoom the map settles at on the user's position, when the fix is precise:
+ * a coarser one is framed wider, so that its uncertainty circle shows whole
+ * (see `zoomShowingUncertainty`).
+ */
 internal const val USER_POSITION_ZOOM = 16.0
 
 /** The zoom the map settles at on a found address: the street. */
@@ -60,15 +64,12 @@ internal fun opensOnThePosition(position: Coordinates, servedArea: BoundingBox?)
  * Without one, the configured centring stands — never a position obtained
  * without the user's knowledge (SPEC §10).
  *
- * @param position the position to open on, already found to be inside the
- *   city by [opensOnThePosition], or `null`.
+ * @param onPosition the framing on the position to open on, already found to
+ *   be inside the city by [opensOnThePosition], its zoom already backed off
+ *   for a coarse fix — or `null`.
  */
-internal fun openingFraming(position: Coordinates?, defaults: MapDefaults): Framing =
-    if (position != null) {
-        Framing(position, USER_POSITION_ZOOM)
-    } else {
-        Framing(defaults.centre, defaults.defaultZoom)
-    }
+internal fun openingFraming(onPosition: Framing?, defaults: MapDefaults): Framing =
+    onPosition ?: Framing(defaults.centre, defaults.defaultZoom)
 
 /**
  * The framing a map opens on when it remembers nothing of its own.
@@ -81,16 +82,17 @@ internal fun openingFraming(position: Coordinates?, defaults: MapDefaults): Fram
  *
  * @param handedOver the framing passed by whoever opened the map, `null`
  *   when there is none.
- * @param position the position to open on, asked for only when the handed
- *   framing does not hold — that is the only case it is used in.
+ * @param onPosition the framing on the position to open on, asked for only
+ *   when the handed framing does not hold — that is the only case it is used
+ *   in.
  */
 internal fun framingToOpenOn(
     handedOver: Framing?,
     servedArea: BoundingBox?,
     defaults: MapDefaults,
-    position: () -> Coordinates?,
+    onPosition: () -> Framing?,
 ): Framing = handedOver?.takeIf { rememberedFramingSuits(it.target, servedArea) }
-    ?: openingFraming(position(), defaults)
+    ?: openingFraming(onPosition(), defaults)
 
 /** How much of the main map a city reaching the screen rebuilds. */
 internal enum class MapRebuild {

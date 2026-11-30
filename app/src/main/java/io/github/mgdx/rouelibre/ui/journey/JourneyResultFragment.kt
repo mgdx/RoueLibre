@@ -32,6 +32,7 @@ import io.github.mgdx.rouelibre.ui.map.UserPositionDisplay
 import io.github.mgdx.rouelibre.ui.map.UserPositionMarker
 import io.github.mgdx.rouelibre.ui.map.UserPositionOnMap
 import io.github.mgdx.rouelibre.ui.map.liesOutside
+import io.github.mgdx.rouelibre.ui.map.zoomShowingUncertaintyIn
 import io.github.mgdx.rouelibre.ui.withBikeFleet
 import io.github.mgdx.rouelibre.ui.withFleet
 import io.github.mgdx.rouelibre.ui.withFreeDocksShown
@@ -549,7 +550,8 @@ class JourneyResultFragment : Fragment() {
     }
 
     /**
-     * Brings the map down onto the walker, as close as the tiles allow.
+     * Brings the map down onto the walker, as close as the tiles allow — or
+     * as close as keeps a coarse fix's uncertainty circle whole on the screen.
      *
      * On this screen the map is small and framed on the whole journey: getting
      * back to where one actually stands, at the closest zoom, is what tells the
@@ -589,10 +591,11 @@ class JourneyResultFragment : Fragment() {
                 return@launch
             }
             val map = mapLibreMap ?: return@launch
+            val mapView = binding?.map ?: return@launch
             map.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(
                     LatLng(position.latitude, position.longitude),
-                    map.maxZoomLevel,
+                    fix.zoomShowingUncertaintyIn(mapView, map.maxZoomLevel),
                 ),
             )
         }
