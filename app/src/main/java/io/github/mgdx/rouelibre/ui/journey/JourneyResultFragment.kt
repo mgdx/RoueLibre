@@ -550,8 +550,9 @@ class JourneyResultFragment : Fragment() {
     }
 
     /**
-     * Brings the map down onto the walker, as close as the tiles allow — or
-     * as close as keeps a coarse fix's uncertainty circle whole on the screen.
+     * Brings the map down onto the walker, at the map's closest zoom — one
+     * step past the tiles' own, see [JourneyTrackOnMap.limitTo] — or as close
+     * as keeps a coarse fix's uncertainty circle whole on the screen.
      *
      * On this screen the map is small and framed on the whole journey: getting
      * back to where one actually stands, at the closest zoom, is what tells the
