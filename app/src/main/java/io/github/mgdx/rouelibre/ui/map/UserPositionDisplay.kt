@@ -31,7 +31,8 @@ import org.maplibre.android.style.sources.GeoJsonSource
  *
  * When the fixes stop coming — the device under a roof, location switched
  * off — the point greys at the age [isStaleAt] sets rather than keep
- * asserting a position nobody is measuring (SPEC §7.1). The age is measured
+ * asserting a position nobody is measuring, and its circle of uncertainty
+ * goes with its ink (SPEC §7.1). The age is measured
  * on the fix's own forward-only clock, so a point restored after a rebuild
  * of the view comes back already grey when it deserves to.
  *
@@ -126,7 +127,7 @@ class UserPositionDisplay(
     private fun draw(fix: PositionFix?, stale: Boolean) {
         drawn = fix
         positionSource.setGeoJson(UserPositionMarker.featureFor(fix, stale))
-        accuracySource.setGeoJson(UserPositionMarker.accuracyFeatureFor(fix))
+        accuracySource.setGeoJson(UserPositionMarker.accuracyFeatureFor(fix, stale))
     }
 
     companion object {

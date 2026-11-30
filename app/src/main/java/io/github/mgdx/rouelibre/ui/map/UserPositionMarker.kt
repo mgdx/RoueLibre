@@ -29,7 +29,8 @@ import org.maplibre.geojson.Polygon
  * Under the disc, a translucent grey circle as wide as the fix's announced
  * accuracy, drawn only when that accuracy is too coarse to be trusted on its
  * own (SPEC §7.1). The disc alone has the same size at eight metres as at
- * eight hundred, and reads as a certainty in both cases.
+ * eight hundred, and reads as a certainty in both cases. A stale fix has no
+ * circle: there is no measurement left whose doubt it could show.
  *
  * Between the two, a cone peeking out from under the disc says which way the
  * walker is moving, and only while the satellites measure it: standing
@@ -157,8 +158,17 @@ object UserPositionMarker {
         return FeatureCollection.fromFeatures(listOf(point))
     }
 
-    /** The circle's contents: the ring around the position, or nothing. */
-    fun accuracyFeatureFor(fix: PositionFix?): FeatureCollection {
+    /**
+     * The circle's contents: the ring around the position, or nothing.
+     *
+     * @param stale whether the fix is only where the device was last seen —
+     *   the circle is then withheld, as the cone is in [featureFor]: it says
+     *   how wide a measurement's doubt is, and nobody is measuring any more.
+     *   Left full and tinted, a circle eighty metres wide would go on
+     *   asserting a live measurement beside a disc gone grey.
+     */
+    fun accuracyFeatureFor(fix: PositionFix?, stale: Boolean = false): FeatureCollection {
+        if (stale) return FeatureCollection.fromFeatures(emptyList())
         val circle = fix?.uncertaintyCircle() ?: return FeatureCollection.fromFeatures(emptyList())
         val ring = circle.map { Point.fromLngLat(it.longitude, it.latitude) }
         return FeatureCollection.fromFeatures(
