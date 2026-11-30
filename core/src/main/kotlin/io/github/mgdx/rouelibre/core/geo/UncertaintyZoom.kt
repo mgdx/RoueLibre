@@ -24,6 +24,11 @@ import kotlin.math.min
  * a floor set any closer would bring back the very circle wider than the
  * screen this exists to avoid.
  *
+ * A view not yet measured, or a density that is no density, also keeps
+ * [usualZoom]: with no room to fit the circle in there is no zoom to work out,
+ * and the logarithm of nothing would hand the camera an infinity. The caller
+ * is the one to measure the screen instead when it can.
+ *
  * @param usualZoom the zoom the caller would settle at on a precise fix.
  * @param viewportShortSidePixels the smaller of the map view's two dimensions,
  *   in physical pixels: the circle has to fit across both.
