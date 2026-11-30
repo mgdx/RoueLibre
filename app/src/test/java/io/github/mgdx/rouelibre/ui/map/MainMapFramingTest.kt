@@ -3,8 +3,10 @@ package io.github.mgdx.rouelibre.ui.map
 import io.github.mgdx.rouelibre.core.config.MapDefaults
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
+import io.github.mgdx.rouelibre.core.geo.PositionFix
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,7 +59,35 @@ class MainMapFramingTest {
     }
 
     @Test
-    fun `the opening framing is the position at the street's zoom`() {
+    fun `a precise fix inside the city is framed at the street's zoom`() {
+        assertEquals(
+            Framing(IN_LILLE, USER_POSITION_ZOOM),
+            framingOnFix(fix(6.0), LILLE, PHONE_SHORT_SIDE_PIXELS, PHONE_DENSITY),
+        )
+    }
+
+    /**
+     * The Fairphone 3 given "approximate" location "only this time": framed
+     * street by street, its circle was wider than the screen. 360 dp across,
+     * the circle in three fifths of it: log2(78 271.52 · cos 50.63° · 216 /
+     * 2 000) = 12.39.
+     */
+    @Test
+    fun `a fix a kilometre wide is framed wide enough for its circle`() {
+        val framing = framingOnFix(fix(1_000.0), LILLE, PHONE_SHORT_SIDE_PIXELS, PHONE_DENSITY)
+        assertEquals(IN_LILLE, framing?.target)
+        assertEquals(12.39, framing!!.zoom, 0.01)
+    }
+
+    @Test
+    fun `a fix outside the city is framed on nothing`() {
+        val inParis = PositionFix(IN_PARIS, 6.0, 1_000L)
+        assertNull(framingOnFix(inParis, LILLE, PHONE_SHORT_SIDE_PIXELS, PHONE_DENSITY))
+        assertNull(framingOnFix(fix(6.0), null, PHONE_SHORT_SIDE_PIXELS, PHONE_DENSITY))
+    }
+
+    @Test
+    fun `the opening framing is the one on the position, when there is one`() {
         assertEquals(
             Framing(IN_LILLE, USER_POSITION_ZOOM),
             openingFraming(Framing(IN_LILLE, USER_POSITION_ZOOM), DEFAULTS),
@@ -165,6 +195,13 @@ class MainMapFramingTest {
         val IN_LILLE = Coordinates(50.63, 3.06)
         val IN_PARIS = Coordinates(48.8566, 2.3522)
         val DEFAULTS = MapDefaults(LILLE_CENTRE, defaultZoom = 12.5, minZoom = 10, maxZoom = 16)
+
+        /** A phone 360 dp across at a density of 3, as the Fairphone 3. */
+        const val PHONE_SHORT_SIDE_PIXELS = 1_080.0
+        const val PHONE_DENSITY = 3.0
+
+        fun fix(accuracyMetres: Double) = PositionFix(IN_LILLE, accuracyMetres, 1_000L)
+
         const val TILES_V1 = "/data/vlille/tiles-aaaa.mbtiles"
         const val TILES_V2 = "/data/vlille/tiles-bbbb.mbtiles"
         const val TILES_VELIB = "/data/velib/tiles-cccc.mbtiles"

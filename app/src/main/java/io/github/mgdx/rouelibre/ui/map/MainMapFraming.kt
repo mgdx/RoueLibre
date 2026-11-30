@@ -3,6 +3,8 @@ package io.github.mgdx.rouelibre.ui.map
 import io.github.mgdx.rouelibre.core.config.MapDefaults
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
+import io.github.mgdx.rouelibre.core.geo.PositionFix
+import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
 
 /**
  * The choices the main map makes about where it looks, apart from the camera
@@ -57,6 +59,31 @@ internal fun opensOnThePosition(position: Coordinates, servedArea: BoundingBox?)
     servedArea?.let { position in it } == true
 
 /**
+ * The framing on a fix the map may open on, or `null` when it may not.
+ *
+ * Only a fix inside the served city, for the reason [opensOnThePosition]
+ * gives. Its zoom is the street's for a precise fix and wider for a coarse
+ * one, so that the uncertainty circle shows whole: a fix a kilometre off
+ * framed street by street leaves nothing of its circle on the screen but a
+ * darkened map, and reads as a position known to the metre.
+ *
+ * @param held the fix the point is drawn on — the better one already held, if
+ *   any, rather than the one the system has just handed over.
+ * @param viewportShortSidePixels the smaller of the map view's dimensions.
+ * @param pixelsPerDp the screen density.
+ */
+internal fun framingOnFix(
+    held: PositionFix,
+    servedArea: BoundingBox?,
+    viewportShortSidePixels: Double,
+    pixelsPerDp: Double,
+): Framing? {
+    if (!opensOnThePosition(held.coordinates, servedArea)) return null
+    val zoom = held.zoomShowingUncertainty(USER_POSITION_ZOOM, viewportShortSidePixels, pixelsPerDp)
+    return Framing(held.coordinates, zoom)
+}
+
+/**
  * How the map is framed when nothing is remembered.
  *
  * On the user's position when it is already known, since that is what they
@@ -65,8 +92,8 @@ internal fun opensOnThePosition(position: Coordinates, servedArea: BoundingBox?)
  * without the user's knowledge (SPEC §10).
  *
  * @param onPosition the framing on the position to open on, already found to
- *   be inside the city by [opensOnThePosition], its zoom already backed off
- *   for a coarse fix — or `null`.
+ *   be inside the city, its zoom already backed off for a coarse fix — see
+ *   [framingOnFix] — or `null`.
  */
 internal fun openingFraming(onPosition: Framing?, defaults: MapDefaults): Framing =
     onPosition ?: Framing(defaults.centre, defaults.defaultZoom)

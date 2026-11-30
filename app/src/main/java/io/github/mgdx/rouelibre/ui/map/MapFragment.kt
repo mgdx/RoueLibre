@@ -557,9 +557,12 @@ class MapFragment : Fragment() {
         // user guessing which point it settled on.
         // Framed on the fix held, which is where the point will be drawn: a
         // better one may already be held from before the view was rebuilt.
-        val held = userPosition.remember(here)
-        if (!opensOnThePosition(held.coordinates, configuration.boundingBox)) return null
-        return Framing(held.coordinates, held.zoomShowingUncertaintyIn(view, USER_POSITION_ZOOM))
+        return framingOnFix(
+            userPosition.remember(here),
+            configuration.boundingBox,
+            view.shortSidePixels().toDouble(),
+            view.pixelsPerDp(),
+        )
     }
 
     /**
