@@ -111,7 +111,10 @@ class DeviceLocationTest {
         // The system may accept the provider and still hand nothing back:
         // the location permission is then missing, or only granted to a
         // process in the foreground that this one is not.
-        manager.setTestProviderLocation(LocationManager.GPS_PROVIDER, lille)
+        // The probe is aged: a fresh one would sit for ten seconds in the
+        // cache `current` serves from, and the system keeps the newest last
+        // position, so no older point published afterwards could replace it.
+        manager.setTestProviderLocation(LocationManager.GPS_PROVIDER, aged(lille))
         assumeTrue(
             "grant the location permission and keep the screen unlocked",
             manager.getLastKnownLocation(LocationManager.GPS_PROVIDER) != null,
