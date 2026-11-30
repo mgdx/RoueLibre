@@ -134,6 +134,32 @@ public val PositionFix.staleAtMillis: Long
     get() = takenAtMillis + STALE_AGE_MILLIS
 
 /**
+ * True when this fix still answers "where am I now?" at [nowMillis].
+ *
+ * What a press of "locate me" may be given (SPEC §7.1), whether the fix comes
+ * from a provider's cache or from a listener: the system hands a new listener
+ * the last position it holds, a minute old as readily as a second, and that
+ * replay must not pass for the fix the press asked for.
+ *
+ * Ten seconds: two presses of the button in a row spare the radios a second
+ * fix, and nobody has gone anywhere in between. The shortest of the ages the
+ * position works with — a third of the [improvesOn] arbitration, a sixth of
+ * the [isStaleAt] greying, a twelfth of the two minutes a position already
+ * known keeps serving as a fallback — since it is the only one that claims to
+ * describe the present rather than the recent past.
+ *
+ * A fix stamped after [nowMillis] is current: the clock it is read on only
+ * goes forward, so such a stamp can only come from a provider converting a
+ * wall-clock time the system has since moved back, and it has just been
+ * delivered — it says nothing old.
+ *
+ * @param nowMillis the present instant, on the same forward-only clock the
+ *   fix was stamped with.
+ */
+public fun PositionFix.isCurrentAt(nowMillis: Long): Boolean =
+    nowMillis - takenAtMillis <= CURRENT_AGE_MILLIS
+
+/**
  * True when the fix is accurate enough to stop waiting for a better one.
  *
  * Twenty-five metres: the width of a boulevard with its pavements. Below that,
@@ -143,6 +169,9 @@ public val PositionFix.staleAtMillis: Long
  */
 public val PositionFix.isPreciseEnough: Boolean
     get() = accuracyMetres?.let { it <= PRECISE_ENOUGH_METRES } == true
+
+/** How old a fix may be and still answer "where am I now?". */
+public const val CURRENT_AGE_MILLIS: Long = 10_000L
 
 /** How old the displayed point has to be for any fresh fix to replace it. */
 private const val SUPERSEDING_AGE_MILLIS = 30_000L

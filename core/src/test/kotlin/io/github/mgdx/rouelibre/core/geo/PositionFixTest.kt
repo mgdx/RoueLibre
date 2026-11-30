@@ -100,6 +100,25 @@ class PositionFixTest {
     }
 
     @Test
+    fun `a fix taken seconds ago answers where one is now`() {
+        val taken = fix(10_000, 12.0)
+        assertTrue(taken.isCurrentAt(10_000))
+        assertTrue(taken.isCurrentAt(20_000))
+        assertFalse(taken.isCurrentAt(20_001))
+    }
+
+    @Test
+    fun `a fix replayed a minute after it was taken does not`() {
+        assertFalse(fix(10_000, 12.0).isCurrentAt(70_000))
+    }
+
+    @Test
+    fun `a fix stamped after the present instant is current`() {
+        // A wall-clock time converted after the clock was set back.
+        assertTrue(fix(10_000, 12.0).isCurrentAt(4_000))
+    }
+
+    @Test
     fun `a fix stops passing for the present position after a minute`() {
         val taken = fix(10_000, 9.0)
         assertFalse(taken.isStaleAt(69_999))

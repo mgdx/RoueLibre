@@ -10,9 +10,11 @@ import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import io.github.mgdx.rouelibre.core.geo.CURRENT_AGE_MILLIS
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.improvesOn
+import io.github.mgdx.rouelibre.core.geo.isCurrentAt
 import io.github.mgdx.rouelibre.core.geo.isPreciseEnough
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -178,6 +180,10 @@ class DeviceLocation(private val context: Context) {
             val offered = fixes(manager, providers, NO_INTERVAL)
                 .filterIsInstance<ProviderEvent.Located>()
             offered.collect { (fix) ->
+                // A new listener is handed the last position the system
+                // holds, however old: a minute-old fix replayed this way
+                // was being served as the answer to the press.
+                if (!fix.isCurrentAt(SystemClock.elapsedRealtime())) return@collect
                 if (!fix.improvesOn(best)) return@collect
                 best = fix
                 if (fix.isPreciseEnough) {
@@ -369,14 +375,8 @@ class DeviceLocation(private val context: Context) {
         /** Past this, a position no longer says where we are. */
         private val MAXIMUM_AGE: Duration = Duration.ofMinutes(2)
 
-        /**
-         * Past this, a position already known is no answer to "where am I?".
-         *
-         * Ten seconds: enough for two presses of the button in a row to spare
-         * the radios a second fix, too short for the user to have gone
-         * anywhere in between.
-         */
-        private val CACHE_MAXIMUM_AGE: Duration = Duration.ofSeconds(10)
+        /** Past this, a position already known is no answer to "where am I?". */
+        private val CACHE_MAXIMUM_AGE: Duration = Duration.ofMillis(CURRENT_AGE_MILLIS)
 
         /** The delay past which we give up on obtaining a fix. */
         private val REQUEST_TIMEOUT: Duration = Duration.ofSeconds(10)
