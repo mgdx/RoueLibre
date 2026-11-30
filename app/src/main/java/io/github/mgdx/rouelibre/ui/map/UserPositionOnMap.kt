@@ -43,17 +43,10 @@ internal class UserPositionOnMap(
 ) {
 
     /**
-     * The last fix shown, held in memory for the life of the screen only.
-     *
-     * It survives a rebuild of the view — going through the list and coming
-     * back, or a rotation, must not make the point vanish until the next
-     * fix — and nothing else: it is written nowhere (SPEC §2, C3).
-     *
-     * The fix and not its coordinates alone: the circle of uncertainty has to
-     * come back with the point it belongs to.
+     * The point shown, and the decisions about it — see [ShownPoint]. It lives
+     * as long as the fragment, so it survives a rebuild of the view.
      */
-    var lastKnown: PositionFix? = null
-        private set
+    private val point = ShownPoint { fix -> display()?.show(fix) }
 
     /**
      * Whether the point may follow the device: the permission as it stands.
@@ -150,7 +143,7 @@ internal class UserPositionOnMap(
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 permitted.collectLatest { allowed ->
                     if (!allowed) return@collectLatest
-                    container.deviceLocation.positions().collect(::show)
+                    container.deviceLocation.positions().collect(point::receive)
                 }
             }
         }
@@ -161,33 +154,32 @@ internal class UserPositionOnMap(
      *
      * It may have been granted, or withdrawn, from the Android settings while
      * the application was away: the point starts or stops following on the way
-     * back, without a detour through the button.
+     * back, without a detour through the button. Withdrawn, it also takes the
+     * point off the map: stopping the following alone left it standing.
      */
     fun readPermission() {
-        permitted.value = container.deviceLocation.isPermitted()
+        val allowed = container.deviceLocation.isPermitted()
+        point.permissionRead(allowed)
+        permitted.value = allowed
     }
 
     /**
-     * Draws the point and, when the fix is a coarse one, the circle around it.
+     * Draws what "locate me" found — see [ShownPoint.located].
      *
-     * Point and circle move together, and they glide rather than jump — see
-     * [UserPositionDisplay].
+     * @return the fix to frame the map on, `null` when nothing was found.
      */
-    fun show(fix: PositionFix) {
-        lastKnown = fix
-        display()?.show(fix)
-    }
+    fun showLocated(fix: PositionFix?): PositionFix? =
+        point.located(fix, container.deviceLocation.isAvailable())
 
     /** Draws the last fix again, after the style it was drawn in went. */
     fun showLastKnown() {
-        display()?.show(lastKnown)
+        point.redraw()
     }
 
     /**
-     * Holds a fix without drawing it — the map is about to be framed on it, and
-     * the style it will be drawn into is not there yet.
+     * Holds a fix without drawing it — see [ShownPoint.remember].
+     *
+     * @return the fix to frame the map on.
      */
-    fun remember(fix: PositionFix) {
-        lastKnown = fix
-    }
+    fun remember(fix: PositionFix): PositionFix = point.remember(fix)
 }

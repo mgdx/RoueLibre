@@ -9,6 +9,7 @@ import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.improvesOn
@@ -21,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -120,26 +122,30 @@ class DeviceLocation(private val context: Context) {
      * shows nothing. Providers switched off do not end it: it stays subscribed
      * to them, silently and at no cost, so the point appears the moment
      * location is switched on rather than at the next rebuild of the screen.
+     * But they are not passed over in silence either: location switched off is
+     * reported as such, since a silence reads as a device under a roof and
+     * would leave the last point standing (SPEC §7.1).
      *
-     * @return the last known fix first, when there is a fresh one, then every
-     *   fix that improves on the one being shown. The fixes whole: the map
-     *   draws the accuracy they announce around the point (SPEC §7.1).
+     * What is emitted is decided by [Following]; see there.
+     *
+     * @return [LocationReading.LocationOff] first when location is off,
+     *   otherwise the last known fix when there is a fresh one; then every fix
+     *   that improves on the one being shown, and every switching off of
+     *   location. The fixes whole: the map draws the accuracy they announce
+     *   around the point (SPEC §7.1).
      */
-    fun positions(): Flow<PositionFix> = flow {
+    fun positions(): Flow<LocationReading> = flow {
         val manager = locationManager?.takeIf { isPermitted() } ?: return@flow
         val providers = presentProviders(manager)
         if (providers.isEmpty()) return@flow
 
-        // What the system already holds, straight away: waiting for the first
-        // fix would leave the map without a point for several seconds while
-        // one is perfectly well known.
-        var shown: PositionFix? = lastKnownFix(MAXIMUM_AGE)
-        shown?.let { emit(it) }
+        val locationOn = isLocationOn(manager)
+        var step = Following.start(locationOn, if (locationOn) lastKnownFix(MAXIMUM_AGE) else null)
+        step.emitted?.let { emit(it) }
 
-        fixes(manager, providers, FOLLOW_INTERVAL).collect { fix ->
-            if (!fix.improvesOn(shown)) return@collect
-            shown = fix
-            emit(fix)
+        fixes(manager, providers, FOLLOW_INTERVAL).collect { event ->
+            step = step.state.next(event, isLocationOn(manager))
+            step.emitted?.let { emit(it) }
         }
     }
 
@@ -169,7 +175,9 @@ class DeviceLocation(private val context: Context) {
         val listening = launch {
             val subscription = this
             var refinement: Job? = null
-            fixes(manager, providers, NO_INTERVAL).collect { fix ->
+            val offered = fixes(manager, providers, NO_INTERVAL)
+                .filterIsInstance<ProviderEvent.Located>()
+            offered.collect { (fix) ->
                 if (!fix.improvesOn(best)) return@collect
                 best = fix
                 if (fix.isPreciseEnough) {
@@ -192,7 +200,8 @@ class DeviceLocation(private val context: Context) {
     }
 
     /**
-     * The fixes reported by [providers], as they come and unsorted.
+     * The fixes reported by [providers], as they come and unsorted, and the
+     * providers being switched on and off.
      *
      * A listener per subscription, and one subscription per provider: the
      * caller arbitrates between them, this only carries them.
@@ -219,17 +228,21 @@ class DeviceLocation(private val context: Context) {
         manager: LocationManager,
         providers: List<String>,
         minimumInterval: Duration,
-    ): Flow<PositionFix> = callbackFlow {
+    ): Flow<ProviderEvent> = callbackFlow {
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                trySend(location.toFix())
+                trySend(ProviderEvent.Located(location.toFix()))
             }
 
             // Mandatory before API 30, where their default implementations do
             // not exist yet.
-            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderEnabled(provider: String) {
+                trySend(ProviderEvent.Enabled)
+            }
 
-            override fun onProviderDisabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) {
+                trySend(ProviderEvent.Disabled)
+            }
 
             @Deprecated("Removed in API 29, but required by the interface before it.")
             override fun onStatusChanged(
@@ -275,6 +288,10 @@ class DeviceLocation(private val context: Context) {
             .sortedBy { it.takenAtMillis }
             .fold(null as PositionFix?) { best, fix -> if (fix.improvesOn(best)) fix else best }
     }
+
+    /** Whether location is switched on for the device as a whole. */
+    private fun isLocationOn(manager: LocationManager): Boolean =
+        runCatching { LocationManagerCompat.isLocationEnabled(manager) }.getOrDefault(false)
 
     private fun enabledProviders(manager: LocationManager): List<String> =
         USABLE_PROVIDERS.filter { provider ->

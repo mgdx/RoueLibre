@@ -559,17 +559,18 @@ class JourneyResultFragment : Fragment() {
             // A first fix can take several seconds indoors. Disabling the
             // button meanwhile avoids suggesting the press was lost.
             binding?.locateMe?.isEnabled = false
-            val fix = try {
+            val located = try {
                 container.deviceLocation.current()
             } finally {
                 binding?.locateMe?.isEnabled = true
             }
-            if (fix == null) {
+            // The point shown, rather than the fix found: an older, wider
+            // fix does not take the place of a better one already on the map.
+            val fix = userPosition.showLocated(located) ?: run {
                 showMessage(getString(R.string.map_location_unavailable))
                 return@launch
             }
             val position = fix.coordinates
-            userPosition.show(fix)
             // Outside the served area the camera cannot follow — it is penned
             // inside the city's box — and it would settle at the edge nearest
             // the user, passing that off as where they stand. This screen shows
