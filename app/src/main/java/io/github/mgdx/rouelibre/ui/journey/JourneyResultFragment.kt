@@ -526,6 +526,8 @@ class JourneyResultFragment : Fragment() {
             UserPositionMarker.registerImage(requireContext(), style)
             style.addLayer(UserPositionMarker.bearingLayer())
             style.addLayer(UserPositionMarker.layer(requireContext()))
+            // Nothing to cancel first: this screen sets its style once per
+            // view, and onDestroyView cancels the display with the view.
             userPositionDisplay = UserPositionDisplay(userPoint, userAccuracy)
             userPosition.showLastKnown()
 

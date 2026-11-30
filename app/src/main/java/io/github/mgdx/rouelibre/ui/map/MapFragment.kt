@@ -101,8 +101,17 @@ class MapFragment : Fragment() {
     private var binding: FragmentMapBinding? = null
     private var mapLibreMap: MapLibreMap? = null
 
-    /** The sources of the style in place, which go with it. */
-    private var layers: MainMapLayers? = null
+    /**
+     * The sources of the style in place, which go with it.
+     *
+     * Replaced or cleared, the old ones are released on the spot: the point's
+     * pending greying or glide stops, and the searched point, whose source
+     * [MainMapLayers.addTo] installed beside them, lets go of its own.
+     */
+    private var layers: MainMapLayers? by PerStyle {
+        it.userPosition.cancel()
+        pickedPlace.detach()
+    }
     private var styleLoaded = false
 
     /**
@@ -504,6 +513,11 @@ class MapFragment : Fragment() {
      * they go with it and have to be added to the new one.
      */
     private fun applyStyle(map: MapLibreMap, tiles: File) {
+        // The old layers' sources go with the old style: nothing may reach
+        // them until the new style hands its own. Clearing releases them —
+        // see layers. What arrives meanwhile is kept and published again
+        // below.
+        layers = null
         map.setStyle(
             Style.Builder().fromJson(MapStyleLoader.load(requireContext(), tiles)),
         ) { style ->
@@ -1016,8 +1030,7 @@ class MapFragment : Fragment() {
         if (!isPicking()) LastMainMapFraming.framing = camera.lastFraming()
         attitude.stopFollowing()
         binding?.map?.onDestroy()
-        pickedPlace.detach()
-        layers?.userPosition?.cancel()
+        // Releases the point's display and the searched point's source.
         layers = null
         mapLibreMap = null
         styleLoaded = false

@@ -116,7 +116,7 @@ internal class MainMapLayers private constructor(
             // of it.
             val userAccuracy = GeoJsonSource(
                 UserPositionMarker.ACCURACY_SOURCE_ID,
-                UserPositionMarker.accuracyFeatureFor(null),
+                UserPositionMarker.accuracyFeatureFor(null, stale = false),
             )
             style.addSource(userAccuracy)
             style.addLayer(UserPositionMarker.accuracyLayer(context))
