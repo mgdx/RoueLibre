@@ -117,10 +117,13 @@ class JourneyPlannerOnDeviceTest {
             "departure station with no bike: ${plan.best.bikesAtDeparture}",
             plan.best.bikesAtDeparture >= 1,
         )
-        assertTrue(
-            "arrival station with no dock: ${plan.best.docksAtArrival}",
-            plan.best.docksAtArrival >= 1,
-        )
+        // A null count would mean unlimited docks (SPEC §4.1), but the Lille
+        // capture has none: every station has a capacity and publishes its
+        // free docks, and there full means full. A null here is a defect, such
+        // as an unlimited-dock detection firing where it should not.
+        val docks = plan.best.docksAtArrival
+            ?: throw AssertionError("arrival station read as unlimited on a network that has none")
+        assertTrue("arrival station with no dock: $docks", docks >= 1)
     }
 
     @Test
