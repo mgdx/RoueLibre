@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -149,7 +150,11 @@ class DeviceLocationTest {
         // down. Three points fifty metres apart, and all three must be seen.
         val track = List(TRACK_POINTS) { step -> movedNorthBy(step * TRACK_STEP_METRES) }
         val seen = mutableListOf<Coordinates>()
-        val following = launch { deviceLocation.positions().collect { seen += it.coordinates } }
+        val following = launch {
+            deviceLocation.positions()
+                .filterIsInstance<LocationReading.Fix>()
+                .collect { seen += it.fix.coordinates }
+        }
 
         track.forEach { point ->
             manager.setTestProviderLocation(LocationManager.GPS_PROVIDER, point)
@@ -171,6 +176,37 @@ class DeviceLocationTest {
             "one fix per point of the track was expected",
             TRACK_POINTS,
             seen.distinct().size,
+        )
+    }
+
+    @Test
+    fun a_sharper_fix_on_the_spot_is_followed() = runBlocking {
+        // Standing still while the accuracy improves: a distance threshold on
+        // the subscription held these fixes back, and the 70 m circle of the
+        // first one stayed on the map while the satellites had narrowed it
+        // down to 6 m.
+        val accuracies = listOf(70f, 30f, 6f)
+        val seen = mutableListOf<Double?>()
+        val following = launch {
+            deviceLocation.positions()
+                .filterIsInstance<LocationReading.Fix>()
+                .collect { seen += it.fix.accuracyMetres }
+        }
+
+        accuracies.forEach { accuracy ->
+            manager.setTestProviderLocation(
+                LocationManager.GPS_PROVIDER,
+                movedNorthBy(0.0).apply { this.accuracy = accuracy },
+            )
+            delay(FOLLOW_STEP_MILLIS)
+        }
+        following.cancel()
+
+        assertEquals(
+            "the circle did not shrink with the accuracy",
+            accuracies.last().toDouble(),
+            seen.lastOrNull() ?: Double.NaN,
+            TOLERANCE,
         )
     }
 
@@ -212,7 +248,7 @@ class DeviceLocationTest {
         /** How many points of the followed track are published. */
         const val TRACK_POINTS = 3
 
-        /** How far apart they are, in metres: well past the five-metre floor. */
+        /** How far apart they are, in metres: a walk, not a jitter. */
         const val TRACK_STEP_METRES = 50.0
 
         /** And how far apart in time: past the two seconds of the throttle. */

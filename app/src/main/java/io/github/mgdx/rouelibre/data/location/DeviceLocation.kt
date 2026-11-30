@@ -9,6 +9,7 @@ import android.location.LocationManager
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.improvesOn
@@ -21,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -120,26 +122,30 @@ class DeviceLocation(private val context: Context) {
      * shows nothing. Providers switched off do not end it: it stays subscribed
      * to them, silently and at no cost, so the point appears the moment
      * location is switched on rather than at the next rebuild of the screen.
+     * But they are not passed over in silence either: location switched off is
+     * reported as such, since a silence reads as a device under a roof and
+     * would leave the last point standing (SPEC §7.1).
      *
-     * @return the last known fix first, when there is a fresh one, then every
-     *   fix that improves on the one being shown. The fixes whole: the map
-     *   draws the accuracy they announce around the point (SPEC §7.1).
+     * What is emitted is decided by [Following]; see there.
+     *
+     * @return [LocationReading.LocationOff] first when location is off,
+     *   otherwise the last known fix when there is a fresh one; then every fix
+     *   that improves on the one being shown, and every switching off of
+     *   location. The fixes whole: the map draws the accuracy they announce
+     *   around the point (SPEC §7.1).
      */
-    fun positions(): Flow<PositionFix> = flow {
+    fun positions(): Flow<LocationReading> = flow {
         val manager = locationManager?.takeIf { isPermitted() } ?: return@flow
         val providers = presentProviders(manager)
         if (providers.isEmpty()) return@flow
 
-        // What the system already holds, straight away: waiting for the first
-        // fix would leave the map without a point for several seconds while
-        // one is perfectly well known.
-        var shown: PositionFix? = lastKnownFix(MAXIMUM_AGE)
-        shown?.let { emit(it) }
+        val locationOn = isLocationOn(manager)
+        var step = Following.start(locationOn, if (locationOn) lastKnownFix(MAXIMUM_AGE) else null)
+        step.emitted?.let { emit(it) }
 
-        fixes(manager, providers, FOLLOW_INTERVAL, FOLLOW_DISTANCE_METRES).collect { fix ->
-            if (!fix.improvesOn(shown)) return@collect
-            shown = fix
-            emit(fix)
+        fixes(manager, providers, FOLLOW_INTERVAL).collect { event ->
+            step = step.state.next(event, isLocationOn(manager))
+            step.emitted?.let { emit(it) }
         }
     }
 
@@ -169,7 +175,9 @@ class DeviceLocation(private val context: Context) {
         val listening = launch {
             val subscription = this
             var refinement: Job? = null
-            fixes(manager, providers, NO_INTERVAL, ANY_DISTANCE_METRES).collect { fix ->
+            val offered = fixes(manager, providers, NO_INTERVAL)
+                .filterIsInstance<ProviderEvent.Located>()
+            offered.collect { (fix) ->
                 if (!fix.improvesOn(best)) return@collect
                 best = fix
                 if (fix.isPreciseEnough) {
@@ -192,33 +200,49 @@ class DeviceLocation(private val context: Context) {
     }
 
     /**
-     * The fixes reported by [providers], as they come and unsorted.
+     * The fixes reported by [providers], as they come and unsorted, and the
+     * providers being switched on and off.
      *
      * A listener per subscription, and one subscription per provider: the
      * caller arbitrates between them, this only carries them.
      *
+     * **No distance threshold.** One used to be asked for — five metres — and
+     * the system then held back every fix that had not moved that far, the
+     * more precise ones included: standing still, the 70 m circle of a first
+     * network fix never shrank to the 6 m the satellites reached a few seconds
+     * later, and the point went grey for want of fixes while the receiver was
+     * producing them. The threshold did spare something: at rest, a delivery
+     * every [minimumInterval] — a wake of the main thread, a glide and a
+     * redraw of the map. That cost is the screen's, paid only while the map is
+     * up and lit, which is the only time this subscription lives; the GPS
+     * radio's is unchanged, the receiver computing every fix at the interval
+     * whatever the threshold. A circle that says the truth and a point that
+     * does not grey while it is being measured are worth that, and the jitter
+     * the threshold hid is a few metres the point glides over.
+     *
      * @param minimumInterval the shortest delay between two fixes of the same
      *   provider, which is what keeps the radios from being asked for more than
      *   the display can use.
-     * @param minimumDistanceMetres how far one must move for a fix to be
-     *   reported at all.
      */
     private fun fixes(
         manager: LocationManager,
         providers: List<String>,
         minimumInterval: Duration,
-        minimumDistanceMetres: Float,
-    ): Flow<PositionFix> = callbackFlow {
+    ): Flow<ProviderEvent> = callbackFlow {
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                trySend(location.toFix())
+                trySend(ProviderEvent.Located(location.toFix()))
             }
 
             // Mandatory before API 30, where their default implementations do
             // not exist yet.
-            override fun onProviderEnabled(provider: String) = Unit
+            override fun onProviderEnabled(provider: String) {
+                trySend(ProviderEvent.Enabled)
+            }
 
-            override fun onProviderDisabled(provider: String) = Unit
+            override fun onProviderDisabled(provider: String) {
+                trySend(ProviderEvent.Disabled)
+            }
 
             @Deprecated("Removed in API 29, but required by the interface before it.")
             override fun onStatusChanged(
@@ -233,7 +257,7 @@ class DeviceLocation(private val context: Context) {
                 manager.requestLocationUpdates(
                     provider,
                     minimumInterval.toMillis(),
-                    minimumDistanceMetres,
+                    ANY_DISTANCE_METRES,
                     listener,
                     Looper.getMainLooper(),
                 )
@@ -264,6 +288,10 @@ class DeviceLocation(private val context: Context) {
             .sortedBy { it.takenAtMillis }
             .fold(null as PositionFix?) { best, fix -> if (fix.improvesOn(best)) fix else best }
     }
+
+    /** Whether location is switched on for the device as a whole. */
+    private fun isLocationOn(manager: LocationManager): Boolean =
+        runCatching { LocationManagerCompat.isLocationEnabled(manager) }.getOrDefault(false)
 
     private fun enabledProviders(manager: LocationManager): List<String> =
         USABLE_PROVIDERS.filter { provider ->
@@ -374,14 +402,9 @@ class DeviceLocation(private val context: Context) {
         private val NO_INTERVAL: Duration = Duration.ZERO
 
         /**
-         * How far one must move for a new fix to be reported, in metres.
-         *
-         * Five: below that the point would jitter on the spot, GPS accuracy in
-         * a street being what it is.
+         * No distance threshold, whether following or waiting for a single
+         * fix — see [fixes] for what one cost and what it spared.
          */
-        private const val FOLLOW_DISTANCE_METRES = 5f
-
-        /** And no threshold at all while waiting for that single fix. */
         private const val ANY_DISTANCE_METRES = 0f
 
         private const val NANOSECONDS_PER_MILLISECOND = 1_000_000L

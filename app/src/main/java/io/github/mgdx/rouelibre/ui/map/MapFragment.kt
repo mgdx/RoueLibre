@@ -553,8 +553,10 @@ class MapFragment : Fragment() {
             ?: return null
         // Shown as well as framed: a map centred on nothing would leave the
         // user guessing which point it settled on.
-        userPosition.remember(here)
-        return here.coordinates
+        // Framed on the fix held, which is where the point will be drawn: a
+        // better one may already be held from before the view was rebuilt.
+        return userPosition.remember(here).coordinates
+            .takeIf { opensOnThePosition(it, configuration.boundingBox) }
     }
 
     /**
@@ -686,19 +688,20 @@ class MapFragment : Fragment() {
             binding?.locateMe?.isEnabled = false
             val searching = binding?.locateMe?.let(::breathe)
             binding?.locateMe?.announceForAccessibility(getString(R.string.map_locating))
-            val fix = try {
+            val located = try {
                 container.deviceLocation.current()
             } finally {
                 searching?.cancel()
                 binding?.locateMe?.alpha = 1f
                 binding?.locateMe?.isEnabled = true
             }
-            if (fix == null) {
+            // The point shown, rather than the fix found: an older, wider
+            // fix does not take the place of a better one already on the map.
+            val fix = userPosition.showLocated(located) ?: run {
                 showMessage(R.string.map_location_unavailable)
                 return@launch
             }
             val position = fix.coordinates
-            userPosition.show(fix)
             // Outside the city served there is nothing to move to: the camera
             // is held inside that city's box, so it would stop at the edge
             // nearest the user and show that as their position — a point on a
