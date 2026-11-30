@@ -100,6 +100,14 @@ class PositionFixTest {
     }
 
     @Test
+    fun `a fix is no older than an age up to that age exactly`() {
+        val taken = fix(10_000, 12.0)
+        assertTrue(taken.isNoOlderAt(130_000, 120_000))
+        assertFalse(taken.isNoOlderAt(130_001, 120_000))
+        assertTrue(taken.isNoOlderAt(4_000, 120_000))
+    }
+
+    @Test
     fun `a fix taken seconds ago answers where one is now`() {
         val taken = fix(10_000, 12.0)
         assertTrue(taken.isCurrentAt(10_000))

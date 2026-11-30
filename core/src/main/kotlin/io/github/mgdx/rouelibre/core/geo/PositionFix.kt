@@ -157,7 +157,20 @@ public val PositionFix.staleAtMillis: Long
  *   fix was stamped with.
  */
 public fun PositionFix.isCurrentAt(nowMillis: Long): Boolean =
-    nowMillis - takenAtMillis <= CURRENT_AGE_MILLIS
+    isNoOlderAt(nowMillis, CURRENT_AGE_MILLIS)
+
+/**
+ * True when this fix was taken no more than [maximumAgeMillis] before
+ * [nowMillis]: the one age rule every reading of the position applies, with
+ * the age each of them allows.
+ *
+ * A fix stamped after [nowMillis] passes, for the reason [isCurrentAt] gives.
+ *
+ * @param nowMillis the present instant, on the same forward-only clock the
+ *   fix was stamped with.
+ */
+public fun PositionFix.isNoOlderAt(nowMillis: Long, maximumAgeMillis: Long): Boolean =
+    nowMillis - takenAtMillis <= maximumAgeMillis
 
 /**
  * True when the fix is accurate enough to stop waiting for a better one.

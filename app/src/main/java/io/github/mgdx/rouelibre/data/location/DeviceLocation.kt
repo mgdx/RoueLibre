@@ -15,6 +15,7 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.improvesOn
 import io.github.mgdx.rouelibre.core.geo.isCurrentAt
+import io.github.mgdx.rouelibre.core.geo.isNoOlderAt
 import io.github.mgdx.rouelibre.core.geo.isPreciseEnough
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -290,7 +291,7 @@ class DeviceLocation(private val context: Context) {
         return USABLE_PROVIDERS
             .mapNotNull { provider -> lastKnownFrom(manager, provider) }
             .map { it.toFix() }
-            .filter { now - it.takenAtMillis <= maximumAge.toMillis() }
+            .filter { it.isNoOlderAt(now, maximumAge.toMillis()) }
             .sortedBy { it.takenAtMillis }
             .fold(null as PositionFix?) { best, fix -> if (fix.improvesOn(best)) fix else best }
     }
