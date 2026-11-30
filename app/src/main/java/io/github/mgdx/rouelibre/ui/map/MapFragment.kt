@@ -504,6 +504,12 @@ class MapFragment : Fragment() {
      * they go with it and have to be added to the new one.
      */
     private fun applyStyle(map: MapLibreMap, tiles: File) {
+        // The old layers' sources go with the old style: the point's pending
+        // greying or glide must not draw into them once it is replaced, and
+        // nothing may reach them until the new style hands its own. What
+        // arrives meanwhile is kept and published again below.
+        layers?.userPosition?.cancel()
+        layers = null
         map.setStyle(
             Style.Builder().fromJson(MapStyleLoader.load(requireContext(), tiles)),
         ) { style ->
