@@ -500,7 +500,7 @@ class MapFragment : Fragment() {
         // has. Allowing one step lets the user come a little closer without the
         // text turning illegible.
         map.setMaxZoomPreference(configuration.map.maxZoom.toDouble() + 1)
-        camera.open(views.map, map, configuration) { positionToOpenOn(configuration) }
+        camera.open(views.map, map, configuration) { framingOnPosition(views.map, configuration) }
 
         map.addOnMapClickListener(touches::onMapClicked)
         attitude.follow(map)
@@ -538,14 +538,16 @@ class MapFragment : Fragment() {
     }
 
     /**
-     * The position the map may open on, when the system already holds one.
+     * The framing the map may open on, when the system already holds a
+     * position.
      *
      * On the user's position when it is already known, since that is what they
      * came to see (see [openingFraming]). Only what the system already holds is
      * read — no fix is requested and no permission is asked for (SPEC §10) —
-     * and only a position inside the served city is taken.
+     * and only a position inside the served city is taken. A coarse fix is
+     * framed wide enough for its uncertainty circle to show whole.
      */
-    private fun positionToOpenOn(configuration: CityConfiguration): Coordinates? {
+    private fun framingOnPosition(view: View, configuration: CityConfiguration): Framing? {
         val here = container.deviceLocation
             .takeIf { it.isPermitted() }
             ?.lastKnown()
@@ -555,8 +557,12 @@ class MapFragment : Fragment() {
         // user guessing which point it settled on.
         // Framed on the fix held, which is where the point will be drawn: a
         // better one may already be held from before the view was rebuilt.
-        return userPosition.remember(here).coordinates
-            .takeIf { opensOnThePosition(it, configuration.boundingBox) }
+        return framingOnFix(
+            userPosition.remember(here),
+            configuration.boundingBox,
+            view.shortSidePixels().toDouble(),
+            view.pixelsPerDp(),
+        )
     }
 
     /**
@@ -711,7 +717,11 @@ class MapFragment : Fragment() {
                 elsewhere.sayWeAreElsewhere(position)
                 return@launch
             }
-            camera.moveTo(LatLng(position.latitude, position.longitude), USER_POSITION_ZOOM)
+            val mapView = binding?.map ?: return@launch
+            camera.moveTo(
+                LatLng(position.latitude, position.longitude),
+                fix.zoomShowingUncertaintyIn(mapView, USER_POSITION_ZOOM),
+            )
         }
     }
 

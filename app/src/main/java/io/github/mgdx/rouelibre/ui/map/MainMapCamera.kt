@@ -52,12 +52,15 @@ internal class MainMapCamera(
     private var lastCamera: CameraPosition? = null
 
     /**
-     * A point the camera must reach as soon as the map exists.
+     * A point the camera must reach as soon as the map exists, and the zoom
+     * it was sent at: a coarse fix found by "locate me" before the style was
+     * ready is framed wide, and would otherwise come back at the street's.
      *
      * The chosen address is returned by the search screen **before** the map is
      * rebuilt: the move therefore has to wait.
      */
-    private var pendingCameraTarget: LatLng? = null
+    internal var pendingFraming: Framing? = null
+        private set
 
     /**
      * The limits that pen the camera inside the served area.
@@ -75,15 +78,15 @@ internal class MainMapCamera(
      * the city; otherwise the one handed over, if that suits it; otherwise the
      * opening one.
      *
-     * @param positionToOpenOn the position the system already holds, inside
-     *   the city — asked for only when nothing remembered suits, since that is
-     *   the only case it is used in.
+     * @param framingOnPosition the framing on the position the system already
+     *   holds, inside the city — asked for only when nothing remembered suits,
+     *   since that is the only case it is used in.
      */
     fun open(
         view: MapView,
         map: MapLibreMap,
         configuration: CityConfiguration,
-        positionToOpenOn: () -> Coordinates?,
+        framingOnPosition: () -> Framing?,
     ) {
         val remembered = lastCamera?.takeIf {
             rememberedFramingSuits(it.target?.toCoordinates(), configuration.boundingBox)
@@ -93,7 +96,7 @@ internal class MainMapCamera(
                 handedOver(),
                 configuration.boundingBox,
                 configuration.map,
-                positionToOpenOn,
+                framingOnPosition,
             ).toCameraPosition()
         holdOverServedArea(view, map, configuration)
     }
@@ -113,7 +116,7 @@ internal class MainMapCamera(
     fun moveTo(target: LatLng, zoom: Double = PICKED_PLACE_ZOOM) {
         val map = map()
         if (map == null || !isReady()) {
-            pendingCameraTarget = target
+            pendingFraming = Framing(target.toCoordinates(), zoom)
             return
         }
         val update = CameraUpdateFactory.newLatLngZoom(target, zoom)
@@ -139,13 +142,14 @@ internal class MainMapCamera(
     }
 
     /**
-     * Reaches an address chosen while the map did not exist: once the style
-     * is ready is when it can be reached.
+     * Reaches an address chosen, or a position found, while the map did not
+     * exist, at the zoom it was sent at: once the style is ready is when it
+     * can be reached.
      */
     fun reachPendingTarget() {
-        val target = pendingCameraTarget ?: return
-        pendingCameraTarget = null
-        moveTo(target)
+        val pending = pendingFraming ?: return
+        pendingFraming = null
+        moveTo(LatLng(pending.target.latitude, pending.target.longitude), pending.zoom)
     }
 
     /**
