@@ -1,5 +1,6 @@
 package io.github.mgdx.rouelibre.ui.address
 
+import io.github.mgdx.rouelibre.core.DataError
 import io.github.mgdx.rouelibre.core.Outcome
 import io.github.mgdx.rouelibre.core.address.AddressEntryKind
 import io.github.mgdx.rouelibre.core.address.AddressResult
@@ -8,9 +9,8 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -42,8 +42,21 @@ class AddressSearchViewModelTest {
     /** The search in flight, completed by the test when it chooses. */
     private var pending = CompletableDeferred<Outcome<List<AddressResult>>>()
 
-    /** The index's availability, as the storage screen re-emits it. */
-    private val indexInstalled = MutableStateFlow(true)
+    /**
+     * The index's availability, as [AddressIndex.isIndexInstalled] emits it.
+     *
+     * A shared flow rather than a state flow: a replaced index emits `true`
+     * over `true`, which a state flow would swallow.
+     */
+    private val indexInstalled = MutableSharedFlow<Boolean>(
+        replay = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    ).apply { tryEmit(true) }
+
+    /** Says the index is now [installed], or replaced if it already was. */
+    private fun indexIs(installed: Boolean) {
+        indexInstalled.tryEmit(installed)
+    }
 
     /**
      * The searches asked for, each answered when the test completes its own
@@ -52,10 +65,8 @@ class AddressSearchViewModelTest {
     private val asked = mutableMapOf<String, CompletableDeferred<Outcome<List<AddressResult>>>>()
 
     private fun model(
-        installedOnDisk: () -> Boolean = { indexInstalled.value },
         lookUp: suspend (String) -> Outcome<List<AddressResult>> = { pending.await() },
     ) = AddressSearchViewModel(
-        isIndexInstalled = installedOnDisk,
         indexInstalled = indexInstalled,
         lookUpAddresses = lookUp,
     )
@@ -165,7 +176,7 @@ class AddressSearchViewModelTest {
 
     @Test
     fun `an index that is not installed is not a fruitless search`() = runTest(dispatcher) {
-        indexInstalled.value = false
+        indexIs(false)
         val viewModel = model()
         viewModel.onQueryChanged("Rue de la Gare")
         advanceUntilIdle()
@@ -181,7 +192,7 @@ class AddressSearchViewModelTest {
 
     @Test
     fun `an index installed behind the screen is picked up without typing`() = runTest(dispatcher) {
-        indexInstalled.value = false
+        indexIs(false)
         val viewModel = model()
         advanceUntilIdle()
 
@@ -192,7 +203,7 @@ class AddressSearchViewModelTest {
         // The index arrives while the screen is behind the storage screen: the
         // collect in the model runs on regardless of the screen being stopped,
         // so the state follows there, not on the way back.
-        indexInstalled.value = true
+        indexIs(true)
         advanceUntilIdle()
 
         // No keystroke and no re-opening: the state is already what it owes,
@@ -206,7 +217,7 @@ class AddressSearchViewModelTest {
 
     @Test
     fun `a cancelled query is re-run when the index arrives`() = runTest(dispatcher) {
-        indexInstalled.value = false
+        indexIs(false)
         val viewModel = model()
         viewModel.onQueryChanged("Rue de la Gare")
         advanceUntilIdle()
@@ -217,7 +228,7 @@ class AddressSearchViewModelTest {
 
         // The index arrives while the query is still in the field.
         pending = CompletableDeferred()
-        indexInstalled.value = true
+        indexIs(true)
         advanceUntilIdle()
 
         // The query is owed again, not left as a false "no match".
@@ -232,63 +243,8 @@ class AddressSearchViewModelTest {
     }
 
     @Test
-    fun `refreshIndexAvailability folds a fresh read into the state`() = runTest(dispatcher) {
-        val viewModel = model()
-        advanceUntilIdle()
-        assertTrue(viewModel.state.value.isIndexInstalled)
-
-        indexInstalled.value = false
-        advanceUntilIdle()
-        assertFalse(viewModel.state.value.isIndexInstalled)
-
-        // The way-back read asks the index directly, at once.
-        indexInstalled.value = true
-        viewModel.refreshIndexAvailability()
-        advanceUntilIdle()
-        assertTrue(viewModel.state.value.isIndexInstalled)
-    }
-
-    @Test
-    fun `a query cancelled by the absent index is re-owed on the way back`() = runTest(dispatcher) {
-        indexInstalled.value = false
-        val viewModel = model()
-        advanceUntilIdle()
-
-        // Type while the index is absent: the guard aborts, so the screen owes
-        // nothing and — the point of the fix — must not read the empty list as
-        // an absence.
-        viewModel.onQueryChanged("Rue de la Gare")
-        advanceUntilIdle()
-        assertFalse("the absent index aborts the search", viewModel.state.value.isSearching)
-        assertFalse(
-            "a cancelled query is not a fruitless search",
-            viewModel.state.value.hasNoMatch,
-        )
-
-        // The index arrives and the screen returns: the way-back read re-reads
-        // the flag and re-runs the cancelled query, so the empty list does not
-        // read as "no match found" for a search that was never run.
-        indexInstalled.value = true
-        viewModel.refreshIndexAvailability()
-        advanceUntilIdle()
-
-        assertTrue(
-            "the way-back read must re-owe the cancelled query",
-            viewModel.state.value.isSearching,
-        )
-        assertFalse(
-            "the return must not announce an absence for a search it has not run",
-            viewModel.state.value.hasNoMatch,
-        )
-
-        answer(listOf(RESULT))
-        advanceUntilIdle()
-        assertTrue(viewModel.state.value.results.contains(RESULT))
-    }
-
-    @Test
-    fun `a query already answered is not re-owed on the way back`() = runTest(dispatcher) {
-        indexInstalled.value = false
+    fun `an answered query is not re-run when the index is replaced`() = runTest(dispatcher) {
+        indexIs(false)
         val viewModel = model()
         advanceUntilIdle()
 
@@ -300,7 +256,7 @@ class AddressSearchViewModelTest {
         // The index arrives and the query is re-owed; here it answers with
         // nothing — a real absence, once answered.
         pending = CompletableDeferred()
-        indexInstalled.value = true
+        indexIs(true)
         advanceUntilIdle()
         answer(emptyList())
         advanceUntilIdle()
@@ -313,9 +269,9 @@ class AddressSearchViewModelTest {
             viewModel.state.value.queryAnswered,
         )
 
-        // The way-back read must not re-owe the same query: a second scan would
+        // A replaced index must not re-owe the same query: a second scan would
         // flicker NoMatch → Searching → NoMatch and burn a full index scan.
-        viewModel.refreshIndexAvailability()
+        indexIs(true)
         advanceUntilIdle()
         assertFalse(
             "an already-answered query must not be re-owed",
@@ -325,13 +281,13 @@ class AddressSearchViewModelTest {
 
     @Test
     fun `a re-run overtaken by typing does not answer for the new query`() = runTest(dispatcher) {
-        indexInstalled.value = false
+        indexIs(false)
         val viewModel = modelAnsweringPerQuery()
         viewModel.onQueryChanged("Rue de la Gare")
         advanceUntilIdle()
 
         // The index arrives: the cancelled query is re-run, and is in flight.
-        indexInstalled.value = true
+        indexIs(true)
         advanceUntilIdle()
         assertTrue("the re-run is under way", asked.containsKey("Rue de la Gare"))
 
@@ -361,37 +317,43 @@ class AddressSearchViewModelTest {
     }
 
     @Test
-    fun `a re-run outlives the screen that asked for it`() = runTest(dispatcher) {
-        // As on the device: the live signal never tells the model, only the
-        // screen's read on return finds the index on disk.
-        var onDisk = false
-        indexInstalled.value = false
-        val viewModel = model(installedOnDisk = { onDisk })
+    fun `a failed query is run again when the index is replaced`() = runTest(dispatcher) {
+        val viewModel = model()
         viewModel.onQueryChanged("Rue de la Gare")
-        advanceUntilIdle()
-        assertFalse(viewModel.state.value.isSearching)
-
-        // The screen resumes from its own scope, asks, then goes away
-        // mid-scan — a rotation, or the home button.
-        onDisk = true
-        val screen = launch {
-            viewModel.refreshIndexAvailability()
-            awaitCancellation()
-        }
-        advanceUntilIdle()
-        assertTrue("the return re-owes the query", viewModel.state.value.isSearching)
-        screen.cancel()
+        pending.complete(Outcome.Failure(DataError.LocalStorageFailure("unreadable")))
         advanceUntilIdle()
 
-        // The search finishes all the same, instead of leaving the screen
-        // searching until the next keystroke.
+        // The read failed: an error, and no verdict on the street.
+        assertTrue(viewModel.state.value.error != null)
+        assertFalse("a failure is no verdict", viewModel.state.value.queryAnswered)
+
+        // The faulty index is replaced from the storage screen.
+        pending = CompletableDeferred()
+        indexIs(true)
+        advanceUntilIdle()
+
+        // The query is asked of the new index, the old error put away.
+        assertTrue("the failed query is owed again", viewModel.state.value.isSearching)
+        assertEquals(null, viewModel.state.value.error)
         answer(listOf(RESULT))
         advanceUntilIdle()
-        assertFalse(
-            "a search must not stay owed once its screen has gone",
-            viewModel.state.value.isSearching,
-        )
         assertEquals(listOf(RESULT), viewModel.state.value.results)
+    }
+
+    @Test
+    fun `an index removed while the screen is open is asked for again`() = runTest(dispatcher) {
+        val viewModel = model()
+        viewModel.onQueryChanged("Rue de la Gare")
+        answer(emptyList())
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.hasNoMatch)
+
+        indexIs(false)
+        advanceUntilIdle()
+
+        // Not "no match found" against an index that is gone: install it.
+        assertFalse(viewModel.state.value.isIndexInstalled)
+        assertFalse(viewModel.state.value.hasNoMatch)
     }
 
     private companion object {

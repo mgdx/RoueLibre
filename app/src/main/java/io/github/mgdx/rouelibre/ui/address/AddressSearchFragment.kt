@@ -130,21 +130,6 @@ class AddressSearchFragment : Fragment() {
         super.onDestroyView()
     }
 
-    /**
-     * Re-reads the index's presence on the way back.
-     *
-     * A return from the storage screen is answered for here: it must not show
-     * "install the index" for an index that is already there. The read is
-     * asked from here, on resume, because the model's live-signal collect was
-     * found on a device not to fire while the screen was stopped behind the
-     * storage screen; any search it owes then runs in the model's own scope, so
-     * a screen that goes away mid-scan does not leave it unfinished (SPEC §4.3).
-     */
-    override fun onResume() {
-        super.onResume()
-        viewModel.refreshIndexAvailability()
-    }
-
     private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

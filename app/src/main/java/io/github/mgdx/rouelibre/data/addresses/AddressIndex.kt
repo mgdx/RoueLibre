@@ -23,6 +23,7 @@ import io.github.mgdx.rouelibre.data.datasets.DatasetStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -87,17 +88,22 @@ class AddressIndex(
     fun isInstalled(): Boolean = datasetStore.fileOf(DatasetKind.Addresses) != null
 
     /**
-     * The address index's availability, re-emitted on every change to the
-     * installed sets.
+     * The address index's availability, emitted at once and then on every
+     * change to the address index itself.
      *
      * A flow rather than a read: an index installed while the search screen sits
-     * behind the storage screen must reach it on the way back without the two
-     * telling one another. The storage screen re-emits it there, and this is the
-     * same signal it observes (SPEC §4.3). The one-shot [isInstalled] is kept
-     * beside it for the per-query guard, where the answer is needed at once.
+     * behind the storage screen must reach it without the two telling one
+     * another. It is the storage screen's own inventory, held in memory, so
+     * observing it costs no disk access on the main thread (SPEC §4.3).
+     *
+     * A change to the other sets emits nothing. A replaced index emits `true`
+     * again, though it was already `true`: whoever searched the faulty one gets
+     * the chance to search again.
      */
-    val isIndexInstalled: Flow<Boolean> =
-        datasetStore.installed.map { it[DatasetKind.Addresses] != null }
+    val isIndexInstalled: Flow<Boolean> = datasetStore.installed
+        .map { it[DatasetKind.Addresses] }
+        .distinctUntilChanged()
+        .map { it != null }
 
     /**
      * Looks up an address.
