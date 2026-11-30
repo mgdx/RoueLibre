@@ -388,6 +388,15 @@ check(publishedVersionNames[builtVersionCode] == android.defaultConfig.versionNa
         "\"${android.defaultConfig.versionName}\" (see SPEC §7.10)."
 }
 
+// The instrumented tests only run on a phone, and running them uninstalls the
+// application with its city data, so they are run seldom; left to that, a
+// change to the code they call went unseen until someone did, and the whole
+// source set had stopped compiling (e563a097). Compiling them costs seconds
+// and touches no device.
+tasks.named("check") {
+    dependsOn("compileDebugAndroidTestKotlin")
+}
+
 // The glyphs the map draws its labels with. The test reads the very directory
 // tools/build_glyphs.js writes, because a range missing there does not blank a
 // character but the whole tile that needed it (SPEC §4.2).
