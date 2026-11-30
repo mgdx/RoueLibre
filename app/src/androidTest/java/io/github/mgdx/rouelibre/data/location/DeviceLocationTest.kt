@@ -162,7 +162,10 @@ class DeviceLocationTest {
         // The regression this whole file exists for: the point stayed put
         // while the device went on, every fix after the first being turned
         // down. Three points fifty metres apart, and all three must be seen.
-        val track = List(TRACK_POINTS) { step -> movedNorthBy(step * TRACK_STEP_METRES) }
+        // Distances, not points: each point is stamped when it is published.
+        // Built all at once, the three shared one timestamp, and a fix no
+        // newer than the one shown is rightly turned down.
+        val track = List(TRACK_POINTS) { step -> step * TRACK_STEP_METRES }
         val seen = mutableListOf<Coordinates>()
         val following = launch {
             deviceLocation.positions()
@@ -170,8 +173,8 @@ class DeviceLocationTest {
                 .collect { seen += it.fix.coordinates }
         }
 
-        track.forEach { point ->
-            manager.setTestProviderLocation(LocationManager.GPS_PROVIDER, point)
+        track.forEach { metres ->
+            manager.setTestProviderLocation(LocationManager.GPS_PROVIDER, movedNorthBy(metres))
             // Longer than the two seconds the subscription throttles at, so
             // that no fix is dropped for having come too soon after another.
             delay(FOLLOW_STEP_MILLIS)
@@ -182,7 +185,7 @@ class DeviceLocationTest {
         assertNotNull("no position followed at all", last)
         assertEquals(
             "the followed point stopped moving",
-            track.last().latitude,
+            movedNorthBy(track.last()).latitude,
             last!!.latitude,
             TOLERANCE,
         )
