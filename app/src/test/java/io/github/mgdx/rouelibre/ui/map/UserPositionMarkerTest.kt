@@ -16,6 +16,10 @@ import org.maplibre.geojson.Polygon
  * a minute greys its disc, and a circle of uncertainty left full beside it
  * went on asserting the measurement the grey denies — eighty metres of tint
  * around a position last seen long ago, on the map as on the journey result.
+ *
+ * [UserPositionMarker.drawingFor] is what `UserPositionDisplay` writes into
+ * its two sources, and the only thing it writes: testing it tests the display's
+ * wiring, which the MapLibre sources keep off the JVM.
  */
 class UserPositionMarkerTest {
 
@@ -29,50 +33,61 @@ class UserPositionMarkerTest {
     private fun count(collection: FeatureCollection): Int = collection.features().orEmpty().size
 
     @Test
-    fun `a coarse fresh fix is circled`() {
-        val features = UserPositionMarker.accuracyFeatureFor(fix(85.0), stale = false).features()
+    fun `a coarse fresh fix is drawn with its circle`() {
+        val drawing = UserPositionMarker.drawingFor(fix(85.0), stale = false)
 
-        assertEquals(1, features.orEmpty().size)
-        assertTrue(features!!.single().geometry() is Polygon)
+        assertEquals(1, count(drawing.point))
+        assertEquals(1, count(drawing.circle))
+        assertTrue(drawing.circle.features()!!.single().geometry() is Polygon)
     }
 
     @Test
-    fun `a coarse fix is circled by default, the call without staleness`() {
-        assertEquals(1, count(UserPositionMarker.accuracyFeatureFor(fix(85.0))))
-    }
+    fun `a coarse stale fix keeps its point and loses its circle`() {
+        val drawing = UserPositionMarker.drawingFor(fix(85.0), stale = true)
 
-    @Test
-    fun `a coarse stale fix is not circled`() {
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(fix(85.0), stale = true)))
+        assertEquals(1, count(drawing.point))
+        assertEquals(0, count(drawing.circle))
     }
 
     @Test
     fun `a precise fix is not circled, fresh or stale`() {
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(fix(25.0), stale = false)))
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(fix(8.0), stale = true)))
+        assertEquals(0, count(UserPositionMarker.drawingFor(fix(25.0), stale = false).circle))
+        assertEquals(0, count(UserPositionMarker.drawingFor(fix(8.0), stale = true).circle))
     }
 
     @Test
     fun `a fix announcing no accuracy is not circled`() {
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(fix(null), stale = false)))
+        assertEquals(0, count(UserPositionMarker.drawingFor(fix(null), stale = false).circle))
     }
 
     @Test
-    fun `no fix draws neither the point nor the circle`() {
-        // What `UserPositionDisplay.show(null)` writes into both sources:
-        // disc, cone and circle all gone at once.
-        assertEquals(0, count(UserPositionMarker.featureFor(null)))
-        assertEquals(0, count(UserPositionMarker.featureFor(null, stale = true)))
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(null)))
-        assertEquals(0, count(UserPositionMarker.accuracyFeatureFor(null, stale = true)))
+    fun `no fix clears the point, its cone and its circle`() {
+        // The contract of `UserPositionDisplay.show(null)`: everything leaves
+        // the map at once, whatever staleness the call carries.
+        for (stale in listOf(false, true)) {
+            val drawing = UserPositionMarker.drawingFor(null, stale)
+
+            assertEquals(0, count(drawing.point))
+            assertEquals(0, count(drawing.circle))
+        }
     }
 
     @Test
-    fun `a stale point stays drawn, grey and without its cone`() {
-        val point = UserPositionMarker.featureFor(fix(85.0, bearingDegrees = 90.0), stale = true)
-            .features()!!.single()
+    fun `a stale point is grey and without its cone`() {
+        val point = UserPositionMarker.drawingFor(fix(85.0, bearingDegrees = 90.0), stale = true)
+            .point.features()!!.single()
 
         assertTrue(point.getBooleanProperty(UserPositionMarker.STALE_PROPERTY))
         assertFalse(point.hasProperty(UserPositionMarker.BEARING_PROPERTY))
+    }
+
+    @Test
+    fun `a fresh moving point carries its cone`() {
+        val point = UserPositionMarker.drawingFor(fix(8.0, bearingDegrees = 90.0), stale = false)
+            .point.features()!!.single()
+
+        assertFalse(point.getBooleanProperty(UserPositionMarker.STALE_PROPERTY))
+        val bearing = point.getNumberProperty(UserPositionMarker.BEARING_PROPERTY).toDouble()
+        assertEquals(90.0, bearing, 0.0)
     }
 }

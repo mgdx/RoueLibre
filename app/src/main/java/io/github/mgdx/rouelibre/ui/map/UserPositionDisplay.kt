@@ -126,8 +126,9 @@ class UserPositionDisplay(
 
     private fun draw(fix: PositionFix?, stale: Boolean) {
         drawn = fix
-        positionSource.setGeoJson(UserPositionMarker.featureFor(fix, stale))
-        accuracySource.setGeoJson(UserPositionMarker.accuracyFeatureFor(fix, stale))
+        val drawing = UserPositionMarker.drawingFor(fix, stale)
+        positionSource.setGeoJson(drawing.point)
+        accuracySource.setGeoJson(drawing.circle)
     }
 
     companion object {

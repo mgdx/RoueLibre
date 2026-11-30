@@ -167,7 +167,7 @@ object UserPositionMarker {
      *   Left full and tinted, a circle eighty metres wide would go on
      *   asserting a live measurement beside a disc gone grey.
      */
-    fun accuracyFeatureFor(fix: PositionFix?, stale: Boolean = false): FeatureCollection {
+    fun accuracyFeatureFor(fix: PositionFix?, stale: Boolean): FeatureCollection {
         if (stale) return FeatureCollection.fromFeatures(emptyList())
         val circle = fix?.uncertaintyCircle() ?: return FeatureCollection.fromFeatures(emptyList())
         val ring = circle.map { Point.fromLngLat(it.longitude, it.latitude) }
@@ -175,6 +175,27 @@ object UserPositionMarker {
             listOf(Feature.fromGeometry(Polygon.fromLngLats(listOf(ring)))),
         )
     }
+
+    /**
+     * What the two sources hold for [fix]: the point with its cone, and the
+     * circle under it.
+     *
+     * The one place both are computed from the same staleness, so the circle
+     * can never again be drawn as fresh beside a disc gone grey. `null` gives
+     * two empty collections: the whole of the point leaves the map at once.
+     */
+    fun drawingFor(fix: PositionFix?, stale: Boolean): Drawing = Drawing(
+        point = featureFor(fix, stale),
+        circle = accuracyFeatureFor(fix, stale),
+    )
+
+    /**
+     * The contents of the two sources at one instant.
+     *
+     * @property point what goes into [SOURCE_ID].
+     * @property circle what goes into [ACCURACY_SOURCE_ID].
+     */
+    class Drawing(val point: FeatureCollection, val circle: FeatureCollection)
 
     /**
      * How opaque the circle is.
