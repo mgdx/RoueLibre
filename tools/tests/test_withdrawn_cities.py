@@ -66,12 +66,21 @@ class ReadWithdrawnTest(unittest.TestCase):
                 read_withdrawn(written(Path(directory), PAU, PAU), set())
 
     def test_the_list_in_the_repository_agrees_with_the_configurations(self):
+        # Names no network: one withdrawn may come back (IDEcycle did on 27
+        # October 2026), and the rule held here is only that the list as it
+        # stands is read whole and shares nothing with config/cities/.
         configured = {
             json.loads(path.read_text(encoding="utf-8"))["network"]["id"]
             for path in DEFAULT_CITIES_DIR.glob("*.json")
         }
+        self.assertTrue(DEFAULT_WITHDRAWN.is_file(), DEFAULT_WITHDRAWN)
+        listed = {
+            record["id"]
+            for record in json.loads(DEFAULT_WITHDRAWN.read_text(encoding="utf-8"))["withdrawn"]
+        }
         entries = read_withdrawn(DEFAULT_WITHDRAWN, configured)
-        self.assertIn("idecycle", {entry["id"] for entry in entries})
+        self.assertEqual(listed, {entry["id"] for entry in entries})
+        self.assertFalse(listed & configured)
 
 
 if __name__ == "__main__":
