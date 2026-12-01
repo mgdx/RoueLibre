@@ -37,11 +37,12 @@ internal class LocationPermissionRequest(
     private val onRefused: (callsForSettings: Boolean) -> Unit,
 ) {
 
-    /** Whether the request on its way answers a press. */
-    private var pressed = false
-
-    /** The rationale flag as it stood when the request went out. */
-    private var rationaleBefore = false
+    /**
+     * What was true as the request went out. Not saved with the screen: see
+     * [RefusalReading] for why a rebuild can only fall back to the ordinary
+     * sentence, never to the settings.
+     */
+    private val reading = RefusalReading(::showsRationale)
 
     private val launcher = fragment.registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -49,7 +50,7 @@ internal class LocationPermissionRequest(
         if (granted.values.any { it }) {
             onGranted()
         } else {
-            onRefused(refusalCallsForSettings(pressed, rationaleBefore, showsRationale()))
+            onRefused(reading.refusalCallsForSettings())
         }
     }
 
@@ -57,11 +58,11 @@ internal class LocationPermissionRequest(
      * Puts the request to the system.
      *
      * @param pressed whether a press asked for it; only then may a refusal
-     *   point to the settings page.
+     *   point to the settings page. Left without a default so that no request
+     *   made of the application's own accord can forget to say so.
      */
-    fun launch(pressed: Boolean = true) {
-        this.pressed = pressed
-        rationaleBefore = showsRationale()
+    fun launch(pressed: Boolean) {
+        reading.requestGoingOut(pressed)
         launcher.launch(DeviceLocation.PERMISSIONS)
     }
 

@@ -200,7 +200,7 @@ class JourneyEndpointPicker(
         if (container.deviceLocation.isPermitted()) {
             useMyPosition()
         } else {
-            requestLocationPermission.launch()
+            requestLocationPermission.launch(pressed = true)
         }
     }
 

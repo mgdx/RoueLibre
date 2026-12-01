@@ -111,7 +111,7 @@ internal class UserPositionOnMap(
     fun onLocateMeClicked() {
         val location = container.deviceLocation
         when (locateMeStep(location.isPermitted(), location::isAvailable)) {
-            LocateMeStep.AskPermission -> requestLocationPermission.launch()
+            LocateMeStep.AskPermission -> requestLocationPermission.launch(pressed = true)
 
             LocateMeStep.SayUnavailable -> onMessage(R.string.map_location_unavailable)
 

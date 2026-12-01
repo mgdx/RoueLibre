@@ -411,7 +411,7 @@ class CityFragment : Fragment() {
     private fun onLocateMeClicked() {
         val location = container.deviceLocation
         when {
-            !location.isPermitted() -> requestLocationPermission.launch()
+            !location.isPermitted() -> requestLocationPermission.launch(pressed = true)
 
             !location.isAvailable() -> showMessage(getString(R.string.map_location_unavailable))
 
