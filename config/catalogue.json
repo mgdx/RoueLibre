@@ -1,7 +1,7 @@
 {
   "catalogueVersion": 1,
   "catalogueUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/catalogue.json",
-  "generatedAt": "2026-12-01T00:43:54Z",
+  "generatedAt": "2026-12-01T00:57:13Z",
   "cities": [
     {
       "id": "aar-bike",
@@ -3295,7 +3295,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/breizhgo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-breizhgo.json",
       "dataSizeBytes": 343282116,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-08-fr"
     },
     {
       "id": "brennus-a-velo",
@@ -6103,7 +6103,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_schleswig/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-schleswig.json",
       "dataSizeBytes": 19872438,
-      "releaseTag": "data-2026-11"
+      "releaseTag": "data-2026-08-de"
     },
     {
       "id": "donkey-republic-the-hague",
@@ -10968,7 +10968,7 @@
     {
       "id": "roquebike",
       "displayName": "Roquebike",
-      "operator": "nextbike",
+      "operator": "nextbike GmbH",
       "mainCity": "Roquetas de Mar",
       "country": "ES",
       "stationCount": 19,
@@ -11017,7 +11017,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ra/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-roquebike.json",
       "dataSizeBytes": 3770499,
-      "releaseTag": "data-2026-11"
+      "releaseTag": "data-2026-08-es"
     },
     {
       "id": "rubis-velo",

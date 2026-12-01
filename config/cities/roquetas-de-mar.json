@@ -15,7 +15,7 @@
   "network": {
     "id": "roquebike",
     "displayName": "Roquebike",
-    "operator": "nextbike",
+    "operator": "nextbike GmbH",
     "city": "Roquetas de Mar",
     "defaultLanguage": "es"
   },
@@ -41,10 +41,16 @@
       "one plain figure rather than a split nobody verified."
     ],
     "electricBikes": true,
-    "mixed": false,
-    "vehicleTypes": {},
-    "bikesSeen": {},
-    "surveyedAt": "2026-11-30"
+    "mixed": true,
+    "vehicleTypes": {
+      "120": "electric",
+      "346": "mechanical"
+    },
+    "bikesSeen": {
+      "mechanical": 74,
+      "electric": 40
+    },
+    "surveyedAt": "2026-12-01T00:56:21Z"
   },
   "gbfs": {
     "$comment": [
@@ -55,7 +61,7 @@
       "hard-coded: they are read from this auto-discovery file."
     ],
     "discoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ra/gbfs.json",
-    "attribution": "Data Roquebike — nextbike, licence CC0 1.0",
+    "attribution": "Data Roquebike — nextbike GmbH, licence CC0 1.0",
     "attributionUrl": "https://www.nextbike.es/roquebike"
   },
   "boundingBox": {

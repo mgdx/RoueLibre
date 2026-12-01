@@ -40,11 +40,18 @@
       "declaration says and is never called mixed: the application draws",
       "one plain figure rather than a split nobody verified."
     ],
-    "electricBikes": true,
+    "electricBikes": false,
     "mixed": false,
-    "vehicleTypes": {},
-    "bikesSeen": {},
-    "surveyedAt": "2026-11-30"
+    "vehicleTypes": {
+      "bike": "mechanical",
+      "cargo": "mechanical",
+      "ebike": "electric",
+      "ecargo": "electric"
+    },
+    "bikesSeen": {
+      "mechanical": 103
+    },
+    "surveyedAt": "2026-12-01T00:56:21Z"
   },
   "gbfs": {
     "$comment": [
@@ -56,7 +63,7 @@
     ],
     "discoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_schleswig/gbfs.json",
     "attribution": "Data Donkey Republic — Donkey Republic, licence CC0 1.0",
-    "attributionUrl": "https://www.donkey.bike/cities/schlei-region/"
+    "attributionUrl": "https://www.donkey.bike/cities/schleiregion"
   },
   "boundingBox": {
     "$comment": [

@@ -13,6 +13,18 @@
   "configVersion": 1,
   "country": "FR",
   "network": {
+    "$comment": [
+      "\"city\" and the opening view disagree on purpose, and both must",
+      "survive the next hand that compares this file with docs/networks.md.",
+      "BreizhGo is the Brittany region's network: eleven stations at railway",
+      "stations, from Quimper to Redon and Lannion. tools/discover_networks.py",
+      "names a conurbation after the largest GeoNames place inside the box,",
+      "which here answers \"Quimper\" — Brest and Rennes lie outside it. The",
+      "map, though, opens on the median station of the most populous cluster",
+      "(§4), and the cluster around Lorient, Quimperlé included, outnumbers",
+      "Quimper's single station. The city list therefore says Quimper and the",
+      "map opens on Lorient."
+    ],
     "id": "breizhgo",
     "displayName": "BreizhGo",
     "operator": "Ecovelo",
@@ -42,14 +54,21 @@
     ],
     "electricBikes": true,
     "mixed": false,
-    "vehicleTypes": {},
-    "bikesSeen": {},
-    "surveyedAt": "2026-11-30"
+    "vehicleTypes": {
+      "knot": "other",
+      "pony": "other",
+      "titibike": "electric",
+      "x2": "electric"
+    },
+    "bikesSeen": {
+      "electric": 136
+    },
+    "surveyedAt": "2026-12-01T00:56:20Z"
   },
   "gbfs": {
     "$comment": [
       "URL of the auto-discovery file, and of that alone (§4.1).",
-      "Answered GBFS 3.0 on 2026-11-30, with 11 stations.",
+      "Answered GBFS 3.0 on 2026-11-30, with 14 stations, 3 set aside (§4).",
       "Source: MobilityData. Declared versions: 2.2 ; 3.0.",
       "The station_information and station_status URLs are NEVER",
       "hard-coded: they are read from this auto-discovery file."
