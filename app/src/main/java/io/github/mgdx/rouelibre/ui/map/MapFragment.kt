@@ -1112,6 +1112,20 @@ class MapFragment : Fragment() {
         }
 
         /**
+         * Opens the main map on [framing], if it suits the city — a map built
+         * again for a city come back, which must open where the user had left
+         * it rather than where the city opens (SPEC §7.8). Carried in the
+         * arguments for the reason [forPicking] gives.
+         */
+        internal fun openingOn(framing: Framing): MapFragment = MapFragment().apply {
+            arguments = Bundle().apply {
+                putDouble(ARGUMENT_FRAMING_LATITUDE, framing.target.latitude)
+                putDouble(ARGUMENT_FRAMING_LONGITUDE, framing.target.longitude)
+                putDouble(ARGUMENT_FRAMING_ZOOM, framing.zoom)
+            }
+        }
+
+        /**
          * Opens the map resting on a point, computing nothing.
          *
          * Used for places received from outside the covered area: the map shows

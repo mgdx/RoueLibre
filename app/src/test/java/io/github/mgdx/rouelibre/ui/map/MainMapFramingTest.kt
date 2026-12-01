@@ -211,6 +211,26 @@ class MainMapFramingTest {
         assertEquals(OpeningChoice(street, FramingSource.HandedOver), choice)
     }
 
+    /**
+     * Lille's map moved onto a street, a link to Paris, "Install its data",
+     * then Back: the map built again for Lille opened on the user's position
+     * at the street's zoom, the map of Paris having come to the front in
+     * between and left its own framing behind (SPEC §7.8). Built on the
+     * framing the main map was left on, it opens there, zoom and all.
+     */
+    @Test
+    fun `a main map built again for the city come back opens where it was left`() {
+        val left = Framing(IN_LILLE, 14.25)
+        val handedOver =
+            framingHandedOver(asked = left, showsReceivedPlace = false, mainMapLeft = null)
+
+        val choice = choiceToOpenOn(null, handedOver, LILLE, DEFAULTS) {
+            Framing(LILLE_CENTRE, USER_POSITION_ZOOM)
+        }
+
+        assertEquals(OpeningChoice(left, FramingSource.HandedOver), choice)
+    }
+
     @Test
     fun `a map opened on nothing in particular is handed nothing`() {
         assertNull(framingHandedOver(null, showsReceivedPlace = false, Framing(IN_LILLE, 17.5)))

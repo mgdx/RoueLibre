@@ -10,10 +10,13 @@ import io.github.mgdx.rouelibre.core.config.CityEntry
 import io.github.mgdx.rouelibre.core.config.PlaceCoverage
 import io.github.mgdx.rouelibre.core.config.coverageOf
 import io.github.mgdx.rouelibre.core.config.inService
+import io.github.mgdx.rouelibre.core.config.keepsTheInstall
 import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.data.OpeningScreen
 import io.github.mgdx.rouelibre.data.landingScreen
 import io.github.mgdx.rouelibre.ui.journey.JourneyEndpoint
+import io.github.mgdx.rouelibre.ui.map.Framing
+import io.github.mgdx.rouelibre.ui.map.LastMainMapFraming
 import io.github.mgdx.rouelibre.ui.map.MapFragment
 import io.github.mgdx.rouelibre.ui.storage.StorageFragment
 import kotlinx.coroutines.Dispatchers
@@ -61,12 +64,6 @@ internal class ReceivedPlaceCity(
      * hand to read it.
      */
     suspend fun receive(request: PlaceRequest) {
-        // A city put into service for the place given up by this link goes
-        // first, so that this link is matched against the city the user had.
-        cityToGoBackTo?.let { city ->
-            cityToGoBackTo = null
-            container().switchToCity(city)
-        }
         if (request is PlaceRequest.Point && !bringInTheCityOf(request)) return
         val destination = resolve(request) ?: return
         openFor(destination)
@@ -83,23 +80,38 @@ internal class ReceivedPlaceCity(
     }
 
     /**
-     * The city to go back to before the next link is taken up, `null` when
-     * none: the storage screen awaiting a place has been dropped for that
-     * link, and the city it installed is no more complete than it was.
+     * The storage screen installing a city for a received place, wherever it
+     * stands among the screens of the activity, `null` when there is none.
      */
-    private var cityToGoBackTo: String? = null
+    fun storageAwaitingAPlace(): StorageFragment? = activity.supportFragmentManager.fragments
+        .filterIsInstance<StorageFragment>()
+        .firstOrNull { it.awaitsAPlace }
 
     /**
-     * Gives up the place the storage screen in front awaits, for another link
-     * about to drop that screen (SPEC §7.8). The city left for it comes back
-     * before the new link is matched — see [receive] — rather than through the
-     * screen's own abandon, which would answer after the new link and lay the
-     * old place over it.
+     * Takes up a link that arrives while [storage] installs a city for an
+     * earlier one (SPEC §7.8).
+     *
+     * **A point in the city being installed takes the earlier place's turn**:
+     * the download goes on and the screen stays, now awaiting this point. It
+     * is what the user is about to have, and going back to the city left
+     * only to be offered the same city again would throw a download away.
+     *
+     * **Anything else drops the install**: the city left comes back first, so
+     * that the link is matched against the city the user had, and every screen
+     * goes with the one installing.
      */
-    fun supersedeAwaitedPlace() {
-        val storage = activity.supportFragmentManager.findFragmentById(R.id.content)
-            as? StorageFragment ?: return
-        storage.supersede()?.let { cityToGoBackTo = it }
+    suspend fun receiveDuringInstall(request: PlaceRequest, storage: StorageFragment) {
+        val container = container()
+        val installing = container.preferences.activeCityId()
+            ?.let { container.cityCatalogueSource.catalogue().entry(it) }
+        val point = request as? PlaceRequest.Point
+        if (point != null && keepsTheInstall(point.coordinates, installing)) {
+            storage.awaitInstead(point)
+            return
+        }
+        container.switchToCity(storage.cityLeft)
+        startOver(landingFragment(LastMainMapFraming.framing))
+        receive(request)
     }
 
     /**
@@ -162,11 +174,14 @@ internal class ReceivedPlaceCity(
      * city installed in part goes, the one the user had comes back, and the
      * place is laid on its map with the sentence saying it lies outside, as a
      * refusal leaves it. Every screen is built again, the map underneath
-     * having been drawn for the city given up.
+     * having been drawn for the city given up — and built on the framing the
+     * main map was left on, which is where the user had left it (§7.8): a map
+     * rebuilt from nothing opened on their position, at the street's zoom.
      */
     private suspend fun goBackFrom(point: PlaceRequest.Point, left: String?) {
+        val framing = LastMainMapFraming.framing
         container().switchToCity(left)
-        startOver(landingFragment())
+        startOver(landingFragment(framing))
         val destination = resolve(point) ?: return
         openFor(destination)
     }
@@ -247,12 +262,17 @@ internal class ReceivedPlaceCity(
      * The screen the application lands on for the city now in service, as
      * the user chose it (SPEC §7.6) and as its installed data allows.
      */
-    private suspend fun landingFragment(): Fragment = openingFragment(
-        landingScreen(
+    private suspend fun landingFragment(framing: Framing? = null): Fragment {
+        val screen = landingScreen(
             container().preferences.openingScreen.first(),
             hasBaseMap = container().hasBaseMap(),
-        ),
-    )
+        )
+        return if (screen == OpeningScreen.Map && framing != null) {
+            MapFragment.openingOn(framing)
+        } else {
+            openingFragment(screen)
+        }
+    }
 
     companion object {
         /**
