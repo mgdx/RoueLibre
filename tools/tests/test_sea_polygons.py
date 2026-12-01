@@ -13,12 +13,17 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
-from build_tiles import GenerationError, open_sea
+import build_tiles
+import sea_polygons
+from build_tiles import GenerationError, build_zoom_group, join_groups, open_sea
 from city_config import BoundingBox
 from sea_polygons import (
     MissingWaterPolygons,
     SeaPolygons,
+    WaterPolygonsError,
     as_geojson,
     coastal_networks,
     signed_area,
@@ -38,7 +43,7 @@ def counter_clockwise(west: float, south: float, east: float, north: float) -> R
     return clockwise(west, south, east, north)[::-1]
 
 
-def write_shapefile(path: Path, records: list[list[Ring]]) -> Path:
+def write_shapefile(path: Path, records: list[list[Ring]], file_type: int = 5) -> Path:
     """Write polygon records as an ESRI shapefile, .shp and .shx.
 
     The layout of the ESRI white paper of July 1998, which the reader under
@@ -65,7 +70,8 @@ def write_shapefile(path: Path, records: list[list[Ring]]) -> Path:
 
     def header(length_bytes: int) -> bytes:
         return (struct.pack(">7i", 9994, 0, 0, 0, 0, 0, length_bytes // 2)
-                + struct.pack("<2i", 1000, 5) + struct.pack("<8d", *([0.0] * 8)))
+                + struct.pack("<2i", 1000, file_type)
+                + struct.pack("<8d", *([0.0] * 8)))
 
     path.write_bytes(header(100 + len(shapes)) + shapes)
     path.with_suffix(".shx").write_bytes(header(100 + len(index)) + index)
@@ -123,6 +129,14 @@ class SelectionTest(SeaTestCase):
         across = BoundingBox(south=-1.0, west=2.0, north=1.0, east=3.0)
         self.assertEqual(2, len(sea.within(across)))
 
+    def test_reaching_the_sea_stops_at_the_first_piece(self) -> None:
+        sea = self.sea(SOUTH_PIECE, NORTH_PIECE)
+        offshore = BoundingBox(south=-1.0, west=2.0, north=1.0, east=3.0)
+        with mock.patch.object(sea_polygons, "area_inside",
+                               wraps=sea_polygons.area_inside) as measured:
+            self.assertTrue(sea.reaches(offshore))
+        self.assertEqual(1, measured.call_count)
+
     def test_a_box_only_touching_the_shore_gets_no_sea(self) -> None:
         # Sharing the coastline as an edge leaves a line, which has no area to
         # fill: it is land.
@@ -177,6 +191,13 @@ class IslandTest(SeaTestCase):
         self.assertEqual(2, len(second))
 
 
+    def test_a_hole_in_no_outer_ring_is_an_error(self) -> None:
+        # Ignored, it would fill an island with sea.
+        rings = [clockwise(0.0, 0.0, 10.0, 10.0), counter_clockwise(20.0, 0.0, 22.0, 2.0)]
+        with self.assertRaises(WaterPolygonsError):
+            as_geojson(rings)
+
+
 class OutputTest(SeaTestCase):
 
     def test_the_sea_is_written_as_osmium_writes_a_layer(self) -> None:
@@ -205,6 +226,13 @@ class OutputTest(SeaTestCase):
         (self.directory / "README.txt").write_text(
             "Date of the data used is 2026-11-29T10:00:00Z\n", encoding="utf-8")
         self.assertEqual("2026-11-29T10:00:00Z", sea.data_date())
+
+    def test_a_file_of_another_shape_type_is_refused(self) -> None:
+        # Type 3 is polylines: the coastlines file, say, under the wrong name.
+        path = write_shapefile(self.directory / "water_polygons.shp",
+                               [SOUTH_PIECE], file_type=3)
+        with self.assertRaises(WaterPolygonsError):
+            SeaPolygons(path)
 
     def test_a_missing_download_says_where_to_get_it(self) -> None:
         with self.assertRaises(MissingWaterPolygons) as raised:
@@ -243,6 +271,41 @@ class BuildTilesTest(SeaTestCase):
         # The path does not exist: opening it would raise.
         layers = {"road": {}, "water": {"includeSea": False}}
         self.assertIsNone(open_sea(layers, self.directory / "absent" / "x.shp"))
+
+    def tippecanoe_command(self, thin: bool) -> list[str]:
+        with mock.patch.object(build_tiles, "run") as run:
+            build_zoom_group(10, [("water", Path("water.sea.geojsonseq"))], 16,
+                             {"water": {"minZoom": 10}}, COAST, self.directory,
+                             thin=thin)
+        return run.call_args.args[0]
+
+    def test_the_sea_pass_is_never_thinned(self) -> None:
+        command = self.tippecanoe_command(thin=False)
+        self.assertNotIn("--drop-densest-as-needed", command)
+        self.assertNotIn("--extend-zooms-if-still-dropping", command)
+        self.assertIn("water:water.sea.geojsonseq", command)
+        self.assertIn("--clip-bounding-box", command)
+
+    def test_the_other_groups_still_are(self) -> None:
+        self.assertIn("--drop-densest-as-needed", self.tippecanoe_command(thin=True))
+
+
+class JoinTest(unittest.TestCase):
+    """tile-join exits successfully having left a tile out: that is a failure."""
+
+    def join(self, stderr: str) -> None:
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(build_tiles, "run",
+                                  return_value=SimpleNamespace(stderr=stderr)):
+            join_groups([Path("group-z10.mbtiles")], Path(directory) / "tiles.mbtiles")
+
+    def test_a_skipped_tile_fails_the_run(self) -> None:
+        with self.assertRaises(GenerationError) as raised:
+            self.join("Tile 10/504/399 size is 612345, >500000. Skipping this tile.\n")
+        self.assertIn("10/504/399", str(raised.exception))
+
+    def test_a_clean_join_passes(self) -> None:
+        self.join("")
 
 
 if __name__ == "__main__":

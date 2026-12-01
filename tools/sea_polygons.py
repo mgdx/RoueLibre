@@ -75,7 +75,11 @@ Point = tuple[float, float]
 Ring = list[Point]
 
 
-class MissingWaterPolygons(RuntimeError):
+class WaterPolygonsError(RuntimeError):
+    """The water polygons cannot be used: missing, or not what they should be."""
+
+
+class MissingWaterPolygons(WaterPolygonsError):
     """The planet's water polygons have not been downloaded."""
 
 
@@ -166,8 +170,14 @@ def as_geojson(rings: list[Ring]) -> dict:
              if _contains(outer, hole[0])),
             None,
         )
-        if owner is not None:
-            polygons[owner].append(hole[::-1])
+        if owner is None:
+            # Dropped, it would fill an island with sea; kept as an outer
+            # ring, it would draw a patch of water on land. Neither is a map.
+            raise WaterPolygonsError(
+                f"A hole starting at {hole[0]} lies in no outer ring of its "
+                "record: the water polygons are damaged."
+            )
+        polygons[owner].append(hole[::-1])
 
     def coordinates(polygon: list[Ring]) -> list:
         return [[list(point) for point in ring] for ring in polygon]
@@ -212,10 +222,22 @@ class SeaPolygons:
         offsets = index.read_bytes()[FILE_HEADER_BYTES:]
         records = []
         with self._source.open("rb") as shapes:
+            # The file header names the one shape type every record holds.
+            # Anything but polygons is another file under the expected name,
+            # and reading its records as rings would draw nonsense.
+            shapes.seek(32)
+            (file_type,) = struct.unpack("<i", shapes.read(4))
+            if file_type != POLYGON:
+                raise WaterPolygonsError(
+                    f"{self._source} holds shapes of type {file_type}, "
+                    f"not polygons (type {POLYGON})."
+                )
             for (offset_words, _) in struct.iter_unpack(">ii", offsets):
                 shapes.seek(offset_words * 2 + RECORD_HEADER_BYTES)
                 header = shapes.read(36)
                 shape_type, west, south, east, north = struct.unpack("<i4d", header)
+                # A polygon file may still hold null records, which have no
+                # rectangle to read.
                 if shape_type == POLYGON:
                     records.append((offset_words * 2, Envelope(west, south, east, north)))
         return records
@@ -238,19 +260,25 @@ class SeaPolygons:
         else. A piece whose envelope meets the box but whose water does not —
         the grid cells reach inland wherever the coast bends — is left out.
         """
-        pieces = []
+        return [as_geojson(rings) for rings in self._pieces(box)]
+
+    def reaches(self, box: BoundingBox) -> bool:
+        """Whether any sea at all lies inside ``box``.
+
+        Stops at the first piece holding some: an ocean city's box may meet
+        dozens, and the answer is the same after the first.
+        """
+        return next(self._pieces(box), None) is not None
+
+    def _pieces(self, box: BoundingBox):
+        """The rings of each record holding water inside ``box``, lazily."""
         with self._source.open("rb") as shapes:
             for offset, envelope in self._records:
                 if not envelope.meets(box):
                     continue
                 rings = self._rings(shapes, offset)
                 if area_inside(rings, box) > NO_AREA:
-                    pieces.append(as_geojson(rings))
-        return pieces
-
-    def reaches(self, box: BoundingBox) -> bool:
-        """Whether any sea at all lies inside ``box``."""
-        return bool(self.within(box))
+                    yield rings
 
     def data_date(self) -> str | None:
         """The date of the OpenStreetMap data the polygons were made from.
@@ -313,7 +341,7 @@ def main() -> int:
         return 0
     try:
         sea = SeaPolygons(arguments.water_polygons)
-    except MissingWaterPolygons as error:
+    except WaterPolygonsError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     if arguments.data_date:

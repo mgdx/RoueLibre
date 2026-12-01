@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -42,8 +43,8 @@ import yaml
 from city_config import DEFAULT_CITY_CONFIG, BoundingBox, CityConfig
 from sea_polygons import (
     DEFAULT_WATER_POLYGONS,
-    MissingWaterPolygons,
     SeaPolygons,
+    WaterPolygonsError,
     write_sea,
 )
 
@@ -73,7 +74,7 @@ def check_executables() -> None:
         )
 
 
-def run(command: list[str], step: str) -> None:
+def run(command: list[str], step: str) -> subprocess.CompletedProcess:
     """Run a subprocess, turning a non-zero exit into a GenerationError."""
     print(f"  $ {' '.join(str(part) for part in command)}")
     completed = subprocess.run(command, capture_output=True, text=True)
@@ -82,6 +83,7 @@ def run(command: list[str], step: str) -> None:
             f"Step \"{step}\" failed (code {completed.returncode}).\n"
             f"{completed.stderr.strip()[:2000]}"
         )
+    return completed
 
 
 def human_size(path: Path) -> str:
@@ -269,7 +271,7 @@ def open_sea(layers: dict, water_polygons: Path) -> SeaPolygons | None:
         return None
     try:
         return SeaPolygons(water_polygons)
-    except MissingWaterPolygons as error:
+    except WaterPolygonsError as error:
         raise GenerationError(str(error)) from error
 
 
@@ -331,16 +333,34 @@ def build_zoom_group(
     return output
 
 
+# What tile-join writes, and goes on, when a joined tile outgrows 500 kB.
+SKIPPED_TILE = re.compile(r"Tile (\d+/\d+/\d+) size is \d+, >\d+\. Skipping this tile")
+
+
 def join_groups(group_files: list[Path], output: Path) -> None:
-    """Merge the per-zoom-group MBTiles into the single delivered file."""
+    """Merge the per-zoom-group MBTiles into the single delivered file.
+
+    tile-join leaves out any tile the merge takes past 500 kB, says so on its
+    error output and exits successfully: that tile would then be missing
+    whole, roads and sea and all, from a map nobody would know was holed. A
+    skip therefore fails the run, naming the tiles, rather than passing for
+    a success.
+    """
     output.parent.mkdir(parents=True, exist_ok=True)
-    run(
+    completed = run(
         ["tile-join", "--force", "--output", str(output),
          "--attribution", OSM_ATTRIBUTION,
          "--name", "Roue Libre — fond de carte",
          *[str(path) for path in group_files]],
         "tile-join",
     )
+    skipped = SKIPPED_TILE.findall(completed.stderr)
+    if skipped:
+        output.unlink(missing_ok=True)
+        raise GenerationError(
+            f"tile-join left out {len(skipped)} tile(s) over its size limit: "
+            f"{', '.join(skipped[:10])}. The map would have holes there."
+        )
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -468,7 +488,7 @@ def main() -> int:
                   "(--keep-intermediate to keep them).")
         return 0
 
-    except GenerationError as error:
+    except (GenerationError, WaterPolygonsError) as error:
         print(f"\nError: {error}", file=sys.stderr)
         return 1
 
