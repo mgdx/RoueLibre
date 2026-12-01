@@ -131,14 +131,46 @@ class RectangleGapTest(unittest.TestCase):
 class SurveyStationsTest(unittest.TestCase):
     """What a feed hands over once read, and what the log says about it."""
 
-    def survey(self, stations: list[dict]) -> StationSurvey:
+    def survey(
+        self, stations: list[dict], keep_distant_clusters: bool = False
+    ) -> StationSurvey:
         """Read a feed with its log put aside.
 
         ``survey_stations`` names what it drops on standard output, which is
         the point of it — here that would only bury the failures.
         """
         with contextlib.redirect_stdout(io.StringIO()):
-            return survey_stations(stations)
+            return survey_stations(stations, keep_distant_clusters)
+
+    def test_a_configuration_keeping_distant_clusters_keeps_them(self) -> None:
+        """BreizhGo's shape: lone stations over a region, a few far ones.
+
+        Eleven stations within a hundred kilometres of Lorient and three more
+        over a hundred kilometres east, each under a tenth of the network: the
+        rule sets the three aside, and the configuration that serves them whole
+        keeps them — in the box, and out of the opening framing all the same.
+        """
+        stations = (
+            town(47.75, -3.37, 3, "Lorient")
+            + [
+                station
+                for index, (latitude, longitude) in enumerate(
+                    [(47.30, -3.37), (48.20, -3.37), (47.75, -2.80), (47.75, -3.95),
+                     (47.30, -2.80), (48.20, -2.80), (47.30, -3.95), (48.20, -3.95)]
+                )
+                for station in town(latitude, longitude, 1, f"Brittany {index}")
+            ]
+            + town(48.12, -1.21, 1, "Vitre")
+            + town(48.35, -1.19, 1, "Fougeres")
+            + town(48.04, -1.74, 1, "Ker Lann")
+        )
+        self.assertEqual(len(self.survey(stations).stations), 11)
+        kept = self.survey(stations, keep_distant_clusters=True)
+        self.assertEqual(len(kept.stations), 14)
+        self.assertAlmostEqual(
+            bounding_box_of_stations(kept.stations).east, -1.19, places=6
+        )
+        self.assertAlmostEqual(kept.main_cluster_box.west, -3.37, places=6)
 
     def test_the_box_is_drawn_around_the_retained_stations(self) -> None:
         stations = town(25.2, 55.3, 40, "Dubai") + town(24.48, 39.6, 2, "Medina")

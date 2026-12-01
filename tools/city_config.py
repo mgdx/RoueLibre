@@ -392,6 +392,18 @@ class CityConfig:
         )
 
     @property
+    def keeps_distant_clusters(self) -> bool:
+        """Whether the box reaches the clusters the outlying rule sets aside (§4).
+
+        Read from ``boundingBox.keepDistantClusters``, set by hand and only
+        where the owner decided a network's far stations are part of it: the
+        rule exists for a stray station in Madrid, not for a regional network
+        whose own towns happen to stand a hundred kilometres apart. False when
+        the configuration says nothing, which is every city but those.
+        """
+        return bool(self.document["boundingBox"].get("keepDistantClusters", False))
+
+    @property
     def default_language(self) -> str:
         """The language of the conurbation's own address base (§15.1).
 

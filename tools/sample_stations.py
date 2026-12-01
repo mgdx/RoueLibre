@@ -52,7 +52,8 @@ def survey(path: Path) -> tuple[Path, list[list[float]] | None, str | None]:
     try:
         config = CityConfig.load(path)
         stations = positioned_stations(
-            kept_by_providers(load_stations(config.gbfs_discovery_url, None), config.provider_ids)
+            kept_by_providers(load_stations(config.gbfs_discovery_url, None), config.provider_ids),
+            keep_distant_clusters=config.keeps_distant_clusters,
         )
         return path, sample_positions(stations), None
     except Exception as error:  # noqa: BLE001 — every failure is reportable

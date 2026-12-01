@@ -229,7 +229,12 @@ stations in Dubai and 6 in Medina, 1,580 km away, and the box drawn around both
 measured 1,612 km by 100. Every cluster set aside is named in the log, with its
 size, its distance and one of its stations; nothing is dropped in silence. A
 network legitimately spread over a region is *not* touched by this — Nicosia
-puts 14 % of its stations on the far side of Cyprus and keeps them.
+puts 14 % of its stations on the far side of Cyprus and keeps them. Where the
+rule would still cut a network's own towns off, its configuration can say so:
+`"keepDistantClusters": true` in the `boundingBox` block, written by hand and
+read by `compute_bbox.py` and `sample_stations.py`, keeps every cluster and
+logs it as kept. BreizhGo carries it, for its three stations in
+Ille-et-Vilaine.
 
 **A box that shrinks takes its old files with it.** A city's output directory
 is never wiped between runs — `tiles.mbtiles` and `addresses.sqlite` cost hours
