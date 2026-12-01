@@ -1,6 +1,5 @@
 package io.github.mgdx.rouelibre.ui.map
 
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -8,7 +7,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.RoueLibreApplication
 import io.github.mgdx.rouelibre.core.geo.PositionFix
-import io.github.mgdx.rouelibre.data.location.DeviceLocation
+import io.github.mgdx.rouelibre.ui.LocationPermissionRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -34,12 +33,15 @@ import kotlinx.coroutines.launch
  * @param locate looks for a fix and frames the map on it, the permission being
  *   granted.
  * @param onMessage says what could not be done, given as a string resource.
+ * @param onRefusedForGood says that the system turned a press down without a
+ *   dialog, and offers the application's settings page (SPEC §10).
  */
 internal class UserPositionOnMap(
     private val fragment: Fragment,
     private val display: () -> UserPositionDisplay?,
     private val locate: () -> Unit,
     private val onMessage: (Int) -> Unit,
+    private val onRefusedForGood: () -> Unit,
 ) {
 
     /**
@@ -69,23 +71,22 @@ internal class UserPositionOnMap(
      * second prompt. A user who says no keeps a fully usable application, in
      * which they designate their points by hand.
      */
-    private val requestLocationPermission = fragment.registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted.values.any { it }) {
+    private val requestLocationPermission = LocationPermissionRequest(
+        fragment = fragment,
+        onGranted = {
             locate()
             // Only now may the point start following: before this answer there
             // was nothing to follow it with (SPEC §10).
             permitted.value = true
-        } else {
-            // Written down for good: after this, nothing asks unprompted
-            // again — here or on any other screen, this launch or the next
-            // (SPEC §10). The buttons remain the way to change one's mind.
-            fragment.viewLifecycleOwner.lifecycleScope.launch {
-                container.automaticLocationRequest.noteRefused()
-            }
-            onMessage(R.string.map_location_denied)
+        },
+    ) { callsForSettings ->
+        // Written down for good: after this, nothing asks unprompted
+        // again — here or on any other screen, this launch or the next
+        // (SPEC §10). The buttons remain the way to change one's mind.
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            container.automaticLocationRequest.noteRefused()
         }
+        if (callsForSettings) onRefusedForGood() else onMessage(R.string.map_location_denied)
     }
 
     /**
@@ -101,7 +102,7 @@ internal class UserPositionOnMap(
         if (container.deviceLocation.isPermitted()) return
         fragment.viewLifecycleOwner.lifecycleScope.launch {
             if (container.automaticLocationRequest.mayAskUnprompted()) {
-                requestLocationPermission.launch(DeviceLocation.PERMISSIONS)
+                requestLocationPermission.launch(pressed = false)
             }
         }
     }
@@ -110,8 +111,7 @@ internal class UserPositionOnMap(
     fun onLocateMeClicked() {
         val location = container.deviceLocation
         when (locateMeStep(location.isPermitted(), location::isAvailable)) {
-            LocateMeStep.AskPermission ->
-                requestLocationPermission.launch(DeviceLocation.PERMISSIONS)
+            LocateMeStep.AskPermission -> requestLocationPermission.launch()
 
             LocateMeStep.SayUnavailable -> onMessage(R.string.map_location_unavailable)
 

@@ -38,6 +38,7 @@ import io.github.mgdx.rouelibre.ui.address.AddressSearchFragment
 import io.github.mgdx.rouelibre.ui.backStackEntryNames
 import io.github.mgdx.rouelibre.ui.journey.JourneyEndpoint
 import io.github.mgdx.rouelibre.ui.journey.JourneySearchFragment
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.stations.SharedStationFilters
@@ -170,6 +171,7 @@ class MapFragment : Fragment() {
         display = { layers?.userPosition },
         locate = ::locateMe,
         onMessage = ::showMessage,
+        onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
     )
 
     /** What is said, and offered, to somebody standing outside the city. */

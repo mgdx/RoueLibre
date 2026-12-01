@@ -883,6 +883,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Nejbližší stanice první</string>
     <string name="stations_location_denied">Bez polohy zůstanou stanice seřazené abecedně.</string>
+    <string name="location_refused_for_good">Poloha není pro tuto aplikaci povolena. Můžeš ji povolit v jejím nastavení.</string>
+    <string name="location_open_settings">Nastavení</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

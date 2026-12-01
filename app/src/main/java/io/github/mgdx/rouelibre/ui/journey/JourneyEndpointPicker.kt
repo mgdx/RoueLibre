@@ -1,7 +1,6 @@
 package io.github.mgdx.rouelibre.ui.journey
 
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -9,11 +8,12 @@ import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.RoueLibreApplication
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.data.SavedPlaceKind
-import io.github.mgdx.rouelibre.data.location.DeviceLocation
+import io.github.mgdx.rouelibre.ui.LocationPermissionRequest
 import io.github.mgdx.rouelibre.ui.address.AddressSearchFragment
 import io.github.mgdx.rouelibre.ui.address.SearchShortcut
 import io.github.mgdx.rouelibre.ui.map.LastMainMapFraming
 import io.github.mgdx.rouelibre.ui.map.MapFragment
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -63,17 +63,18 @@ class JourneyEndpointPicker(
      * second prompt. A user who says no keeps every other way of designating a
      * point, whole.
      */
-    private val requestLocationPermission = fragment.registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted.values.any { it }) {
-            useMyPosition()
+    private val requestLocationPermission = LocationPermissionRequest(
+        fragment = fragment,
+        onGranted = ::useMyPosition,
+    ) { callsForSettings ->
+        // Written down for good: a refusal pronounced here must also keep
+        // the map from asking unprompted when it opens next (SPEC §10).
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            container.automaticLocationRequest.noteRefused()
+        }
+        if (callsForSettings) {
+            fragment.view?.let(::offerLocationSettings)
         } else {
-            // Written down for good: a refusal pronounced here must also keep
-            // the map from asking unprompted when it opens next (SPEC §10).
-            fragment.viewLifecycleOwner.lifecycleScope.launch {
-                container.automaticLocationRequest.noteRefused()
-            }
             onMessage(fragment.getString(R.string.map_location_denied))
         }
     }
@@ -199,7 +200,7 @@ class JourneyEndpointPicker(
         if (container.deviceLocation.isPermitted()) {
             useMyPosition()
         } else {
-            requestLocationPermission.launch(DeviceLocation.PERMISSIONS)
+            requestLocationPermission.launch()
         }
     }
 

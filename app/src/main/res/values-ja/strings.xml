@@ -808,6 +808,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">近いステーションから順に</string>
     <string name="stations_location_denied">位置情報がないので、ステーションは名前順のままです。</string>
+    <string name="location_refused_for_good">このアプリには位置情報が許可されていません。アプリの設定で許可できます。</string>
+    <string name="location_open_settings">設定</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

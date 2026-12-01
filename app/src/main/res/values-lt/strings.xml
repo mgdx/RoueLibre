@@ -765,6 +765,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Artimiausia stotelė pirma</string>
     <string name="stations_location_denied">Be vietovės nustatymo stotelės lieka išrikiuotos abėcėlės tvarka.</string>
+    <string name="location_refused_for_good">Šiai programai vietovė neleidžiama. Gali ją leisti programos nustatymuose.</string>
+    <string name="location_open_settings">Nustatymai</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

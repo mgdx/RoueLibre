@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -23,10 +22,11 @@ import io.github.mgdx.rouelibre.core.config.CityEntry
 import io.github.mgdx.rouelibre.core.config.WithdrawnCity
 import io.github.mgdx.rouelibre.core.config.filterCities
 import io.github.mgdx.rouelibre.data.cities.CatalogueRefresh
-import io.github.mgdx.rouelibre.data.location.DeviceLocation
 import io.github.mgdx.rouelibre.databinding.FragmentCityBinding
 import io.github.mgdx.rouelibre.ui.ConfirmationDialogFragment
+import io.github.mgdx.rouelibre.ui.LocationPermissionRequest
 import io.github.mgdx.rouelibre.ui.cityLabel
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.storage.StorageFragment
 import io.github.mgdx.rouelibre.ui.textLocale
 import io.github.mgdx.rouelibre.ui.withCountryFlag
@@ -131,18 +131,19 @@ class CityFragment : Fragment() {
      * A refusal leaves the screen entirely usable: the list is there, and
      * choosing one's city by hand is in no way a degraded mode (SPEC §10).
      */
-    private val requestLocationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted.values.any { it }) {
-            proposeFromPosition()
+    private val requestLocationPermission = LocationPermissionRequest(
+        fragment = this,
+        onGranted = ::proposeFromPosition,
+    ) { callsForSettings ->
+        // Written down for good, so the map does not ask again unprompted
+        // when it opens on this very refusal's heels (SPEC §10) — two
+        // dialogs for one "no" is what an F-Droid review calls insisting.
+        viewLifecycleOwner.lifecycleScope.launch {
+            container.automaticLocationRequest.noteRefused()
+        }
+        if (callsForSettings) {
+            binding?.root?.let(::offerLocationSettings)
         } else {
-            // Written down for good, so the map does not ask again unprompted
-            // when it opens on this very refusal's heels (SPEC §10) — two
-            // dialogs for one "no" is what an F-Droid review calls insisting.
-            viewLifecycleOwner.lifecycleScope.launch {
-                container.automaticLocationRequest.noteRefused()
-            }
             // This screen's own sentence, not the map's: there is neither map
             // nor address search here, and "pick your starting point" answers a
             // question nobody asked on the screen where one chooses a city.
@@ -410,8 +411,7 @@ class CityFragment : Fragment() {
     private fun onLocateMeClicked() {
         val location = container.deviceLocation
         when {
-            !location.isPermitted() ->
-                requestLocationPermission.launch(DeviceLocation.PERMISSIONS)
+            !location.isPermitted() -> requestLocationPermission.launch()
 
             !location.isAvailable() -> showMessage(getString(R.string.map_location_unavailable))
 
