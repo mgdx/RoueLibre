@@ -382,7 +382,10 @@ were.
 The file is not refreshed by itself, any more than the extracts are. Every run
 of `build_tiles.py` prints the date of the OpenStreetMap data it was made from
 (`Sea     : water polygons of …`); to take a newer one, delete
-`data/osm/water-polygons-split-4326/` and run `generate_all.sh` again.
+`data/osm/water-polygons-split-4326/` and run `generate_all.sh` again. A
+`water_polygons.qix` lying in that directory is a leftover of the first
+version of this pipeline, which used GDAL: nothing reads it, and it can be
+deleted.
 `python3 tools/sea_polygons.py --list-coastal` names the networks whose box
 reaches the sea — 84 of 365 on 1 December 2026 — which are the ones whose map
 changes when it is refreshed. A few of them look inland and are not mistakes:
