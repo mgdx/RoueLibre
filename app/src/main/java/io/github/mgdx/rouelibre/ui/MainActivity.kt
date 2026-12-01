@@ -594,6 +594,7 @@ class MainActivity : AppCompatActivity() {
             // the new link's own question would come up beside it.
             ConfirmationDialogFragment.withdraw(supportFragmentManager, CITY_HERE_ANSWER)
             receivedPlace.withdrawOffer()
+            receivedPlace.supersedeAwaitedPlace()
             supportFragmentManager.popBackStack(
                 null,
                 FragmentManager.POP_BACK_STACK_INCLUSIVE,

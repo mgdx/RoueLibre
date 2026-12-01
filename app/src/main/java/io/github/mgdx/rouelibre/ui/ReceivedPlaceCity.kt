@@ -61,6 +61,12 @@ internal class ReceivedPlaceCity(
      * hand to read it.
      */
     suspend fun receive(request: PlaceRequest) {
+        // A city put into service for the place given up by this link goes
+        // first, so that this link is matched against the city the user had.
+        cityToGoBackTo?.let { city ->
+            cityToGoBackTo = null
+            container().switchToCity(city)
+        }
         if (request is PlaceRequest.Point && !bringInTheCityOf(request)) return
         val destination = resolve(request) ?: return
         openFor(destination)
@@ -74,6 +80,26 @@ internal class ReceivedPlaceCity(
      */
     fun withdrawOffer() {
         ConfirmationDialogFragment.withdraw(activity.supportFragmentManager, PLACE_CITY_ANSWER)
+    }
+
+    /**
+     * The city to go back to before the next link is taken up, `null` when
+     * none: the storage screen awaiting a place has been dropped for that
+     * link, and the city it installed is no more complete than it was.
+     */
+    private var cityToGoBackTo: String? = null
+
+    /**
+     * Gives up the place the storage screen in front awaits, for another link
+     * about to drop that screen (SPEC §7.8). The city left for it comes back
+     * before the new link is matched — see [receive] — rather than through the
+     * screen's own abandon, which would answer after the new link and lay the
+     * old place over it.
+     */
+    fun supersedeAwaitedPlace() {
+        val storage = activity.supportFragmentManager.findFragmentById(R.id.content)
+            as? StorageFragment ?: return
+        storage.supersede()?.let { cityToGoBackTo = it }
     }
 
     /**
@@ -103,8 +129,9 @@ internal class ReceivedPlaceCity(
             val point = payload.readReceivedPoint() ?: return@onAnswer
             if (confirmed) {
                 activity.lifecycleScope.launch {
+                    val left = container().preferences.activeCityId()
                     container().switchToCity(cityId)
-                    show(StorageFragment.checkingForUpdates(awaitedPlace = point))
+                    show(StorageFragment.checkingForUpdates(awaitedPlace = point, cityLeft = left))
                 }
             } else {
                 sayOutside()
@@ -117,6 +144,31 @@ internal class ReceivedPlaceCity(
             val point = result.readReceivedPoint() ?: return@setFragmentResultListener
             activity.lifecycleScope.launch { receive(point) }
         }
+        manager.setFragmentResultListener(
+            StorageFragment.AWAITED_PLACE_ABANDONED,
+            activity,
+        ) { _, result ->
+            val point = result.readReceivedPoint() ?: return@setFragmentResultListener
+            val left = result.getString(StorageFragment.CITY_LEFT)
+            activity.lifecycleScope.launch { goBackFrom(point, left) }
+        }
+    }
+
+    /**
+     * Goes back to the city left for a place whose city was not installed to
+     * the end, and shows the place as outside it (SPEC §7.8).
+     *
+     * Leaving the download before the end is a refusal arrived at later: the
+     * city installed in part goes, the one the user had comes back, and the
+     * place is laid on its map with the sentence saying it lies outside, as a
+     * refusal leaves it. Every screen is built again, the map underneath
+     * having been drawn for the city given up.
+     */
+    private suspend fun goBackFrom(point: PlaceRequest.Point, left: String?) {
+        container().switchToCity(left)
+        startOver(landingFragment())
+        val destination = resolve(point) ?: return
+        openFor(destination)
     }
 
     /**

@@ -688,3 +688,22 @@ class StorageViewModel(
         }
     }
 }
+
+/**
+ * Whether the storage screen, opened for a received place, is being left
+ * before that place's city is complete (SPEC §7.8).
+ *
+ * Only on the way out for good — not a rotation, which rebuilds the screen —
+ * and neither once it has handed over to the map, the city being complete
+ * then, nor when another link took the place's turn, that link settling the
+ * city itself.
+ *
+ * @param isRemoving the screen is going for good.
+ * @param handedOverToTheMap every set came in and the map was asked for.
+ * @param superseded another link took the awaited place's turn.
+ */
+fun leavesTheCityUnfinished(
+    isRemoving: Boolean,
+    handedOverToTheMap: Boolean,
+    superseded: Boolean,
+): Boolean = isRemoving && !handedOverToTheMap && !superseded
