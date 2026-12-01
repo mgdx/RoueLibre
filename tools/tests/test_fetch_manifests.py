@@ -1,6 +1,6 @@
 """Bringing back the published manifests of the cities not generated here.
 
-Nobody keeps every city on one disk, and the index release is re-created from
+Nobody keeps every city on one disk, and the index release is made to match
 ``data/out``: a city whose manifest is missing there vanishes from every phone.
 These cases hold what ``fetch_manifests.py`` must do about it — fetch what is
 published, never overwrite a regenerated city, refuse what is not a manifest of
@@ -93,6 +93,29 @@ def host(pages: dict[str, bytes | int | Exception]):
     return urlopen, asked
 
 
+def fake_gh(releases: list[dict], failing: bool = False):
+    """A subprocess.run answering the gh commands the tools read with: the
+    release list, and a login check. Anything else is a test's mistake."""
+    asked: list[list[str]] = []
+
+    def run(command, capture_output=True, text=True):
+        asked.append(command)
+        if failing:
+            return subprocess.CompletedProcess(command, 1, "", "HTTP 503")
+        if command[1:3] == ["release", "list"]:
+            return subprocess.CompletedProcess(command, 0, json.dumps(releases), "")
+        if command[1:3] == ["auth", "status"]:
+            return subprocess.CompletedProcess(command, 0, "", "")
+        raise AssertionError(f"unexpected gh call: {command}")
+
+    return run, asked
+
+
+def release(tag: str, created: str, **marks: bool) -> dict:
+    return {"tagName": tag, "createdAt": created, "isDraft": False,
+            "isPrerelease": False, **marks}
+
+
 class FetchManifests(unittest.TestCase):
 
     def setUp(self) -> None:
@@ -105,8 +128,8 @@ class FetchManifests(unittest.TestCase):
         self.catalogue = root / "catalogue.json"
         self.write_catalogue({})
         self.online_catalogue: bytes | int = json.dumps(catalogue_of({})).encode()
-        # The newest release holding a catalogue, when latest serves none.
-        self.newest_index: str | None = None
+        # The releases gh lists, read when latest serves no catalogue.
+        self.releases: list[dict] = []
 
     def tearDown(self) -> None:
         self.directory.cleanup()
@@ -118,8 +141,8 @@ class FetchManifests(unittest.TestCase):
         urlopen, asked = host({CATALOGUE_URL: self.online_catalogue, **pages})
         out = io.StringIO()
         with mock.patch.object(fetch_manifests.urllib.request, "urlopen", urlopen), \
-                mock.patch.object(fetch_manifests, "newest_index_release",
-                                  lambda repo: self.newest_index), \
+                mock.patch.object(fetch_manifests.subprocess, "run",
+                                  fake_gh(self.releases)[0]), \
                 contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             status = fetch_manifests.main(
@@ -196,19 +219,20 @@ class FetchManifests(unittest.TestCase):
 
     def test_the_newest_index_stands_in_for_latest(self) -> None:
         """Latest serving no catalogue — a release of heavy files made latest,
-        or an index deleted mid-run — the manifests come from the newest
-        release holding one."""
+        or an index whose mark an interrupted run never set — the manifests
+        come from the newest release holding one."""
         write_config(self.cities, "pony")
         self.write_catalogue({"pony": 4})
         self.online_catalogue = 404
-        self.newest_index = "data-2026-05"
-        release = f"https://github.com/{REPO}/releases/download/data-2026-05/"
+        self.releases = [release("data-2026-05-fr", "2026-05-02T00:00:00Z"),
+                         release("data-2026-05", "2026-05-01T00:00:00Z")]
+        index = f"https://github.com/{REPO}/releases/download/data-2026-05/"
         status, out, asked = self.run_tool({
-            release + "catalogue.json": json.dumps(catalogue_of({"pony": 4})).encode(),
-            release + "manifest-pony.json": self.body("pony"),
+            index + "catalogue.json": json.dumps(catalogue_of({"pony": 4})).encode(),
+            index + "manifest-pony.json": self.body("pony"),
         })
         self.assertEqual(0, status, out)
-        self.assertEqual([release + "manifest-pony.json"], asked)
+        self.assertEqual([index + "manifest-pony.json"], asked)
         self.assertIn("data-2026-05", out)
         self.assertTrue(self.target("pony").exists())
 
@@ -458,9 +482,8 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
             release = self.online.setdefault(words[2], {})
             for argument in paths:
                 release[Path(argument).name] = sha256_of(Path(argument))
-        elif words[:2] == ["release", "delete"]:
-            self.online.pop(words[2], None)
-            self.index_releases.pop(words[2], None)
+        elif words[:2] == ["release", "delete-asset"]:
+            self.online[words[2]].pop(paths[0])
         return ""
 
     def download(self, url: str) -> bytes | None:
@@ -475,20 +498,17 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
             return json.dumps(self.index_releases[release]).encode()
         return None
 
-    def newest_index_release(self, repo: str) -> str | None:
-        return max(self.index_releases, default=None)
-
     def publish(self, *arguments: str) -> tuple[int, str]:
         out = io.StringIO()
-        authenticated = mock.Mock(returncode=0)
+        # Every release online, as gh lists them; their tags sort by date.
+        listed = [release(tag, tag)
+                  for tag in sorted(set(self.online) | set(self.index_releases))]
         with mock.patch.object(publish_data.subprocess, "run",
-                               return_value=authenticated), \
+                               fake_gh(listed)[0]), \
                 mock.patch.object(publish_data, "run", self.run_command), \
                 mock.patch.object(publish_data, "online_digests",
                                   lambda tag, repo: self.online.get(tag)), \
                 mock.patch.object(fetch_manifests, "download", self.download), \
-                mock.patch.object(fetch_manifests, "newest_index_release",
-                                  self.newest_index_release), \
                 mock.patch.object(publish_data, "verify", return_value=True), \
                 mock.patch("sys.argv", ["publish_data.py", "--tag", self.TAG,
                                         *arguments]), \
@@ -617,28 +637,69 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertIn("would vanish from the index: fetched", out)
 
-    def test_a_run_resumed_after_the_index_was_deleted(self) -> None:
-        """Interrupted between deleting the index and re-creating it: latest
-        serves nothing, and the previous index still says what was published."""
+    def test_a_stale_index_found_in_place_of_latest_is_refused(self) -> None:
+        """An index older than the repository's catalogue cannot say what was
+        published since: judging by it would let those cities vanish."""
         self.served = None
-        del self.index_releases[self.TAG]
-        del self.online[self.TAG]
-        self.index_releases["data-2026-05"] = json.loads(self.catalogue.read_text())
-        (self.data / "fetched" / "manifest.json").unlink()
-        self.write_catalogue()
+        catalogue = json.loads(self.catalogue.read_text())
+        catalogue["generatedAt"] = "2026-08-20T00:00:00Z"
+        self.catalogue.write_text(json.dumps(catalogue))
+        self.index_releases[self.TAG] = {"cities": [],
+                                         "generatedAt": "2026-05-01T00:00:00Z"}
         status, out = self.publish()
         self.assertEqual(1, status)
-        self.assertIn("would vanish from the index: fetched", out)
+        self.assertIn(f"the newest index, {self.TAG}", out)
+        self.assertIn("--latest", out)
+        self.assertEqual([], self.uploaded())
 
-    def test_a_run_resumed_after_the_only_index_was_deleted(self) -> None:
-        self.served = None
-        self.index_releases = {}
-        del self.online[self.TAG]
+    def gh_commands(self, verb: str) -> list[list[str]]:
+        return [command for command in self.commands if command[0] == "gh"
+                and gh_parts(command)[0][:2] == ["release", verb]]
+
+    def test_an_existing_index_is_updated_never_deleted(self) -> None:
+        local = self.data / "local" / "manifest.json"
+        self.online[self.TAG]["manifest-local.json"] = sha256_of(local)
         status, out = self.publish()
-        self.assertEqual(1, status)
-        self.assertIn("interrupted after its index was deleted", out)
-        status, out = self.publish("--first-publication")
         self.assertEqual(0, status, out)
+        self.assertEqual([], self.gh_commands("delete"))
+        self.assertNotIn(self.TAG, self.created())
+        # What already matches stays; what differs goes up over it.
+        self.assertNotIn("manifest-local.json", self.uploaded())
+        self.assertIn("manifest-fetched.json", self.uploaded())
+        upload = self.gh_commands("upload")[-1]
+        self.assertIn("--clobber", upload)
+
+    def test_the_manifest_of_a_withdrawn_city_is_removed(self) -> None:
+        self.online[self.TAG]["manifest-gone.json"] = "x"
+        status, out = self.publish()
+        self.assertEqual(0, status, out)
+        removed = [gh_parts(command)[1] for command in self.gh_commands("delete-asset")]
+        self.assertEqual([["manifest-gone.json"]], removed)
+        self.assertNotIn("manifest-gone.json", self.online[self.TAG])
+        self.assertIn("catalogue.json", self.online[self.TAG])
+
+    def test_latest_is_set_last(self) -> None:
+        status, out = self.publish()
+        self.assertEqual(0, status, out)
+        last = [command for command in self.commands if command[0] == "gh"][-1]
+        self.assertEqual(["release", "edit", self.TAG], gh_parts(last)[0])
+        self.assertIn("--latest", last)
+
+    def test_a_run_resumed_after_an_interrupted_index_upload(self) -> None:
+        """Half the index went up, then the run stopped before marking it
+        latest: the next run finishes it and marks it, deleting nothing."""
+        self.served = None
+        local = self.data / "local" / "manifest.json"
+        self.online[self.TAG] = {"manifest-local.json": sha256_of(local),
+                                 "manifest-fetched.json": "x"}
+        status, out = self.publish()
+        self.assertEqual(0, status, out)
+        self.assertIn(f"comparing with the index of {self.TAG}", out)
+        self.assertEqual(["catalogue.json", "local-addresses.sqlite",
+                          "manifest-fetched.json"], self.uploaded())
+        self.assertEqual([], self.gh_commands("delete"))
+        self.assertEqual([], self.gh_commands("delete-asset"))
+        self.assertEqual(1, len(self.gh_commands("edit")))
 
     def test_only_the_index_is_created_latest(self) -> None:
         del self.online[self.TAG]
@@ -773,41 +834,65 @@ class LitterInTheRoutingFolder(unittest.TestCase):
                                         "https://x", "data-2026-08-fr", "pony")
 
 
-class NewestIndexRelease(unittest.TestCase):
-    """Read with gh, never written: the newest release holding a catalogue."""
+class IndexStandingInForLatest(unittest.TestCase):
+    """served_index when latest serves no catalogue, gh and the host faked at
+    the level of the command and of the URL: which release is the index."""
 
-    def answer(self, releases: list[dict], assets: dict[str, list[str]],
-               failing: bool = False):
-        def gh(command, capture_output=True, text=True):
-            if failing:
-                return subprocess.CompletedProcess(command, 1, "", "HTTP 503")
-            if command[1:3] == ["release", "list"]:
-                return subprocess.CompletedProcess(command, 0, json.dumps(releases), "")
-            return subprocess.CompletedProcess(
-                command, 0, "\n".join(assets.get(command[3], [])), "")
-        with mock.patch.object(fetch_manifests.subprocess, "run", gh):
-            return fetch_manifests.newest_index_release(REPO)
+    def serve(self, releases: list[dict], catalogues: dict[str, dict],
+              not_before: str | None = None, failing: bool = False):
+        pages = {CATALOGUE_URL: 404}
+        for tag, catalogue in catalogues.items():
+            url = fetch_manifests.release_url(REPO, tag, "catalogue.json")
+            pages[url] = json.dumps(catalogue).encode()
+        urlopen, self.asked = host(pages)
+        gh, self.gh_asked = fake_gh(releases, failing)
+        with mock.patch.object(fetch_manifests.subprocess, "run", gh), \
+                mock.patch.object(fetch_manifests.urllib.request, "urlopen", urlopen):
+            return fetch_manifests.served_index(CATALOGUE_URL, REPO, not_before)
 
-    def test_the_newest_release_holding_a_catalogue_is_found(self) -> None:
+    def test_the_newest_published_index_is_chosen(self) -> None:
+        """Sorted by date, not by listing order; drafts, pre-releases and
+        releases of heavy files are passed over."""
         releases = [
-            {"tagName": "data-2026-08-fr", "createdAt": "2026-08-20", "isDraft": False},
-            {"tagName": "data-2026-08", "createdAt": "2026-08-21", "isDraft": True},
-            {"tagName": "data-2026-05", "createdAt": "2026-05-02", "isDraft": False},
-            {"tagName": "data-2026-04", "createdAt": "2026-04-02", "isDraft": False},
+            release("data-2026-04", "2026-04-02T00:00:00Z"),
+            release("data-2026-08-fr", "2026-08-20T00:00:00Z"),
+            release("data-2026-08", "2026-08-21T00:00:00Z", isDraft=True),
+            release("data-2026-09", "2026-09-01T00:00:00Z", isPrerelease=True),
+            release("data-2026-05", "2026-05-02T00:00:00Z"),
         ]
-        assets = {"data-2026-08-fr": ["pony-tiles.mbtiles"],
-                  "data-2026-08": ["catalogue.json"],
-                  "data-2026-05": ["manifest-pony.json", "catalogue.json"],
-                  "data-2026-04": ["catalogue.json"]}
-        self.assertEqual("data-2026-05", self.answer(releases, assets))
+        catalogues = {tag: {"cities": [], "generatedAt": f"{tag}"}
+                      for tag in ("data-2026-04", "data-2026-08",
+                                  "data-2026-09", "data-2026-05")}
+        index = self.serve(releases, catalogues)
+        self.assertEqual("data-2026-05", index.release)
+        # Asked by URL, newest first, the drafts and pre-releases never.
+        asked = [url.rsplit("/", 2)[-2] for url in self.asked[1:]]
+        self.assertEqual(["data-2026-08-fr", "data-2026-05"], asked)
+        list_command = self.gh_asked[0]
+        self.assertIn("isPrerelease", " ".join(list_command))
 
     def test_none_when_no_release_holds_one(self) -> None:
-        releases = [{"tagName": "data-2026-08-fr", "createdAt": "2026-08-20"}]
-        self.assertIsNone(self.answer(releases, {}))
+        releases = [release("data-2026-08-fr", "2026-08-20T00:00:00Z")]
+        self.assertIsNone(self.serve(releases, {}))
+
+    def test_an_index_older_than_the_repository_catalogue_is_refused(self) -> None:
+        releases = [release("data-2026-05", "2026-05-02T00:00:00Z")]
+        catalogues = {"data-2026-05": {"cities": [],
+                                       "generatedAt": "2026-05-01T00:00:00Z"}}
+        with self.assertRaises(fetch_manifests.FetchError) as raised:
+            self.serve(releases, catalogues, not_before="2026-08-20T00:00:00Z")
+        self.assertIn("gh release edit", str(raised.exception))
+
+    def test_an_index_as_recent_as_the_repository_catalogue_is_used(self) -> None:
+        releases = [release("data-2026-08", "2026-08-21T00:00:00Z")]
+        catalogues = {"data-2026-08": {"cities": [],
+                                       "generatedAt": "2026-08-20T00:00:00Z"}}
+        index = self.serve(releases, catalogues, not_before="2026-08-20T00:00:00Z")
+        self.assertEqual("data-2026-08", index.release)
 
     def test_a_failing_gh_is_never_taken_for_no_index(self) -> None:
         with self.assertRaises(fetch_manifests.FetchError):
-            self.answer([], {}, failing=True)
+            self.serve([], {}, failing=True)
 
 
 class Marker(unittest.TestCase):

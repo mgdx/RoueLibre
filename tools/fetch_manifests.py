@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Bring back the published manifest of every city not generated here (SPEC.md §4.4).
 
-``publish_data.py`` deletes and re-creates the index release, and the manifests
-it puts there are the ones it finds in ``data/out/<network>/manifest.json``.
+``publish_data.py`` brings the index release in line with ``data/out``: the
+manifests it holds are the ones found in ``data/out/<network>/manifest.json``,
+and one found nowhere there is removed as a withdrawn city's.
 Nobody keeps the data of every conurbation on one disk: after regenerating a
 handful of them, publishing the index from that ``data/out`` alone would take
 every other city's manifest offline, and with it the only way a phone has of
@@ -24,13 +25,15 @@ regenerated here and is the newer of the two by construction. Nor is anything
 written into a directory that holds data files without a manifest — a
 generation cut short — since its files and an online manifest would disagree.
 
-The published catalogue is read first. When *latest* serves none — a
-publication interrupted after deleting its index, or a release of heavy files
-made *latest* — the newest release holding a catalogue is found with ``gh``,
-read-only, and the manifests are taken from it. When no release holds one, the
-tool stops unless ``--first-publication`` says there is nothing to find yet:
-otherwise every city would look unpublished. A city answering 404 is reported as never published, unless the
-catalogue — the one in the repository or the one online — gives it a size, in
+The published catalogue is read first. When *latest* serves none — a release
+of heavy files made *latest* by hand, or an index whose *latest* mark an
+interrupted run never set — the newest release holding a catalogue is found
+with ``gh``, read-only, and the manifests are taken from it, unless that index
+is older than the repository's catalogue. When no release holds one, the tool
+stops unless ``--first-publication`` says there is nothing to find yet:
+otherwise every city would look unpublished.
+
+A city answering 404 is reported as never published, unless the catalogue — the one in the repository or the one online — gives it a size, in
 which case its manifest has gone missing and that is an error. Any other
 failure to reach the host stops the tool, because carrying on would only report
 the same outage for every city and leave half a ``data/out`` behind.
@@ -237,23 +240,27 @@ def gh_read(arguments: list[str]) -> str:
     return result.stdout
 
 
-def newest_index_release(repo: str) -> str | None:
-    """The newest release of ``repo`` holding a catalogue, or None.
+def newest_index(repo: str) -> tuple[str, bytes] | None:
+    """The newest published release of ``repo`` holding a catalogue, with
+    that catalogue, or None.
 
-    Read only. Needed when *latest* serves no catalogue: a run interrupted
-    between deleting the index and re-creating it, or a release of heavy files
-    that became *latest* on creation.
+    Read only. Needed when *latest* serves no catalogue: a release of heavy
+    files made *latest* by hand, or an index whose *latest* mark a run
+    interrupted before setting. Drafts and pre-releases are nobody's index.
+
+    Whether a release is an index is asked of its catalogue's own address: gh
+    lists a release's assets unpaginated, and an index holds hundreds.
     """
-    listing = json.loads(gh_read(["release", "list", "--repo", repo, "--limit",
-                                  "200", "--json", "tagName,createdAt,isDraft"]))
+    listing = json.loads(gh_read([
+        "release", "list", "--repo", repo, "--limit", "1000",
+        "--json", "tagName,createdAt,isDraft,isPrerelease"]))
     for release in sorted(listing, key=lambda entry: entry["createdAt"],
                           reverse=True):
-        if release.get("isDraft"):
+        if release.get("isDraft") or release.get("isPrerelease"):
             continue
-        names = gh_read(["release", "view", release["tagName"], "--repo", repo,
-                         "--json", "assets", "--jq", ".assets[].name"])
-        if "catalogue.json" in names.split():
-            return release["tagName"]
+        payload = download(release_url(repo, release["tagName"], "catalogue.json"))
+        if payload is not None:
+            return release["tagName"], payload
     return None
 
 
@@ -264,31 +271,42 @@ def parse_catalogue(payload: bytes, url: str) -> dict:
         raise FetchError(f"{url} is not JSON") from None
 
 
-def served_index(catalogue_url: str, repo: str) -> ServedIndex | None:
+def served_index(catalogue_url: str, repo: str,
+                 not_before: str | None) -> ServedIndex | None:
     """The index being served: the one *latest* names, or failing that the
-    newest release holding a catalogue. None when there is none anywhere —
-    a first publication, or a run interrupted after deleting the only one.
+    newest release holding a catalogue. None when there is none anywhere,
+    which only a first publication explains.
+
+    An index found that way whose catalogue was generated before
+    ``not_before`` — the ``generatedAt`` of the repository's catalogue — is
+    refused: it predates what the repository says was published, and judging
+    by it would let cities published since vanish unseen.
 
     Raises:
         FetchError: when the host or gh cannot be reached, which is never
-            taken for an absent index.
+            taken for an absent index, or when the index found is stale.
     """
     payload = download(catalogue_url)
     if payload is not None:
         return ServedIndex(parse_catalogue(payload, catalogue_url), None)
-    release = newest_index_release(repo)
-    if release is None:
+    found = newest_index(repo)
+    if found is None:
         return None
-    url = release_url(repo, release, "catalogue.json")
-    payload = download(url)
-    if payload is None:
-        raise FetchError(f"{url} answered 404 although {release} lists it")
-    return ServedIndex(parse_catalogue(payload, url), release)
+    release, payload = found
+    catalogue = parse_catalogue(payload, release_url(repo, release, "catalogue.json"))
+    generated = catalogue.get("generatedAt", "")
+    if not_before and generated < not_before:
+        raise FetchError(
+            f"latest serves no catalogue, and the newest index, {release}, was "
+            f"generated on {generated or 'an unknown date'}, before the "
+            f"repository's catalogue ({not_before}): it cannot say what is "
+            f"published. Mark the current index latest — gh release edit "
+            f"<tag> --latest — and run again")
+    return ServedIndex(catalogue, release)
 
 
 NO_INDEX = ("no release of {repo} holds a catalogue: no index is online. On a "
-            "first publication, or to resume one interrupted after its index "
-            "was deleted, pass --first-publication; the catalogue in the "
+            "first publication, pass --first-publication; the catalogue in the "
             "repository then guards alone")
 
 
@@ -420,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
                       if city.identifier in arguments.network]
         local = json.loads(arguments.catalogue.read_text(encoding="utf-8"))
         index = served_index(catalogue_url_of(local, arguments.catalogue),
-                             arguments.repo)
+                             arguments.repo, local.get("generatedAt"))
         if index is None and not arguments.first_publication:
             raise FetchError(NO_INDEX.format(repo=arguments.repo))
         if index is not None and index.release is not None:
