@@ -221,6 +221,19 @@ private val PositionFix.agesFromMillis: Long
 public val PositionFix.isPreciseEnough: Boolean
     get() = accuracyMetres?.let { it <= PRECISE_ENOUGH_METRES } == true
 
+/**
+ * True when waiting for another fix can bring nothing better than this one.
+ *
+ * A fix to within the width of a boulevard ([isPreciseEnough]) needs no
+ * refining. Neither does an [approximate][PositionFix.approximate] one, wide
+ * as it is: under that permission alone the system hands out no new position
+ * for ten minutes, so the seconds "locate me" would spend waiting for a
+ * sharper fix are spent for nothing, the button breathing while nothing can
+ * come (SPEC §7.1).
+ */
+public val PositionFix.endsTheWait: Boolean
+    get() = isPreciseEnough || approximate
+
 /** How old a fix may be and still answer "where am I now?". */
 public const val CURRENT_AGE_MILLIS: Long = 10_000L
 

@@ -176,6 +176,25 @@ class PositionFixTest {
     }
 
     @Test
+    fun `a precise or an approximate fix ends the wait, a wide precise one does not`() {
+        // Under the approximate permission alone nothing sharper comes for ten
+        // minutes: waiting four seconds more for it was waiting for nothing.
+        assertTrue(fix(0, 12.0).endsTheWait)
+        assertTrue(approximate(0).endsTheWait)
+        assertFalse(fix(0, 1_000.0).endsTheWait)
+        assertFalse(fix(0, null).endsTheWait)
+    }
+
+    @Test
+    fun `a sharper precise fix takes over from an approximate one shown`() {
+        // The precise permission granted while the map is up: its first fix
+        // must replace the coarse point at once, not wait for it to age.
+        val coarse = approximate(10_000)
+        assertTrue(fix(12_000, 8.0).improvesOn(coarse))
+        assertFalse(coarse.improvesOn(fix(12_000, 8.0)))
+    }
+
+    @Test
     fun `the glide carries whether the target fix is approximate`() {
         val from = fix(1_000, 900.0)
         val to = approximate(3_000)

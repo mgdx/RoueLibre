@@ -14,10 +14,10 @@ import io.github.mgdx.rouelibre.core.geo.CURRENT_AGE_MILLIS
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.RECENT_AGE_MILLIS
+import io.github.mgdx.rouelibre.core.geo.endsTheWait
 import io.github.mgdx.rouelibre.core.geo.improvesOn
 import io.github.mgdx.rouelibre.core.geo.isCurrentAt
 import io.github.mgdx.rouelibre.core.geo.isNoOlderAt
-import io.github.mgdx.rouelibre.core.geo.isPreciseEnough
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
@@ -103,7 +103,9 @@ class DeviceLocation(private val context: Context) {
      * the refresh the system was due to make, not from the fix
      * ([PositionFix.approximate]): it hands such an application a new
      * position every ten minutes at most, and a coarse fix of six minutes is
-     * then the freshest one there is, not a stale cache (SPEC §7.1).
+     * then the freshest one there is, not a stale cache (SPEC §7.1). Nor is
+     * a sharper one waited for: none comes before the next refresh
+     * ([endsTheWait]).
      *
      * @param timeout the delay past which we give up rather than leave the user
      *   waiting indefinitely under a building or in a car park. The position
@@ -112,7 +114,7 @@ class DeviceLocation(private val context: Context) {
      */
     suspend fun current(timeout: Duration = REQUEST_TIMEOUT): PositionFix? {
         lastKnownFix(CACHE_MAXIMUM_AGE)
-            ?.takeIf { it.isPreciseEnough }
+            ?.takeIf { it.endsTheWait }
             ?.let { return it }
         val manager = locationManager?.takeIf { isPermitted() } ?: return null
         val providers = enabledProviders(manager)
@@ -198,7 +200,7 @@ class DeviceLocation(private val context: Context) {
                 if (!fix.isCurrentAt(SystemClock.elapsedRealtime())) return@collect
                 if (!fix.improvesOn(best)) return@collect
                 best = fix
-                if (fix.isPreciseEnough) {
+                if (fix.endsTheWait) {
                     subscription.cancel()
                     return@collect
                 }
@@ -247,9 +249,14 @@ class DeviceLocation(private val context: Context) {
         providers: List<String>,
         minimumInterval: Duration,
     ): Flow<ProviderEvent> = callbackFlow {
+        // Read once, as the registrations below are made: from Android 12 the
+        // system sets a registration's permission level when it is created,
+        // so a precise permission granted afterwards reaches only the next
+        // subscription, which reads it again.
+        val approximate = isApproximateOnly()
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                trySend(ProviderEvent.Located(location.toFix()))
+                trySend(ProviderEvent.Located(location.toFix(approximate)))
             }
 
             // Mandatory before API 30, where their default implementations do
@@ -299,9 +306,10 @@ class DeviceLocation(private val context: Context) {
         if (!isPermitted()) return null
         val manager = locationManager ?: return null
         val now = SystemClock.elapsedRealtime()
+        val approximate = isApproximateOnly()
         return USABLE_PROVIDERS
             .mapNotNull { provider -> lastKnownFrom(manager, provider) }
-            .map { it.toFix() }
+            .map { it.toFix(approximate) }
             .filter { it.isNoOlderAt(now, maximumAge.toMillis()) }
             .sortedBy { it.takenAtMillis }
             .fold(null as PositionFix?) { best, fix -> if (fix.improvesOn(best)) fix else best }
@@ -341,7 +349,18 @@ class DeviceLocation(private val context: Context) {
         null
     }
 
-    private fun Location.toFix() = PositionFix(
+    /**
+     * True when the coarse permission is granted and the precise one is not:
+     * the system then hands out positions on its ten-minute schedule
+     * ([PositionFix.approximate]).
+     */
+    private fun isApproximateOnly(): Boolean = !isGranted(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    /**
+     * @param approximate whether the fix was delivered under the approximate
+     *   permission alone, read once per request by the caller.
+     */
+    private fun Location.toFix(approximate: Boolean) = PositionFix(
         coordinates = Coordinates(latitude, longitude),
         // A provider that measures no radius reports zero, which would pass for
         // a perfect fix and shut out every other provider for good.
@@ -350,10 +369,7 @@ class DeviceLocation(private val context: Context) {
         // Same guard for the bearing: unmeasured, the field reads zero, which
         // is due north — a direction, and a wrong one, where there is none.
         bearingDegrees = if (hasBearing()) bearing.toDouble() else null,
-        // Read at each fix rather than once: the precise permission can be
-        // granted while the map is up, and the fixes after it are no longer
-        // held to the system's ten-minute schedule.
-        approximate = !isGranted(Manifest.permission.ACCESS_FINE_LOCATION),
+        approximate = approximate,
     )
 
     /**
