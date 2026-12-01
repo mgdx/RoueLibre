@@ -606,11 +606,11 @@ class JourneyResultFragment : Fragment() {
             }
             val map = mapLibreMap ?: return@launch
             val mapView = binding?.map ?: return@launch
-            map.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    LatLng(position.latitude, position.longitude),
-                    fix.zoomShowingUncertaintyIn(mapView, map.maxZoomLevel),
-                ),
+            // Through the track's camera, which stands the served area's limits
+            // down for the move and honours reduced animations.
+            track.moveTo(
+                LatLng(position.latitude, position.longitude),
+                fix.zoomShowingUncertaintyIn(mapView, map.maxZoomLevel),
             )
         }
     }
