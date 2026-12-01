@@ -584,6 +584,12 @@ def main() -> int:
             document["boundingBox"] = keeping_distant_clusters(
                 document["boundingBox"], existing.document["boundingBox"]
             )
+            # The survey names the departments of a box drawn without the far
+            # clusters; the configuration's come from the box just drawn with
+            # them, as compute_bbox.py last wrote them (see refresh_data_sources).
+            former_departments = existing.document.get("dataSources", {}).get("banDepartments")
+            if former_departments:
+                document["dataSources"]["banDepartments"] = former_departments
         path = arguments.cities_dir / f"{file_name}.json"
         with path.open("w", encoding="utf-8") as stream:
             json.dump(document, stream, ensure_ascii=False, indent=2)

@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,81 @@ class RewrittenConfiguration(unittest.TestCase):
         self.assertIs(True, rebuilt[KEY])
         self.assertEqual(former["$comment"], rebuilt["$comment"])
         self.assertEqual(14, rebuilt["stationCount"])
+
+
+# BreizhGo's feed as it answered on 1 December 2026: Vitré, Ker Lann and
+# Fougères stand over a hundred kilometres from Lorient's cluster.
+BREIZHGO_FEED = [
+    {"station_id": name, "name": name, "lat": latitude, "lon": longitude}
+    for name, latitude, longitude in [
+        ("Vitre", 48.12269, -1.21132), ("Lamballe", 48.46615, -2.51142),
+        ("Lorient Gare", 47.75464, -3.36635), ("Morlaix", 48.57773, -3.83331),
+        ("Lorient Maritime", 47.74212, -3.35231), ("Pontivy", 48.06211, -2.96596),
+        ("Ker Lann", 48.04302, -1.73988), ("Carhaix", 48.2781, -3.56228),
+        ("Vannes", 47.66484, -2.75229), ("Quimperle", 47.86997, -3.55295),
+        ("Fougeres", 48.34775, -1.19061), ("Lannion", 48.72755, -3.46037),
+        ("Redon", 47.65217, -2.08856), ("Quimper", 47.99456, -4.0926),
+    ]
+]
+
+
+class OverwrittenConfiguration(unittest.TestCase):
+    """``add_city.py --network breizhgo --overwrite``, run through main()."""
+
+    def overwrite(self, keep: bool) -> dict:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        cities = root / "cities"
+        cities.mkdir()
+        document = json.loads((CITIES / "quimper.json").read_text(encoding="utf-8"))
+        if not keep:
+            del document["boundingBox"][KEY]
+        (cities / "quimper.json").write_text(json.dumps(document), encoding="utf-8")
+        survey = root / "networks.json"
+        survey.write_text(json.dumps({"generatedAt": "2026-11-30", "networks": [{
+            "verdict": "eligible",
+            "systemId": "breizhgo",
+            "discoveryUrl": document["gbfs"]["discoveryUrl"],
+            "displayName": "BreizhGo",
+            "country": "FR",
+            "mainCity": "Quimper",
+            "language": "fr",
+            "stationCount": 11,
+            # Read from the survey's box, drawn without the three far stations.
+            "banDepartments": ["22", "29", "35", "44", "56"],
+        }]}), encoding="utf-8")
+        extracts = mock.Mock()
+        extracts.for_box.return_value = document["dataSources"]["osmRegions"]
+        arguments = [
+            "add_city.py", "--survey", str(survey), "--cities-dir", str(cities),
+            "--network", "breizhgo", "--overwrite",
+        ]
+        with mock.patch.object(sys, "argv", arguments), \
+                mock.patch.object(add_city, "load_stations", return_value=BREIZHGO_FEED), \
+                mock.patch.object(add_city.Extracts, "download", return_value=extracts), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, add_city.main())
+        return json.loads((cities / "quimper.json").read_text(encoding="utf-8"))
+
+    def test_a_city_keeping_its_distant_clusters_keeps_them_through_a_rewrite(self) -> None:
+        written = self.overwrite(keep=True)
+        box = written["boundingBox"]
+        self.assertIs(True, box[KEY])
+        self.assertEqual(14, box["stationCount"])
+        self.assertGreater(box["east"], -1.2)
+        self.assertEqual(
+            ["22", "29", "35", "44", "49", "50", "53", "56"],
+            written["dataSources"]["banDepartments"],
+        )
+
+    def test_a_city_without_the_key_is_rewritten_with_the_rule_in_full(self) -> None:
+        written = self.overwrite(keep=False)
+        self.assertNotIn(KEY, written["boundingBox"])
+        self.assertEqual(11, written["boundingBox"]["stationCount"])
+        self.assertEqual(
+            ["22", "29", "35", "44", "56"], written["dataSources"]["banDepartments"]
+        )
 
 
 class RefreshedSources(unittest.TestCase):
