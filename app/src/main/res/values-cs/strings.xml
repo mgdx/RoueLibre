@@ -253,6 +253,7 @@
     <string name="map_locating">Zjišťuje se vaše poloha…</string>
     <string name="map_location_denied">Bez polohy vyberte výchozí bod na mapě nebo podle adresy.</string>
     <string name="map_location_unavailable">Poloha není k dispozici. Zkontrolujte, že je zapnuté určování polohy, a zkuste to znovu.</string>
+    <string name="map_location_no_signal">Poloha zatím nebyla nalezena: není tu signál. Zkuste to znovu pod širým nebem.</string>
     <string name="map_outside_city_title">Jste jinde</string>
     <!-- %1$s is a network and the conurbation it serves, „V’lille – Lille“. -->
     <string name="map_outside_city_message">Nacházíte se mimo oblast, kterou pokrývá %1$s, takže vaši polohu tato mapa nemůže zobrazit. Vyberte město, ve kterém jste, a uvidíte jeho stanice.</string>

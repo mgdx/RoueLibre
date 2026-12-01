@@ -571,10 +571,9 @@ class JourneyResultFragment : Fragment() {
             }
             // The point shown, rather than the fix found: an older, wider
             // fix does not take the place of a better one already on the map.
-            val fix = userPosition.showLocated(located) ?: run {
-                showMessage(getString(R.string.map_location_unavailable))
-                return@launch
-            }
+            // Nothing found is said by the call itself, location off and a
+            // roof each in their own words.
+            val fix = userPosition.showLocated(located) ?: return@launch
             val position = fix.coordinates
             // Outside the served area the camera cannot follow — it is penned
             // inside the city's box — and it would settle at the edge nearest

@@ -208,6 +208,7 @@
     <string name="map_locating">Haetaan sijaintia…</string>
     <string name="map_location_denied">Ilman sijaintia valitse lähtöpiste kartalta tai osoitteella.</string>
     <string name="map_location_unavailable">Sijaintia ei saada. Tarkista, että sijainti on päällä, ja yritä uudelleen.</string>
+    <string name="map_location_no_signal">Sijaintia ei vielä löytynyt: täällä ei ole signaalia. Yritä uudelleen ulkona.</string>
     <string name="map_outside_city_title">Olet muualla</string>
     <string name="map_outside_city_message">Sijaintisi on sen alueen ulkopuolella, jota %1$s palvelee, joten tämä kartta ei voi näyttää sitä. Valitse kaupunki, jossa olet, niin näet sen asemat.</string>
     <string name="map_outside_city_brief">Sijaintisi on sen alueen ulkopuolella, jota %1$s palvelee.</string>

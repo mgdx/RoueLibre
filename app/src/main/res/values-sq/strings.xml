@@ -214,6 +214,7 @@
     <string name="map_locating">Po gjendet pozicioni yt…</string>
     <string name="map_location_denied">Pa vendndodhje, zgjidh pikënisjen në hartë ose me adresë.</string>
     <string name="map_location_unavailable">Pozicioni nuk merret dot. Kontrollo që vendndodhja të jetë e aktivizuar, pastaj provo përsëri.</string>
+    <string name="map_location_no_signal">Pozicioni nuk u gjet ende: këtu nuk ka sinjal. Provo përsëri në ambient të hapur.</string>
     <string name="map_outside_city_title">Ndodhesh diku tjetër</string>
     <string name="map_outside_city_message">Pozicioni yt bie jashtë zonës që mbulon %1$s, prandaj kjo hartë nuk mund ta tregojë. Zgjidh qytetin ku ndodhesh për të parë stacionet e tij.</string>
     <string name="map_outside_city_brief">Pozicioni yt bie jashtë zonës që mbulon %1$s.</string>

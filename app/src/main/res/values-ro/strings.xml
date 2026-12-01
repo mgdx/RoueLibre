@@ -238,6 +238,7 @@
     <string name="map_locating">Se caută poziția ta…</string>
     <string name="map_location_denied">Fără locație, alege punctul de plecare pe hartă sau după adresă.</string>
     <string name="map_location_unavailable">Poziție indisponibilă. Verifică dacă locația este activată, apoi încearcă din nou.</string>
+    <string name="map_location_no_signal">Poziția nu a fost găsită încă: aici nu e semnal. Încearcă din nou în aer liber.</string>
     <string name="map_outside_city_title">Ești în altă parte</string>
     <!-- %1$s is the network's name, not the city's. -->
     <string name="map_outside_city_message">Poziția ta se află în afara zonei acoperite de %1$s, așa că harta nu o poate arăta. Alege orașul în care ești ca să-i vezi stațiile.</string>

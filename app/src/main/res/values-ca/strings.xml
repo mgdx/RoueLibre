@@ -248,6 +248,7 @@
     <string name="map_locating">S’està cercant la teva ubicació…</string>
     <string name="map_location_denied">Sense ubicació, indica el punt de partida al mapa o per adreça.</string>
     <string name="map_location_unavailable">Ubicació no disponible. Comprova que la ubicació estigui activada i torna-ho a provar.</string>
+    <string name="map_location_no_signal">Encara no s’ha trobat la ubicació: aquí no hi ha senyal. Torna-ho a provar a l’aire lliure.</string>
     <string name="map_outside_city_title">Ets en un altre lloc</string>
     <string name="map_outside_city_message">La teva ubicació queda fora de la zona que cobreix %1$s, i per això aquest mapa no la pot mostrar. Tria la ciutat on ets per veure’n les estacions.</string>
     <string name="map_outside_city_brief">La teva ubicació queda fora de la zona que cobreix %1$s.</string>

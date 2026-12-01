@@ -195,6 +195,7 @@
     <string name="map_locating">Hittar din position …</string>
     <string name="map_location_denied">Utan platsbehörighet får du välja din startpunkt på kartan eller via en adress.</string>
     <string name="map_location_unavailable">Positionen är inte tillgänglig. Kontrollera att Plats har aktiverats och försök igen.</string>
+    <string name="map_location_no_signal">Ingen position ännu: ingen signal här. Försök igen utomhus.</string>
     <string name="map_outside_city_title">Du är någon annanstans</string>
     <string name="map_outside_city_message">Din position ligger utanför det område som %1$s täcker, så den här kartan kan inte visa den. Välj den stad du befinner dig i för att se dess stationer.</string>
     <string name="map_outside_city_brief">Din position ligger utanför det område som %1$s täcker.</string>

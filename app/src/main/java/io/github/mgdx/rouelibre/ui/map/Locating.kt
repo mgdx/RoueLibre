@@ -1,5 +1,6 @@
 package io.github.mgdx.rouelibre.ui.map
 
+import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 
@@ -38,6 +39,20 @@ internal fun locateMeStep(permitted: Boolean, available: () -> Boolean): LocateM
     !available() -> LocateMeStep.SayUnavailable
     else -> LocateMeStep.Locate
 }
+
+/**
+ * What "locate me" says when it found nothing, as a string resource.
+ *
+ * Location switched off is a setting to change, and the message says which.
+ * Location on and nothing found is a roof — or ten seconds without a fix —
+ * and asking somebody to check a setting that is already on sends them to
+ * the wrong place: that message speaks of the signal instead (SPEC §7.1).
+ *
+ * @param locationAvailable whether location is switched on, read once the
+ *   search has come back empty.
+ */
+internal fun notFoundMessage(locationAvailable: Boolean): Int =
+    if (locationAvailable) R.string.map_location_no_signal else R.string.map_location_unavailable
 
 /**
  * Says whether [position] falls outside the area a map covers.

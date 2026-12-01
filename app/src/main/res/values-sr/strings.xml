@@ -252,6 +252,7 @@
     <string name="map_locating">Тражење ваше локације…</string>
     <string name="map_location_denied">Без локације изаберите полазиште на мапи или преко адресе.</string>
     <string name="map_location_unavailable">Локација није доступна. Проверите да ли је локација укључена, па пробајте поново.</string>
+    <string name="map_location_no_signal">Локација још није пронађена: овде нема сигнала. Пробајте поново на отвореном.</string>
     <string name="map_outside_city_title">Налазите се негде другде</string>
     <string name="map_outside_city_message">Ваша локација је изван подручја које покрива %1$s, па ова мапа не може да је прикаже. Изаберите град у ком се налазите да бисте видели његове станице.</string>
     <string name="map_outside_city_brief">Ваша локација је изван подручја које покрива %1$s.</string>

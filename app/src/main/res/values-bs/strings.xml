@@ -231,6 +231,7 @@
     <string name="map_locating">Traženje vaše pozicije…</string>
     <string name="map_location_denied">Bez lokacije, odaberite polaznu tačku na karti ili preko adrese.</string>
     <string name="map_location_unavailable">Pozicija nije dostupna. Provjerite da li je lokacija uključena, pa pokušajte ponovo.</string>
+    <string name="map_location_no_signal">Pozicija još nije pronađena: ovdje nema signala. Pokušajte ponovo na otvorenom.</string>
     <string name="map_outside_city_title">Nalazite se drugdje</string>
     <string name="map_outside_city_message">Vaša pozicija je izvan područja koje pokriva %1$s, pa je ova karta ne može prikazati. Odaberite grad u kojem se nalazite da biste vidjeli njegove stanice.</string>
     <string name="map_outside_city_brief">Vaša pozicija je izvan područja koje pokriva %1$s.</string>
