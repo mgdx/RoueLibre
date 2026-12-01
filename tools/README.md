@@ -69,32 +69,119 @@ directory a city's data lives in on the device. Run
 ## Publishing what was generated
 
 ```bash
-python3 tools/publish_data.py --dry-run   # what it would do
-python3 tools/publish_data.py             # does it
+python3 tools/publish_data.py --tag data-YYYY-MM --dry-run   # what it would do
+python3 tools/publish_data.py --tag data-YYYY-MM             # does it
 ```
+
+`--tag` is required: it names the index release, and the country releases take
+it with `-<country>`. Publishing to an existing tag updates it; a new month's
+tag creates a new index beside the old one, which keeps serving until the new
+one is marked *latest*. The `--release-tag` given to `generate_all.sh` does not
+have to match: a manifest whose tag is not `<tag>-<country>` is stamped again
+before anything is sent.
 
 Needs `gh` and a `gh auth login`. Re-runnable: an asset already online is left
 alone, so an interrupted upload is finished by running it again.
 
 **One release per country, and a last one holding the index.** GitHub allows
 **1,000 assets per release** — the message is `file_count limited to 1000
-assets per release` — and 332 conurbations come to some 1,160 files. The heavy
-files therefore go to `data-<tag>-fr`, `data-<tag>-de`, `data-<tag>-jp`; the
-largest of those is France, at 240 assets, so the ceiling is far off even as
-networks grow.
+assets per release` — and the conurbations served come to more than a thousand
+files, three or four each. The heavy files therefore go to `data-<tag>-fr`,
+`data-<tag>-de`, `data-<tag>-jp`; even the largest country stays far below the
+ceiling as networks grow.
 
-The last release, `data-<tag>`, holds nothing but the catalogue and the 332
-manifests. It exists because the application asks for
-`releases/latest/download/manifest-<network>.json`, and *latest* names the
-newest release of the repository, whichever it is: every manifest must sit in
-one release, and that release must be the newest. Hence the rule the script
-enforces — **the index is deleted and re-created after everything else**, so
-that it takes that place back. Publish data any other way and the manifests
-become unreachable without a single URL changing.
+The last release, `data-<tag>`, holds nothing but the catalogue and one
+manifest per city. It exists because the application asks for
+`releases/latest/download/manifest-<network>.json`, and *latest* names one
+release of the repository, the newest unless told otherwise: every manifest
+must sit in one release, and that release must be *latest*. Hence the rules the
+script enforces:
+
+- **The index is updated after everything else, and never deleted.** Every
+  manifest whose digest differs goes up over the old one (`--clobber`), the
+  catalogue last.
+- **Only the index is *latest*, and only once complete.** Every release is
+  created `--latest=false`, since gh would otherwise make each new one
+  *latest*; the index is marked with `gh release edit <tag> --latest` at the
+  end of every run, after its last manifest went up. Until then the previous
+  index keeps serving.
+- **Only a withdrawn city's manifest is removed** — one whose city has no
+  configuration left. A manifest online for a configured city missing from
+  `data/out` stops the run before the index is touched.
+
+Publish data any other way and the manifests become unreachable without a
+single URL changing. Since the index is never deleted, a run interrupted
+anywhere is finished by running it again: what is already online under the
+right digest is left alone.
+
+When *latest* serves no catalogue — a country release made *latest* by hand, or
+an index whose mark an interrupted run never set — the guard and
+`fetch_manifests.py` read the newest release holding a catalogue instead: `gh
+release list`, read-only, then each candidate's
+`releases/download/<tag>/catalogue.json`. Drafts and pre-releases are passed
+over, and an index generated before the repository's catalogue is refused
+rather than trusted. When no release holds one at all, both stop unless given
+`--first-publication`, which only a first publication explains; the catalogue
+in the repository then guards alone.
 
 A city's files are found from its country, which its configuration already
 declares. Nothing records where a file went, so a partial upload never leaves a
 registry to reconcile: run it again and it resumes.
+
+### Publishing after a partial regeneration
+
+The index is made to match `data/out`, and a city whose manifest is not
+there would vanish from it: every phone then gets a 404 for that city's manifest,
+and the city can no longer be downloaded. Nobody keeps every city on one disk,
+so after regenerating a few of them, bring the manifests of the others back
+before publishing:
+
+```bash
+tools/generate_all.sh --city config/cities/<city>.json   # each city to regenerate
+python3 tools/fetch_manifests.py --dry-run   # what it would fetch
+python3 tools/fetch_manifests.py             # the published manifest of every other city
+python3 tools/build_catalogue.py             # sizes read from the complete data/out
+python3 tools/publish_data.py --tag data-YYYY-MM --dry-run --network <city> --network …
+python3 tools/publish_data.py --tag data-YYYY-MM --network <city> --network …
+```
+
+`fetch_manifests.py` first reads the published catalogue — the `catalogueUrl`
+of `config/catalogue.json` — and stops if it does not answer: the index would be
+missing or the URL wrong, and every city would look unpublished. It then
+downloads, for each configured city with no `data/out/<id>/manifest.json`, the
+manifest its configuration's `dataRelease.manifestUrl` points to, checks that it
+is a manifest of that network whose files sit in `--repo` under its own release
+tag, and writes it beside a `manifest.fetched` marker holding its digest.
+
+- **It never overwrites a generated manifest**, and writes nothing into a
+  directory holding data files without a manifest — a generation cut short.
+- A 404 is listed as never published, unless a catalogue, in the repository or
+  online, gives the city a size: then its manifest has gone missing, and that is
+  an error.
+- An unreachable host stops the tool.
+- `--refresh` downloads again the manifests it fetched before, those whose
+  marker still matches; one regenerated since is left alone.
+- `--network` narrows it to some cities, `--data-dir` points it elsewhere.
+
+`publish_data.py` recognises a manifest without its files: it neither restamps
+nor uploads anything for that city, which goes back into the index byte for
+byte, its files staying in the release its URLs already name. Naming such a city
+in `--network` is refused.
+
+**Name the regenerated cities with `--network`.** Without it, every city
+holding its files on this disk is stamped again if its files differ from its
+manifest and compared with what is online — cities regenerated earlier for
+another reason, or left half-way, would go out with this run although nobody
+meant to publish them. Naming the cities keeps the run to what was just
+regenerated; the index still carries every manifest in `data/out`.
+
+Before updating the index, `publish_data.py` refuses to go on if a city the
+catalogue in the repository or the one online gives a size to has no manifest in
+`data/out`, and names those cities. The online catalogue is the one *latest*
+serves, whatever the tag of the run, and it must answer. The usual cause is a
+city not fetched; the other is a city published with `--no-index` whose manifest
+was since lost, which never reached an index to fetch it from and has to be
+regenerated. `--no-index` leaves the index alone and skips that check.
 
 ## Keeping the figures honest
 
@@ -148,6 +235,7 @@ machine, most of which is downloading the sources.
 | `build_manifest.py` | Describes the release: sizes, SHA-256 digests, URLs |
 | `build_catalogue.py` | Derives the catalogue of served cities from their configurations, and lists the withdrawn ones from `config/withdrawn-cities.json` |
 | `refresh_normalization_fixtures.py` | Recomputes the normalisation reference cases after the shared rules change |
+| `fetch_manifests.py` | Downloads the published manifest of every configured city not generated locally, so the index can be updated whole |
 | `publish_data.py` | Uploads the generated sets to the `RoueLibre-data` releases, at the addresses the manifests name |
 | `update_readme_figures.py` | Copies the counts, the median dataset size and the APK sizes into `README.md` and `docs/offline-data.md` |
 | `expand_changelogs.py` | Copies each release's fastlane notes to the per-architecture version codes F-Droid reads them under |

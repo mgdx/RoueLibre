@@ -69,6 +69,14 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def is_generated_file(path: Path) -> bool:
+    """Whether ``path`` can be a generated file rather than the litter of a
+    desktop or of a transfer: a hidden file (``.DS_Store``) or a partial one
+    (``*.part``) is never data, and published beneath a city it would be sent
+    to every phone installing it."""
+    return not path.name.startswith(".") and not path.name.endswith(".part")
+
+
 def describe(dataset: Dataset, data_dir: Path, base_url: str,
              release_tag: str, network_id: str) -> dict:
     """Build the manifest entry for one dataset.
@@ -91,11 +99,13 @@ def describe(dataset: Dataset, data_dir: Path, base_url: str,
             )
         files = [source]
     else:
-        if not source.is_dir() or not any(source.iterdir()):
+        files = sorted(path for path in source.iterdir()
+                       if path.is_file() and is_generated_file(path)) \
+            if source.is_dir() else []
+        if not files:
             raise ManifestError(
                 f"Dataset \"{dataset.identifier}\" missing: {source}"
             )
-        files = sorted(path for path in source.iterdir() if path.is_file())
 
     return {
         "id": dataset.identifier,
