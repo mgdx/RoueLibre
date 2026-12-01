@@ -38,6 +38,7 @@ import io.github.mgdx.rouelibre.ui.address.AddressSearchFragment
 import io.github.mgdx.rouelibre.ui.backStackEntryNames
 import io.github.mgdx.rouelibre.ui.journey.JourneyEndpoint
 import io.github.mgdx.rouelibre.ui.journey.JourneySearchFragment
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.stations.SharedStationFilters
@@ -154,6 +155,7 @@ class MapFragment : Fragment() {
         map = { mapLibreMap },
         isReady = { styleLoaded },
         context = { requireContext() },
+        servedArea = { servedCity?.boundingBox },
         handedOver = ::handedOverFraming,
     )
 
@@ -161,7 +163,7 @@ class MapFragment : Fragment() {
     private val pickedPlace = PickedPlaceController(
         pill = { binding?.pickedPlace },
         cityNowServed = { servedCity?.network?.id },
-        bringIntoView = { camera.moveTo(it) },
+        bringIntoView = { camera.showPlace(it) },
     )
 
     /** The user's point, and the permission it takes. */
@@ -170,6 +172,7 @@ class MapFragment : Fragment() {
         display = { layers?.userPosition },
         locate = ::locateMe,
         onMessage = ::showMessage,
+        onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
     )
 
     /** What is said, and offered, to somebody standing outside the city. */

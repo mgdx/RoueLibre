@@ -33,6 +33,7 @@ import io.github.mgdx.rouelibre.ui.map.UserPositionMarker
 import io.github.mgdx.rouelibre.ui.map.UserPositionOnMap
 import io.github.mgdx.rouelibre.ui.map.liesOutside
 import io.github.mgdx.rouelibre.ui.map.zoomShowingUncertaintyIn
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.withBikeFleet
 import io.github.mgdx.rouelibre.ui.withFleet
 import io.github.mgdx.rouelibre.ui.withFreeDocksShown
@@ -207,6 +208,7 @@ class JourneyResultFragment : Fragment() {
         display = { userPositionDisplay },
         locate = ::locateMe,
         onMessage = { showMessage(getString(it)) },
+        onRefusedForGood = { binding?.root?.let(::offerLocationSettings) },
     )
 
     private val viewModel: JourneyViewModel by viewModels {

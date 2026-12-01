@@ -301,6 +301,27 @@
     </style>
 
     <!--
+        The message of a snackbar, left-aligned.
+
+        Material's snackbar text quotes a style of its own, but a style quoted
+        in a layout only overrides what it names, and that one says nothing of
+        justification: the rest still comes from the theme's
+        `android:textViewStyle`, so every snackbar was justified. A message
+        held to two lines in a narrow bar has no lines to absorb it — "Location
+        not found. Check that" came out with a hand's breadth between the
+        words. Hung on the theme's `snackbarTextViewStyle` so that every
+        snackbar, whichever screen raises it, gets it.
+
+        Hyphenation goes with it: the theme turns it on only to keep a
+        justified column from opening rivers of white, and a ragged message
+        has no such column to protect.
+    -->
+    <style name="Widget.RoueLibre.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:justificationMode">none</item>
+        <item name="android:hyphenationFrequency">none</item>
+    </style>
+
+    <!--
         The search field. Like the toggle, it carries its own colours rather
         than diverting Material roles for the whole theme.
     -->

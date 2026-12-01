@@ -809,6 +809,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">L’estació més propera primer</string>
     <string name="stations_location_denied">Sense ubicació, les estacions queden en ordre alfabètic.</string>
+    <string name="location_refused_for_good">La ubicació no està permesa per a aquesta aplicació. Pots permetre-la a la seva configuració.</string>
+    <string name="location_open_settings">Configuració</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

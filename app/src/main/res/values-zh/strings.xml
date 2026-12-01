@@ -685,6 +685,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">最近的站点排在最前</string>
     <string name="stations_location_denied">没有位置信息，站点将保持按字母顺序排列。</string>
+    <string name="location_refused_for_good">此应用未获准使用位置信息。你可以在它的设置中允许。</string>
+    <string name="location_open_settings">设置</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

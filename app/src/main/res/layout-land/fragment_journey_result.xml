@@ -107,12 +107,15 @@
         app:layout_constraintGuide_percent="0.5" />
 
     <!-- The map takes the whole height the fields leave, and its half of the
-         width. -->
+         width. Its colour while loading is the land's, for the reason
+         fragment_map.xml gives: MapLibre's own is a light cream, a flash in
+         the dark theme. -->
     <io.github.mgdx.rouelibre.ui.map.DescribedMapView
         android:id="@+id/map"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/space_s"
+        app:maplibre_foregroundLoadColor="@color/map_land"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/detail_ceiling"
         app:layout_constraintStart_toStartOf="parent"

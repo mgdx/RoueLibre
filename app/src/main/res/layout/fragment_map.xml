@@ -12,10 +12,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!--
+        Until its style has loaded and three frames have been rendered, MapLibre
+        covers the map with a plain colour of its own: a light cream, #F0E9E1,
+        whatever the theme. On a cold start in the dark theme that cream stood
+        for a second and a half between the opening's green and the dark map,
+        a flash of light at night on the screen most often opened. It is given
+        the land of our own style instead, the colour the map's background
+        layer paints a moment later, so the hand-over shows nothing.
+
+        `map_land` must stay a plain colour in both themes. MapLibre reads this
+        attribute with `TypedArray.getInt`, which a colour state list does not
+        answer: turned into a selector, the token would break the map's start.
+    -->
     <io.github.mgdx.rouelibre.ui.map.DescribedMapView
         android:id="@+id/map"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        app:maplibre_foregroundLoadColor="@color/map_land"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
