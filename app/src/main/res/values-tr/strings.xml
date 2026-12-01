@@ -680,6 +680,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">En yakın istasyon önce</string>
     <string name="stations_location_denied">Konum olmadan istasyonlar alfabetik sırada kalır.</string>
+    <string name="location_refused_for_good">Bu uygulama için konuma izin verilmiyor. Uygulamanın ayarlarından izin verebilirsin.</string>
+    <string name="location_open_settings">Ayarlar</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge. -->

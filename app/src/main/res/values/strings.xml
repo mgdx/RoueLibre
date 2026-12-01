@@ -781,6 +781,13 @@
     <string name="stations_order_by_distance">Nearest station first</string>
     <string name="stations_location_denied">Without location, the stations stay in alphabetical order.</string>
 
+    <!-- What any press asking for location says when the system turns it
+         down without a dialog, after a "don't ask again", and the banner's
+         button opening the application's page in the Android settings
+         (SPEC 10). -->
+    <string name="location_refused_for_good">Location isn’t allowed for this app. You can allow it in its settings.</string>
+    <string name="location_open_settings">Settings</string>
+
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->
     <string name="settings_map_filters_title">Which stations the map shows</string>

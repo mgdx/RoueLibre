@@ -715,6 +715,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Nærmeste stasjon først</string>
     <string name="stations_location_denied">Uten posisjon står stasjonene i alfabetisk rekkefølge.</string>
+    <string name="location_refused_for_good">Posisjon er ikke tillatt for denne appen. Du kan tillate den i appens innstillinger.</string>
+    <string name="location_open_settings">Innstillinger</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

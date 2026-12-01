@@ -841,6 +841,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Geltoki hurbilena lehenengo</string>
     <string name="stations_location_denied">Kokapenik gabe, geltokiak alfabetikoki ordenatuta geratuko dira.</string>
+    <string name="location_refused_for_good">Kokapena ez dago baimenduta aplikazio honentzat. Aplikazioaren ezarpenetan baimen dezakezu.</string>
+    <string name="location_open_settings">Ezarpenak</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

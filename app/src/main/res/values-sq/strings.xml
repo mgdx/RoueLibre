@@ -708,6 +708,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Stacioni më i afërt i pari</string>
     <string name="stations_location_denied">Pa vendndodhje, stacionet mbeten sipas rendit alfabetik.</string>
+    <string name="location_refused_for_good">Vendndodhja nuk lejohet për këtë aplikacion. Mund ta lejosh te cilësimet e tij.</string>
+    <string name="location_open_settings">Cilësimet</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

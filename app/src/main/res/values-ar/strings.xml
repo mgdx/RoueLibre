@@ -773,6 +773,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">المحطات الأقرب أولًا</string>
     <string name="stations_location_denied">بدون الموقع الجغرافي، تبقى المحطات مرتّبة أبجديًا.</string>
+    <string name="location_refused_for_good">الموقع غير مسموح به لهذا التطبيق. يمكنك السماح به من إعداداته.</string>
+    <string name="location_open_settings">الإعدادات</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC §7.1). -->
