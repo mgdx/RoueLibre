@@ -87,8 +87,8 @@ public fun BoundingBox.zoomKeepingViewportInside(
  * longer on them. Schleswig opens on the median of its stations, six
  * kilometres from the southern edge of a box stretched thirty kilometres
  * north-east to reach Kappeln; at the zoom framing that whole network, half a
- * phone's height is eleven, and the town was pushed to the bottom quarter of
- * the screen under a field of countryside. Closer in, the target can be held
+ * phone's height is eleven kilometres, and the town was pushed to the bottom
+ * quarter of the screen under a field of countryside. Closer in, the target can be held
  * where it is — and closer in is the only way the two demands can both be met.
  *
  * Read the way [zoomKeepingViewportInside] reads its own: one step in halves

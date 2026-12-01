@@ -117,7 +117,9 @@
       "Opening centre and zoom, used when no position is available.",
       "MapLibre counts in 512-pixel tiles: its zoom is off by about one step",
       "from the 256-tile convention. Zoom 11.2 frames the whole conurbation",
-      "there."
+      "there on a phone held sideways; held upright, or on a tablet, the map",
+      "opens closer, so that the box keeps this centre in the middle",
+      "(SPEC §7.1)."
     ],
     "defaultCenterLatitude": 50.633333,
     "defaultCenterLongitude": 3.066667,
