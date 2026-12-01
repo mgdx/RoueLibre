@@ -123,6 +123,20 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
     }
 
     /**
+     * Deletes city [id]'s directory if it holds no file at all.
+     *
+     * Serving a city creates its directories before anything is put in them,
+     * so a city put into service and given up before its first byte arrived —
+     * an install offered for a received place, then Back (SPEC §7.8) — left
+     * an empty directory behind it. Anything downloaded is kept: that is the
+     * user's to delete, from the list of cities.
+     */
+    suspend fun deleteIfEmpty(id: String): Unit = withContext(ioDispatcher) {
+        val city = directoryOfCity(id) ?: return@withContext
+        if (city.walkTopDown().none { it.isFile }) city.deleteRecursively()
+    }
+
+    /**
      * Deletes all of a city's data (SPEC §11.9).
      *
      * Including that of the city in service: somebody who moves house must be

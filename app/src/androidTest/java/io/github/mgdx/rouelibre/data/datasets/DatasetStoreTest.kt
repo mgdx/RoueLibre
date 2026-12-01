@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -55,6 +56,30 @@ class DatasetStoreTest {
         store.deleteCity(TEST_CITY)
         incoming.deleteRecursively()
         Unit
+    }
+
+    @Test
+    fun a_city_given_up_before_its_first_byte_leaves_no_directory() = runBlocking {
+        // Serving a city creates its directories, empty.
+        store.directoryOf(DatasetKind.Tiles)
+        val city = checkNotNull(store.directoryOf(DatasetKind.Tiles)).parentFile
+        store.useCity(null)
+
+        store.deleteIfEmpty(TEST_CITY)
+
+        assertFalse(checkNotNull(city).exists())
+    }
+
+    @Test
+    fun a_city_holding_a_file_is_kept() = runBlocking {
+        val file = File(checkNotNull(store.directoryOf(DatasetKind.Tiles)), "part")
+        file.writeText("downloaded")
+        store.useCity(null)
+
+        store.deleteIfEmpty(TEST_CITY)
+
+        assertTrue(file.exists())
+        store.useCity(TEST_CITY)
     }
 
     @Test
