@@ -11,8 +11,13 @@ manifest that came without its files. No case goes out on the network.
 from __future__ import annotations
 
 import contextlib
+import hashlib
+import http.client
 import io
 import json
+import os
+import subprocess
+import time
 import urllib.error
 import unittest
 from pathlib import Path
@@ -23,7 +28,9 @@ import fetch_manifests
 import publish_data
 from build_manifest import sha256_of
 
+REPO = "test/data"
 URL = "https://example.invalid/releases/latest/download/manifest-{id}.json"
+CATALOGUE_URL = "https://example.invalid/releases/latest/download/catalogue.json"
 
 
 def manifest_of(network: str, tag: str = "data-2026-08-fr",
@@ -40,13 +47,19 @@ def manifest_of(network: str, tag: str = "data-2026-08-fr",
             "description": "Address index",
             "files": [{
                 "name": "addresses.sqlite",
-                "url": f"https://example.invalid/releases/download/{tag}/"
+                "url": f"https://github.com/{REPO}/releases/download/{tag}/"
                        f"{network}-addresses.sqlite",
                 "sizeBytes": size,
                 "sha256": digest,
             }],
         }],
     }
+
+
+def catalogue_of(sizes: dict[str, int | None]) -> dict:
+    return {"catalogueUrl": CATALOGUE_URL,
+            "cities": [{"id": network, "dataSizeBytes": size, "releaseTag": None}
+                       for network, size in sizes.items()]}
 
 
 def write_config(cities_dir: Path, network: str, country: str = "FR") -> Path:
@@ -89,38 +102,47 @@ class FetchManifests(unittest.TestCase):
         self.data = root / "out"
         self.cities.mkdir()
         self.data.mkdir()
+        self.catalogue = root / "catalogue.json"
+        self.write_catalogue({})
+        self.online_catalogue: bytes | int = json.dumps(catalogue_of({})).encode()
 
     def tearDown(self) -> None:
         self.directory.cleanup()
 
+    def write_catalogue(self, sizes: dict[str, int | None]) -> None:
+        self.catalogue.write_text(json.dumps(catalogue_of(sizes)))
+
     def run_tool(self, pages: dict, *arguments: str) -> tuple[int, str, list[str]]:
-        urlopen, asked = host(pages)
+        urlopen, asked = host({CATALOGUE_URL: self.online_catalogue, **pages})
         out = io.StringIO()
         with mock.patch.object(fetch_manifests.urllib.request, "urlopen", urlopen), \
                 contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             status = fetch_manifests.main(
                 ["--cities-dir", str(self.cities), "--data-dir", str(self.data),
-                 *arguments])
-        return status, out.getvalue(), asked
+                 "--catalogue", str(self.catalogue), "--repo", REPO, *arguments])
+        return status, out.getvalue(), [url for url in asked if url != CATALOGUE_URL]
 
     def target(self, network: str) -> Path:
         return self.data / network / "manifest.json"
 
+    def body(self, network: str, **changes) -> bytes:
+        return json.dumps(manifest_of(network, **changes)).encode()
+
     def test_a_published_manifest_is_downloaded_where_the_tools_look(self) -> None:
         write_config(self.cities, "pony")
-        body = json.dumps(manifest_of("pony")).encode()
+        body = self.body("pony")
         status, out, _ = self.run_tool({URL.format(id="pony"): body})
-        self.assertEqual(0, status)
+        self.assertEqual(0, status, out)
         self.assertEqual(body, self.target("pony").read_bytes())
+        self.assertTrue(fetch_manifests.is_fetched(self.target("pony")))
         self.assertIn("1 downloaded", out)
 
     def test_a_local_manifest_is_never_overwritten_nor_asked_for(self) -> None:
         write_config(self.cities, "pony")
         self.target("pony").parent.mkdir()
         self.target("pony").write_text("regenerated here")
-        body = json.dumps(manifest_of("pony")).encode()
-        status, out, asked = self.run_tool({URL.format(id="pony"): body})
+        status, out, asked = self.run_tool({URL.format(id="pony"): self.body("pony")})
         self.assertEqual(0, status)
         self.assertEqual("regenerated here", self.target("pony").read_text())
         self.assertEqual([], asked)
@@ -129,18 +151,40 @@ class FetchManifests(unittest.TestCase):
     def test_a_city_never_published_is_listed_and_the_others_carry_on(self) -> None:
         write_config(self.cities, "alpha")
         write_config(self.cities, "beta")
-        body = json.dumps(manifest_of("beta")).encode()
-        status, out, _ = self.run_tool({URL.format(id="beta"): body})
-        self.assertEqual(0, status)
+        self.write_catalogue({"alpha": None, "beta": 4})
+        status, out, _ = self.run_tool({URL.format(id="beta"): self.body("beta")})
+        self.assertEqual(0, status, out)
         self.assertFalse(self.target("alpha").exists())
         self.assertTrue(self.target("beta").exists())
         self.assertIn("1 never published", out)
         self.assertIn("alpha", out)
 
+    def test_a_404_on_a_city_the_catalogue_calls_published_is_an_error(self) -> None:
+        write_config(self.cities, "pony")
+        self.write_catalogue({"pony": 4})
+        status, out, _ = self.run_tool({})
+        self.assertEqual(1, status)
+        self.assertIn("answers 404", out)
+
+    def test_a_404_on_a_city_the_online_catalogue_calls_published_is_an_error(self) -> None:
+        write_config(self.cities, "pony")
+        self.online_catalogue = json.dumps(catalogue_of({"pony": 4})).encode()
+        status, out, _ = self.run_tool({})
+        self.assertEqual(1, status)
+        self.assertIn("answers 404", out)
+
+    def test_a_missing_online_catalogue_stops_the_tool(self) -> None:
+        """Every city would otherwise look never published."""
+        write_config(self.cities, "pony")
+        self.online_catalogue = 404
+        status, out, asked = self.run_tool({URL.format(id="pony"): self.body("pony")})
+        self.assertEqual(1, status)
+        self.assertEqual([], asked)
+        self.assertIn("index release is missing", out)
+
     def test_a_manifest_of_another_network_is_refused(self) -> None:
         write_config(self.cities, "pony")
-        body = json.dumps(manifest_of("horse")).encode()
-        status, out, _ = self.run_tool({URL.format(id="pony"): body})
+        status, out, _ = self.run_tool({URL.format(id="pony"): self.body("horse")})
         self.assertEqual(1, status)
         self.assertFalse(self.target("pony").exists())
         self.assertIn("horse", out)
@@ -161,10 +205,29 @@ class FetchManifests(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertFalse(self.target("pony").exists())
 
+    def test_a_digest_that_is_not_one_is_refused(self) -> None:
+        write_config(self.cities, "pony")
+        status, out, _ = self.run_tool(
+            {URL.format(id="pony"): self.body("pony", digest="xyz")})
+        self.assertEqual(1, status)
+        self.assertIn("unusable sha256", out)
+
+    def test_a_file_outside_its_release_or_repository_is_refused(self) -> None:
+        write_config(self.cities, "pony")
+        manifest = manifest_of("pony")
+        manifest["releaseTag"] = "data-2026-09-fr"
+        status, out, _ = self.run_tool(
+            {URL.format(id="pony"): json.dumps(manifest).encode()})
+        self.assertEqual(1, status)
+        self.assertIn("is not under", out)
+        status, out, _ = self.run_tool(
+            {URL.format(id="pony"): self.body("pony")}, "--repo", "other/data")
+        self.assertEqual(1, status)
+
     def test_a_dry_run_asks_and_writes_nothing(self) -> None:
         write_config(self.cities, "pony")
-        body = json.dumps(manifest_of("pony")).encode()
-        status, out, asked = self.run_tool({URL.format(id="pony"): body}, "--dry-run")
+        status, out, asked = self.run_tool(
+            {URL.format(id="pony"): self.body("pony")}, "--dry-run")
         self.assertEqual(0, status)
         self.assertEqual([URL.format(id="pony")], asked)
         self.assertFalse((self.data / "pony").exists())
@@ -173,7 +236,7 @@ class FetchManifests(unittest.TestCase):
     def test_network_names_the_cities_fetched(self) -> None:
         write_config(self.cities, "alpha")
         write_config(self.cities, "beta")
-        pages = {URL.format(id=network): json.dumps(manifest_of(network)).encode()
+        pages = {URL.format(id=network): self.body(network)
                  for network in ("alpha", "beta")}
         status, _, asked = self.run_tool(pages, "--network", "beta")
         self.assertEqual(0, status)
@@ -188,11 +251,88 @@ class FetchManifests(unittest.TestCase):
         self.assertEqual([URL.format(id="alpha")], asked)
         self.assertIn("could not be reached", out)
 
+    def test_a_transfer_cut_short_stops_the_tool(self) -> None:
+        write_config(self.cities, "pony")
+        status, out, _ = self.run_tool(
+            {URL.format(id="pony"): http.client.IncompleteRead(b"{")})
+        self.assertEqual(1, status)
+        self.assertIn("could not be reached", out)
+
     def test_a_server_error_stops_the_tool(self) -> None:
         write_config(self.cities, "pony")
         status, out, _ = self.run_tool({URL.format(id="pony"): 502})
         self.assertEqual(1, status)
         self.assertIn("HTTP 502", out)
+
+    def test_a_configuration_without_manifest_url_is_an_error(self) -> None:
+        (self.cities / "pony.json").write_text(json.dumps({"network": {"id": "pony"}}))
+        status, out, _ = self.run_tool({})
+        self.assertEqual(1, status)
+        self.assertIn("no dataRelease.manifestUrl", out)
+
+    def test_nothing_is_written_beside_files_a_generation_left(self) -> None:
+        """Its files and the online manifest would disagree, and publishing
+        would send the first beneath the second."""
+        write_config(self.cities, "pony")
+        (self.data / "pony").mkdir()
+        (self.data / "pony" / "addresses.sqlite").write_bytes(b"cut short")
+        status, out, asked = self.run_tool({URL.format(id="pony"): self.body("pony")})
+        self.assertEqual(1, status)
+        self.assertEqual([], asked)
+        self.assertFalse(self.target("pony").exists())
+        self.assertIn("addresses.sqlite", out)
+
+    def test_refresh_replaces_a_fetched_manifest_only(self) -> None:
+        write_config(self.cities, "fetched")
+        write_config(self.cities, "generated")
+        old = self.body("fetched")
+        fetch_manifests.write_fetched(self.target("fetched"), old, replace=False)
+        self.target("generated").parent.mkdir()
+        self.target("generated").write_text("generated here")
+        new = self.body("fetched", tag="data-2026-09-fr")
+        status, out, _ = self.run_tool(
+            {URL.format(id=network): new for network in ("fetched", "generated")},
+            "--refresh")
+        self.assertEqual(0, status, out)
+        self.assertEqual(new, self.target("fetched").read_bytes())
+        self.assertTrue(fetch_manifests.is_fetched(self.target("fetched")))
+        self.assertEqual("generated here", self.target("generated").read_text())
+        self.assertIn("1 refreshed", out)
+
+    def test_a_fetched_manifest_regenerated_since_is_no_longer_fetched(self) -> None:
+        write_config(self.cities, "pony")
+        fetch_manifests.write_fetched(self.target("pony"), self.body("pony"),
+                                      replace=False)
+        self.target("pony").write_text("rewritten by build_manifest.py")
+        self.assertFalse(fetch_manifests.is_fetched(self.target("pony")))
+        status, _, asked = self.run_tool(
+            {URL.format(id="pony"): self.body("pony")}, "--refresh")
+        self.assertEqual(0, status)
+        self.assertEqual([], asked)
+
+    def test_write_fetched_never_replaces_what_appeared_meanwhile(self) -> None:
+        target = self.target("pony")
+        target.parent.mkdir()
+        target.write_text("generated meanwhile")
+        with self.assertRaises(FileExistsError):
+            fetch_manifests.write_fetched(target, b"{}", replace=False)
+        self.assertEqual("generated meanwhile", target.read_text())
+        self.assertEqual(["manifest.json"], [p.name for p in target.parent.iterdir()])
+
+
+def gh_parts(command: list[str]) -> tuple[list[str], list[str]]:
+    """The positional words of a gh command and its file arguments, wherever
+    the options sit: ``gh release upload <tag> <files…>``."""
+    with_value = {"--repo", "--title", "--notes", "--jq"}
+    positional, skip = [], False
+    for argument in command[1:]:
+        if skip:
+            skip = False
+        elif argument in with_value:
+            skip = True
+        elif not argument.startswith("--"):
+            positional.append(argument)
+    return positional[:3], positional[3:]
 
 
 class PublishingAfterAPartialRegeneration(unittest.TestCase):
@@ -214,19 +354,24 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-        # Regenerated here: its file, then its manifest, so it is not stale.
+        # Regenerated here: its file and the manifest describing it.
         write_config(self.cities, "local")
         (self.data / "local").mkdir()
-        index = self.data / "local" / "addresses.sqlite"
-        index.write_bytes(b"new")
+        self.index = self.data / "local" / "addresses.sqlite"
+        self.index.write_bytes(b"new")
         self.write_manifest(manifest_of("local", f"{self.TAG}-fr",
-                                        sha256_of(index), 3))
+                                        sha256_of(self.index), 3))
         # Fetched: a manifest of another tag, and none of its files.
         write_config(self.cities, "fetched")
         self.fetched_digest = "f" * 64
-        self.write_manifest(manifest_of("fetched", "data-2026-05-fr",
-                                        self.fetched_digest, 4))
+        fetch_manifests.write_fetched(
+            self.data / "fetched" / "manifest.json",
+            json.dumps(manifest_of("fetched", "data-2026-05-fr",
+                                   self.fetched_digest, 4)).encode(),
+            replace=False)
         self.write_catalogue()
+        # The catalogue the index online serves, whatever this run's tag.
+        self.served = json.loads(self.catalogue.read_text())
 
         # What is online, kept up to date by the uploads the test lets through.
         self.online = {
@@ -252,19 +397,26 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
                 "dataSizeBytes": publish_data.manifest_size(manifest),
                 "releaseTag": manifest["releaseTag"],
             })
-        self.catalogue.write_text(json.dumps({"cities": entries}))
+        self.catalogue.write_text(json.dumps(
+            {"catalogueUrl": CATALOGUE_URL, "cities": entries}))
 
     def run_command(self, command: list[str], dry_run: bool = False) -> str:
         self.commands.append(command)
-        if dry_run:
+        if dry_run or command[0] != "gh":
             return ""
-        if command[:3] == ["gh", "release", "upload"]:
-            release = self.online.setdefault(command[3], {})
-            for argument in command[7:]:
+        words, paths = gh_parts(command)
+        if words[:2] == ["release", "upload"]:
+            release = self.online.setdefault(words[2], {})
+            for argument in paths:
                 release[Path(argument).name] = sha256_of(Path(argument))
-        elif command[:3] == ["gh", "release", "delete"]:
-            self.online.pop(command[3], None)
+        elif words[:2] == ["release", "delete"]:
+            self.online.pop(words[2], None)
         return ""
+
+    def serve_catalogue(self, url: str) -> dict:
+        if isinstance(self.served, Exception):
+            raise self.served
+        return self.served
 
     def publish(self, *arguments: str) -> tuple[int, str]:
         out = io.StringIO()
@@ -274,6 +426,8 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
                 mock.patch.object(publish_data, "run", self.run_command), \
                 mock.patch.object(publish_data, "online_digests",
                                   lambda tag, repo: self.online.get(tag)), \
+                mock.patch.object(publish_data, "online_catalogue",
+                                  self.serve_catalogue), \
                 mock.patch.object(publish_data, "verify", return_value=True), \
                 mock.patch("sys.argv", ["publish_data.py", "--tag", self.TAG,
                                         *arguments]), \
@@ -282,23 +436,27 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         return status, out.getvalue()
 
     def uploaded(self) -> list[str]:
-        return sorted(Path(argument).name
-                      for command in self.commands
-                      if command[:3] == ["gh", "release", "upload"]
-                      for argument in command[7:])
+        names = []
+        for command in self.commands:
+            words, paths = gh_parts(command)
+            if command[0] == "gh" and words[:2] == ["release", "upload"]:
+                names.extend(Path(path).name for path in paths)
+        return sorted(names)
+
+    def restamped(self) -> list[str]:
+        return [command[command.index("--output") + 1] for command in self.commands
+                if any(argument.endswith("build_manifest.py") for argument in command)]
 
     def test_a_fetched_manifest_is_neither_restamped_nor_sent(self) -> None:
+        before = (self.data / "fetched" / "manifest.json").read_bytes()
         status, out = self.publish()
         self.assertEqual(0, status, out)
-        self.assertFalse(any("build_manifest.py" in " ".join(command)
-                             for command in self.commands))
+        self.assertEqual([], self.restamped())
         self.assertEqual(["catalogue.json", "local-addresses.sqlite",
                           "manifest-fetched.json", "manifest-local.json"],
                          self.uploaded())
-        # Back in the index as it was published.
-        published = json.loads(
-            (self.data / "fetched" / "manifest.json").read_text())
-        self.assertEqual("data-2026-05-fr", published["releaseTag"])
+        # Back in the index byte for byte.
+        self.assertEqual(before, (self.data / "fetched" / "manifest.json").read_bytes())
 
     def test_a_dry_run_announces_no_stamp_for_a_fetched_manifest(self) -> None:
         status, out = self.publish("--dry-run")
@@ -318,9 +476,10 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertIn("fetched", out)
         self.assertIn("fetch_manifests.py", out)
+        self.assertIn("--no-index", out)
         self.assertEqual([], self.uploaded())
 
-    def test_the_online_index_catches_a_catalogue_rebuilt_without_it(self) -> None:
+    def test_the_online_catalogue_catches_a_catalogue_rebuilt_without_it(self) -> None:
         """build_catalogue.py run on the partial data/out says the city was
         never generated; the index online still says otherwise."""
         (self.data / "fetched" / "manifest.json").unlink()
@@ -329,18 +488,111 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertIn("would vanish from the index: fetched", out)
 
+    def test_the_guard_holds_under_a_new_tag(self) -> None:
+        """No index exists yet under the new tag; the one served still counts."""
+        (self.data / "fetched" / "manifest.json").unlink()
+        self.write_catalogue()
+        self.TAG = "data-2026-12"
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("would vanish from the index: fetched", out)
+        self.assertEqual([], self.uploaded())
+
+    def test_an_unreadable_online_index_stops_the_guard(self) -> None:
+        self.served = fetch_manifests.FetchError("HTTP 503")
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("the published index cannot be read", out)
+        self.assertEqual([], self.uploaded())
+
     def test_a_withdrawn_city_still_in_the_online_index_is_let_go(self) -> None:
-        self.online[self.TAG]["manifest-gone.json"] = "x"
+        self.served["cities"].append({"id": "gone", "dataSizeBytes": 9})
         status, out = self.publish()
         self.assertEqual(0, status, out)
 
     def test_no_index_is_not_held_back(self) -> None:
         (self.data / "fetched" / "manifest.json").unlink()
         self.write_catalogue()
-        self.online[self.TAG]["manifest-fetched.json"] = "x"
         status, out = self.publish("--no-index")
         self.assertEqual(0, status, out)
         self.assertEqual(["local-addresses.sqlite"], self.uploaded())
+
+    def test_a_half_present_city_is_refused(self) -> None:
+        manifest = json.loads((self.data / "local" / "manifest.json").read_text())
+        second = dict(manifest["datasets"][0]["files"][0], name="tiles.mbtiles")
+        manifest["datasets"].append({"id": "tiles", "files": [second]})
+        self.write_manifest(manifest)
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("1 of the 2 files", out)
+        self.assertEqual([], self.uploaded())
+
+    def test_files_under_a_fetched_manifest_are_described_again(self) -> None:
+        """A generation cut short before its manifest, then a fetch: the files
+        differ from what the manifest says, and must not go up beneath it."""
+        # The fetched manifest names this run's release, so the tag alone would
+        # not send it to be stamped again.
+        self.write_manifest(manifest_of("fetched", f"{self.TAG}-fr",
+                                        self.fetched_digest, 4))
+        (self.data / "fetched" / "addresses.sqlite").write_bytes(b"regen")
+        city = next(city for city in publish_data.read_cities()
+                    if city["id"] == "fetched")
+        self.assertTrue(city["local"])
+        with mock.patch.object(publish_data, "run", self.run_command), \
+                contextlib.redirect_stdout(io.StringIO()):
+            stamped = publish_data.stamp_manifests([city], self.TAG, dry_run=False)
+        self.assertEqual({"fetched"}, stamped)
+        self.assertEqual([str(self.data / "fetched" / "manifest.json")],
+                         self.restamped())
+
+    def test_a_manifest_older_than_unchanged_files_is_left_alone(self) -> None:
+        """Dates say nothing: a file touched but not changed needs no stamp."""
+        old = time.time() - 3600
+        os.utime(self.data / "local" / "manifest.json", (old, old))
+        city = next(city for city in publish_data.read_cities()
+                    if city["id"] == "local")
+        with mock.patch.object(publish_data, "run", self.run_command), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(set(), publish_data.stamp_manifests(
+                [city], self.TAG, dry_run=False))
+
+    def test_a_manifest_describing_other_files_is_stamped_again(self) -> None:
+        self.index.write_bytes(b"NEW")
+        city = next(city for city in publish_data.read_cities()
+                    if city["id"] == "local")
+        with mock.patch.object(publish_data, "run", self.run_command), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual({"local"}, publish_data.stamp_manifests(
+                [city], self.TAG, dry_run=False))
+
+
+class OnlineDigests(unittest.TestCase):
+    """Only a missing release is "absent"; any other failure stops."""
+
+    def ask(self, returncode: int, stderr: str):
+        answer = subprocess.CompletedProcess([], returncode, "", stderr)
+        with mock.patch.object(publish_data.subprocess, "run", return_value=answer):
+            return publish_data.online_digests("data-2026-08", REPO)
+
+    def test_a_missing_release_is_none(self) -> None:
+        self.assertIsNone(self.ask(1, "gh: Not Found (HTTP 404)"))
+
+    def test_a_failing_gh_raises(self) -> None:
+        for stderr in ("error connecting to api.github.com",
+                       "gh: API rate limit exceeded (HTTP 403)",
+                       "gh: Bad credentials (HTTP 401)"):
+            with self.assertRaises(publish_data.PublishError):
+                self.ask(1, stderr)
+
+
+class Marker(unittest.TestCase):
+
+    def test_the_marker_holds_the_digest_of_the_manifest(self) -> None:
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "pony" / "manifest.json"
+            fetch_manifests.write_fetched(target, b"{}", replace=False)
+            self.assertEqual(hashlib.sha256(b"{}").hexdigest(),
+                             fetch_manifests.marker_of(target).read_text().strip())
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Publish the generated datasets to the RoueLibre-data releases (SPEC.md §4.4).
 
-GitHub allows **1,000 assets per release**, and 306 conurbations come to some
-1,350 files. The sets are therefore spread over one release per country —
-``data-<tag>-fr``, ``data-<tag>-de`` — and a last one, ``data-<tag>``, holding
-only the catalogue and the 306 manifests.
+GitHub allows **1,000 assets per release**, and the conurbations served come to
+more than a thousand files. The sets are therefore spread over one release per
+country — ``data-<tag>-fr``, ``data-<tag>-de`` — and a last one, ``data-<tag>``,
+holding only the catalogue and one manifest per city.
 
 That last one exists for a precise reason: the application asks for
 ``releases/latest/download/manifest-<network>.json``, and *latest* names the
@@ -23,8 +23,9 @@ After regenerating some cities only, the others are brought back by
 ``fetch_manifests.py``: their manifest without their files. Such a city is
 neither restamped nor sent — its files are online already — and goes back into
 the index as it was. Publishing refuses to re-create the index while a city the
-catalogue or the online index calls published has no manifest in data/out,
-since that city would vanish from every phone. ``--no-index`` is exempt.
+catalogue in the repository or the one online calls published has no manifest
+in data/out, since that city would vanish from every phone. ``--no-index`` is
+exempt.
 
 Usage:
     python3 tools/publish_data.py [--dry-run] [--tag data-2026-08]
@@ -46,6 +47,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from build_manifest import sha256_of
+from fetch_manifests import (DEFAULT_REPO, FetchError, is_fetched,
+                             online_catalogue, published_ids)
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -87,13 +90,20 @@ def online_digests(tag: str, repo: str) -> dict[str, str] | None:
     An asset GitHub gives no digest for is reported as unknown, which sends it
     up again: re-sending a file that was already right costs bandwidth, leaving
     a stale one costs a city its address search.
+
+    Only a 404 means there is no such release. Any other failure — no network,
+    a rate limit, an expired login — raises: read as "absent", it would make
+    every guard that asks what is online pass without a word.
     """
     identifier = subprocess.run(
         ["gh", "api", f"repos/{repo}/releases/tags/{tag}", "--jq", ".id"],
         capture_output=True, text=True,
     )
     if identifier.returncode != 0:
-        return None
+        if "HTTP 404" in identifier.stderr:
+            return None
+        raise PublishError(f"cannot list release {tag} of {repo}: "
+                           f"{identifier.stderr.strip()[:300]}")
     # The assets embedded in the release answer are not a paginated list; the
     # endpoint devoted to them is, and a country release may hold a thousand.
     listing = run(["gh", "api", "--paginate",
@@ -129,6 +139,7 @@ def read_cities() -> list[dict]:
             "directory": DATA_DIR / network,
             "manifest_path": manifest_path,
             "manifest": json.loads(manifest_path.read_text(encoding="utf-8")),
+            "fetched": is_fetched(manifest_path),
         }
         city["local"] = holds_its_files(city)
         cities.append(city)
@@ -159,7 +170,7 @@ def configured_ids() -> set[str]:
             for path in CITIES_DIR.glob("*.json")}
 
 
-def check_index_complete(cities: list[dict], tag: str, repo: str) -> None:
+def check_index_complete(cities: list[dict]) -> None:
     """Refuse to re-create an index that would leave a published city out.
 
     The index release is deleted and re-created from the manifests in data/out,
@@ -168,18 +179,20 @@ def check_index_complete(cities: list[dict], tag: str, repo: str) -> None:
     be downloaded. Nobody keeps all the cities on one disk, so after a partial
     regeneration that is the default outcome, not an accident.
 
-    A city counts as published when the catalogue gives it a size, or when its
-    manifest is in the index online. The second catches a catalogue rebuilt
-    from that same incomplete data/out, which then says the missing cities were
-    never generated; a withdrawn city has no configuration and is let go.
+    A city counts as published when the catalogue in the repository gives it a
+    size, or when the catalogue online does. The second is the index really
+    being served — the one *latest* names, whatever this run's tag — and it
+    catches a catalogue rebuilt from that same incomplete data/out, which then
+    says the missing cities were never generated. It must answer: a guard that
+    passes when the index cannot be read guards nothing. A withdrawn city has
+    no configuration and is let go.
     """
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
-    published = {entry["id"] for entry in catalogue["cities"]
-                 if entry.get("dataSizeBytes") is not None}
-    online = online_digests(tag, repo) or {}
-    published |= {name.removeprefix("manifest-").removesuffix(".json")
-                  for name in online
-                  if name.startswith("manifest-")} & configured_ids()
+    try:
+        online = online_catalogue(catalogue["catalogueUrl"])
+    except FetchError as error:
+        raise PublishError(f"the published index cannot be read: {error}") from None
+    published = published_ids(catalogue, online) & configured_ids()
     missing = sorted(published - {city["id"] for city in cities})
     if not missing:
         print(f"  every published city has its manifest in {DATA_DIR}")
@@ -187,10 +200,35 @@ def check_index_complete(cities: list[dict], tag: str, repo: str) -> None:
     shown = ", ".join(missing[:10])
     more = f" and {len(missing) - 10} more" if len(missing) > 10 else ""
     raise PublishError(
-        f"{len(missing)} published cities have no manifest in {DATA_DIR} and "
-        f"would vanish from the index: {shown}{more}. Run python3 "
-        f"tools/fetch_manifests.py, then python3 tools/build_catalogue.py, "
-        f"then publish again")
+        f"{len(missing)} cities a catalogue calls published have no manifest in "
+        f"{DATA_DIR} and would vanish from the index: {shown}{more}. Either "
+        f"their data was not generated here — run python3 "
+        f"tools/fetch_manifests.py, then python3 tools/build_catalogue.py — or "
+        f"their manifest was lost after a run with --no-index, which never put "
+        f"it in an index to fetch it from — regenerate those cities")
+
+
+def describes_its_files(city: dict) -> bool:
+    """Whether the manifest names exactly the files on disk, digest for digest.
+
+    Compared on content and never on dates: a manifest fetched over files left
+    by a generation cut short is newer than they are and describes others.
+    """
+    for dataset in city["manifest"]["datasets"]:
+        described = {entry["name"]: entry for entry in dataset["files"]}
+        routing = dataset["id"] == "routing"
+        folder = city["directory"] / "routing" if routing else city["directory"]
+        # build_manifest.py describes every file of the routing folder: a
+        # segment added since is a change the manifest does not know of.
+        if routing and {path.name for path in folder.iterdir()
+                        if path.is_file()} != set(described):
+            return False
+        for name, entry in described.items():
+            source = folder / name
+            if source.stat().st_size != entry["sizeBytes"] \
+                    or sha256_of(source) != entry["sha256"]:
+                return False
+    return True
 
 
 def heavy_files(city: dict) -> list[tuple[Path, str]]:
@@ -208,9 +246,10 @@ def heavy_files(city: dict) -> list[tuple[Path, str]]:
 def stamp_manifests(cities: list[dict], tag: str, dry_run: bool) -> set[str]:
     """Rewrite every manifest so its URLs name the release its files are in.
 
-    Also whenever a dataset has been generated since the manifest was written:
-    a manifest is a list of digests, and one older than the files it describes
-    would send the application after a file it then refuses.
+    Also whenever the files on disk are not the ones it describes: a manifest
+    is a list of digests, and one describing other files would send the
+    application after a file it then refuses — or, uploaded beneath it, would
+    replace online the file it does describe.
 
     A manifest without its files is left as it was published: there is nothing
     here to describe again, and its URLs already name the release its files
@@ -224,13 +263,8 @@ def stamp_manifests(cities: list[dict], tag: str, dry_run: bool) -> set[str]:
         if not city["local"]:
             continue
         country_tag = f"{tag}-{city['country']}"
-        written = city["manifest_path"].stat().st_mtime
-        described = max(
-            (source.stat().st_mtime for source, _ in heavy_files(city)
-             if source.exists()),
-            default=0.0,
-        )
-        if city["manifest"].get("releaseTag") == country_tag and written >= described:
+        if city["manifest"].get("releaseTag") == country_tag \
+                and describes_its_files(city):
             continue
         print(f"  {city['id']} → {country_tag}")
         stamped.add(city["id"])
@@ -448,7 +482,7 @@ def verify(cities: list[dict], repo: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", default="mgdx/RoueLibre-data")
+    parser.add_argument("--repo", default=DEFAULT_REPO)
     parser.add_argument("--tag", default="data-2026-08")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--network", action="append", default=[],
@@ -488,11 +522,22 @@ def main() -> int:
         # index as it is, and nowhere else.
         published = [city for city in cities if city["local"]
                      and (not wanted or city["id"] in wanted)]
+        sending = {city["id"] for city in published}
+        fetched = sum(1 for city in cities if not city["local"] and city["fetched"])
+        # A manifest without files that fetch_manifests.py did not write is one
+        # generated here whose files were since deleted: it goes back out, and
+        # check_published is what stops it if its files are not online.
+        orphans = sorted(city["id"] for city in cities
+                         if not city["local"] and not city["fetched"])
+        print(f"{fetched} fetched manifests go back unchanged")
+        if orphans:
+            print(f"  without files and not fetched: {', '.join(orphans[:10])}")
+        print()
 
         # Before a single byte goes out, and only when the index is re-created.
         if not arguments.no_index:
             print("── Index completeness ──")
-            check_index_complete(cities, arguments.tag, arguments.repo)
+            check_index_complete(cities)
             print()
 
         print("── Manifests ──")
@@ -510,8 +555,7 @@ def main() -> int:
         # regenerated since the last publication, in countries nobody meant to
         # touch: publishing six cities must send six cities.
         for country, group in sorted(by_country.items()):
-            group = [city for city in group
-                     if city["id"] in {sent["id"] for sent in published}]
+            group = [city for city in group if city["id"] in sending]
             if not group:
                 continue
             files = [pair for city in group for pair in heavy_files(city)]

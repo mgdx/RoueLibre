@@ -3,8 +3,8 @@
 
 ``publish_data.py`` deletes and re-creates the index release, and the manifests
 it puts there are the ones it finds in ``data/out/<network>/manifest.json``.
-Nobody keeps the data of some 365 conurbations on one disk: after regenerating
-a handful of them, publishing the index from that ``data/out`` alone would take
+Nobody keeps the data of every conurbation on one disk: after regenerating a
+handful of them, publishing the index from that ``data/out`` alone would take
 every other city's manifest offline, and with it the only way a phone has of
 downloading that city. ``build_catalogue.py`` reads the same directory, and a
 city missing from it loses its size in the catalogue.
@@ -12,26 +12,39 @@ city missing from it loses its size in the catalogue.
 This tool fills the gap from what is online. For each configured city with no
 local manifest it downloads the one the application itself reads — the
 ``dataRelease.manifestUrl`` of its configuration — checks that it is a manifest
-of that network, and writes it where the other tools look. The heavy files it
-describes stay online, where they already are: ``publish_data.py`` recognises a
-manifest without its files and neither restamps it nor sends anything for it.
+of that network, and writes it where the other tools look, with a marker beside
+it (``manifest.fetched``) holding the digest of what was written. The heavy
+files it describes stay online, where they already are: ``publish_data.py``
+sends nothing for such a city and puts its manifest back in the index byte for
+byte.
 
-**A local manifest is never overwritten.** It belongs to a city regenerated
-here, and is the newer of the two by construction.
+**A local manifest is never overwritten**, unless the marker says it was
+fetched and ``--refresh`` asks for it: a generated manifest belongs to a city
+regenerated here and is the newer of the two by construction. Nor is anything
+written into a directory that holds data files without a manifest — a
+generation cut short — since its files and an online manifest would disagree.
 
-A city never published answers 404; it is reported and the others carry on. Any
-other failure to reach the host stops the tool, because carrying on would only
-report the same outage 365 times and leave half a ``data/out`` behind.
+The published catalogue is read first. If it does not answer, the index itself
+is missing or the URL is wrong, and every city would look unpublished: the tool
+stops. A city answering 404 is reported as never published, unless the
+catalogue — the one in the repository or the one online — gives it a size, in
+which case its manifest has gone missing and that is an error. Any other
+failure to reach the host stops the tool, because carrying on would only report
+the same outage for every city and leave half a ``data/out`` behind.
 
 Usage:
-    python3 tools/fetch_manifests.py [--dry-run] [--network ID]...
+    python3 tools/fetch_manifests.py [--dry-run] [--refresh] [--network ID]...
                                      [--data-dir PATH] [--cities-dir PATH]
+                                     [--catalogue PATH] [--repo OWNER/NAME]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import http.client
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -42,25 +55,23 @@ TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
 DEFAULT_CITIES_DIR = REPO_ROOT / "config" / "cities"
 DEFAULT_DATA_DIR = REPO_ROOT / "data" / "out"
+DEFAULT_CATALOGUE = REPO_ROOT / "config" / "catalogue.json"
+# The repository publish_data.py publishes to by default.
+DEFAULT_REPO = "mgdx/RoueLibre-data"
 USER_AGENT = "RoueLibre-tools/1.0 (+https://github.com/mgdx/RoueLibre)"
 NETWORK_TIMEOUT_SECONDS = 60
-
-# Used only when a configuration names no manifest URL. It is the rule
-# add_city.py writes into every configuration and the one publish_data.py
-# verifies against: the index release is the newest, so "latest" reaches it.
-FALLBACK_MANIFEST_URL = (
-    "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-{id}.json"
-)
+MARKER_NAME = "manifest.fetched"
 
 # What build_manifest.py writes, and what the application and publish_data.py
 # read: a manifest missing one of these is not worth a place in data/out.
 REQUIRED_FIELDS = ("formatVersion", "releaseTag", "generatedAt", "network",
                    "boundingBox", "datasets")
 REQUIRED_FILE_FIELDS = ("name", "url", "sizeBytes", "sha256")
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class FetchError(RuntimeError):
-    """The host could not be reached; the message says where and why."""
+    """The tool cannot go on; the message says why."""
 
 
 class InvalidManifest(ValueError):
@@ -72,6 +83,7 @@ class Report:
     """What became of each city, for the summary."""
 
     downloaded: list[str] = field(default_factory=list)
+    refreshed: list[str] = field(default_factory=list)
     present: list[str] = field(default_factory=list)
     unpublished: list[str] = field(default_factory=list)
     errors: list[tuple[str, str]] = field(default_factory=list)
@@ -85,6 +97,33 @@ class City:
     manifest_url: str
 
 
+def marker_of(manifest_path: Path) -> Path:
+    return manifest_path.with_name(MARKER_NAME)
+
+
+def is_fetched(manifest_path: Path) -> bool:
+    """Whether the manifest at ``manifest_path`` is the one this tool wrote.
+
+    The marker holds the digest of the manifest it came with, so a manifest
+    regenerated since — build_manifest.py knows nothing of the marker — no
+    longer counts as fetched, and ``--refresh`` never replaces it.
+    """
+    marker = marker_of(manifest_path)
+    if not marker.is_file() or not manifest_path.is_file():
+        return False
+    digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    return marker.read_text(encoding="utf-8").strip() == digest
+
+
+def published_ids(*catalogues: dict | None) -> set[str]:
+    """The networks some catalogue gives a size to, which only a published
+    manifest gives it."""
+    return {entry["id"]
+            for catalogue in catalogues if catalogue
+            for entry in catalogue.get("cities", [])
+            if entry.get("dataSizeBytes") is not None}
+
+
 def read_cities(cities_dir: Path) -> list[City]:
     """Every configured network. A withdrawn one has no configuration left,
     so it is never brought back."""
@@ -92,13 +131,14 @@ def read_cities(cities_dir: Path) -> list[City]:
     for path in sorted(cities_dir.glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
         identifier = document["network"]["id"]
-        url = (document.get("dataRelease") or {}).get("manifestUrl") \
-            or FALLBACK_MANIFEST_URL.format(id=identifier)
+        url = (document.get("dataRelease") or {}).get("manifestUrl")
+        if not url:
+            raise FetchError(f"{path.name}: no dataRelease.manifestUrl")
         cities.append(City(identifier, url))
     return cities
 
 
-def validate(payload: bytes, network: str) -> dict:
+def validate(payload: bytes, network: str, repo: str) -> dict:
     """The manifest in ``payload``, or InvalidManifest saying what is wrong."""
     try:
         manifest = json.loads(payload)
@@ -114,6 +154,9 @@ def validate(payload: bytes, network: str) -> dict:
     datasets = manifest["datasets"]
     if not isinstance(datasets, list) or not datasets:
         raise InvalidManifest("no dataset")
+    # Where publish_data.py looks for a file, and where it would have put it.
+    prefix = (f"https://github.com/{repo}/releases/download/"
+              f"{manifest['releaseTag']}/")
     for dataset in datasets:
         if not isinstance(dataset, dict) or "id" not in dataset \
                 or not isinstance(dataset.get("files"), list) or not dataset["files"]:
@@ -124,6 +167,10 @@ def validate(payload: bytes, network: str) -> dict:
                 raise InvalidManifest(
                     f"a file of {dataset['id']} lacks one of "
                     f"{', '.join(REQUIRED_FILE_FIELDS)}")
+            if not str(entry["url"]).startswith(prefix):
+                raise InvalidManifest(f"{entry['url']} is not under {prefix}")
+            if not SHA256.fullmatch(str(entry["sha256"])):
+                raise InvalidManifest(f"{entry['name']}: unusable sha256")
     return manifest
 
 
@@ -137,28 +184,59 @@ def download(url: str) -> bytes | None:
         if error.code == 404:
             return None
         raise FetchError(f"{url} answered HTTP {error.code}") from None
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
         reason = getattr(error, "reason", error)
-        raise FetchError(f"{url} could not be reached: {reason}") from None
+        raise FetchError(f"{url} could not be reached: {reason!r}") from None
 
 
-def write_new(path: Path, payload: bytes) -> None:
-    """Write ``payload`` at ``path`` unless something is already there.
+def online_catalogue(url: str) -> dict:
+    """The catalogue published in the index, which must answer.
+
+    Raises:
+        FetchError: when it does not, or is not JSON.
+    """
+    payload = download(url)
+    if payload is None:
+        raise FetchError(
+            f"{url} answered 404: the index release is missing or the URL is "
+            f"wrong, and every city would look unpublished")
+    try:
+        return json.loads(payload)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise FetchError(f"{url} is not JSON") from None
+
+
+def write_fetched(path: Path, payload: bytes, replace: bool) -> None:
+    """Write ``payload`` at ``path``, then its marker.
 
     Through a temporary name, so an interrupted run never leaves half a manifest
-    that the next one would then take for a regenerated city's.
+    that the next one would then take for a regenerated city's. Without
+    ``replace``, something already at ``path`` raises FileExistsError.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
     partial.write_bytes(payload)
-    if path.exists():
+    if path.exists() and not replace:
         partial.unlink()
         raise FileExistsError(path)
     partial.replace(path)
+    marker_of(path).write_text(hashlib.sha256(payload).hexdigest() + "\n",
+                               encoding="utf-8")
 
 
-def fetch(cities: list[City], data_dir: Path, dry_run: bool) -> Report:
-    """Bring back the manifest of every city of ``cities`` with none locally.
+def data_files_in(directory: Path) -> list[str]:
+    """What a generation left in ``directory``, the manifest and marker aside."""
+    if not directory.is_dir():
+        return []
+    return sorted(path.name for path in directory.iterdir()
+                  if path.name not in ("manifest.json", "manifest.json.part",
+                                       MARKER_NAME))
+
+
+def fetch(cities: list[City], data_dir: Path, dry_run: bool, published: set[str],
+          repo: str, refresh: bool = False) -> Report:
+    """Bring back the manifest of every city of ``cities`` with none locally,
+    and with ``refresh`` the fetched ones again.
 
     Raises:
         FetchError: as soon as the host cannot be reached.
@@ -166,31 +244,45 @@ def fetch(cities: list[City], data_dir: Path, dry_run: bool) -> Report:
     report = Report()
     for city in cities:
         target = data_dir / city.identifier / "manifest.json"
-        if target.exists():
+        renewing = refresh and is_fetched(target)
+        if target.exists() and not renewing:
             report.present.append(city.identifier)
+            continue
+        leftovers = data_files_in(target.parent)
+        if leftovers:
+            report.errors.append((city.identifier, (
+                f"{target.parent} holds {', '.join(leftovers[:3])} without a "
+                f"manifest of its own: finish its generation, or empty it")))
             continue
         payload = download(city.manifest_url)
         if payload is None:
-            report.unpublished.append(city.identifier)
+            if city.identifier in published:
+                report.errors.append((city.identifier,
+                                      "the catalogue says published, its manifest "
+                                      "answers 404"))
+            else:
+                report.unpublished.append(city.identifier)
             continue
         try:
-            validate(payload, city.identifier)
+            validate(payload, city.identifier, repo)
         except InvalidManifest as error:
             report.errors.append((city.identifier, str(error)))
             continue
         if not dry_run:
             try:
-                write_new(target, payload)
+                write_fetched(target, payload, replace=renewing)
             except FileExistsError:
                 report.present.append(city.identifier)
                 continue
-        report.downloaded.append(city.identifier)
+        (report.refreshed if renewing else report.downloaded).append(city.identifier)
     return report
 
 
 def print_report(report: Report, dry_run: bool) -> None:
     verb = "would be written" if dry_run else "downloaded"
     print(f"  {len(report.downloaded):>4} {verb}")
+    if report.refreshed:
+        print(f"  {len(report.refreshed):>4} refreshed")
     print(f"  {len(report.present):>4} already present, left alone")
     print(f"  {len(report.unpublished):>4} never published")
     for identifier in report.unpublished:
@@ -205,28 +297,38 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true",
                         help="download and check, write nothing")
+    parser.add_argument("--refresh", action="store_true",
+                        help="download again the manifests this tool fetched "
+                             "before; a generated manifest is still left alone")
     parser.add_argument("--network", action="append", default=[],
                         help="only this network, by identifier; repeatable")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--cities-dir", type=Path, default=DEFAULT_CITIES_DIR)
+    parser.add_argument("--catalogue", type=Path, default=DEFAULT_CATALOGUE,
+                        help="the catalogue in the repository; its catalogueUrl "
+                             "names the published one")
+    parser.add_argument("--repo", default=DEFAULT_REPO,
+                        help="the repository the manifests' files must be in")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = parse_arguments(argv)
-    cities = read_cities(arguments.cities_dir)
-    if arguments.network:
-        known = {city.identifier for city in cities}
-        unknown = sorted(set(arguments.network) - known)
-        if unknown:
-            print(f"Error: no configuration for {', '.join(unknown)}", file=sys.stderr)
-            return 1
-        cities = [city for city in cities if city.identifier in arguments.network]
     try:
-        report = fetch(cities, arguments.data_dir, arguments.dry_run)
+        cities = read_cities(arguments.cities_dir)
+        if arguments.network:
+            known = {city.identifier for city in cities}
+            unknown = sorted(set(arguments.network) - known)
+            if unknown:
+                raise FetchError(f"no configuration for {', '.join(unknown)}")
+            cities = [city for city in cities
+                      if city.identifier in arguments.network]
+        local = json.loads(arguments.catalogue.read_text(encoding="utf-8"))
+        published = published_ids(local, online_catalogue(local["catalogueUrl"]))
+        report = fetch(cities, arguments.data_dir, arguments.dry_run, published,
+                       arguments.repo, arguments.refresh)
     except FetchError as error:
-        print(f"\nError: {error}\nNothing past this city was fetched; "
-              f"run the command again once the host answers.", file=sys.stderr)
+        print(f"\nError: {error}", file=sys.stderr)
         return 1
     print_report(report, arguments.dry_run)
     return 1 if report.errors else 0
