@@ -301,20 +301,15 @@
     </style>
 
     <!--
-        The message of a snackbar, left-aligned.
+        The message of a snackbar.
 
-        Material's snackbar text quotes a style of its own, but a style quoted
-        in a layout only overrides what it names, and that one says nothing of
-        justification: the rest still comes from the theme's
-        `android:textViewStyle`, so every snackbar was justified. A message
-        held to two lines in a narrow bar has no lines to absorb it — "Location
-        not found. Check that" came out with a hand's breadth between the
-        words. Hung on the theme's `snackbarTextViewStyle` so that every
-        snackbar, whichever screen raises it, gets it.
-
-        Hyphenation goes with it: the theme turns it on only to keep a
-        justified column from opening rivers of white, and a ragged message
-        has no such column to protect.
+        Material's snackbar text quotes a style of its own, and a style quoted
+        in a layout only overrides what it names: justification and
+        hyphenation still come from the theme's `android:textViewStyle`, so a
+        message is justified like every other piece of running text (SPEC §7).
+        The wider word spaces this opens in a narrow bar are accepted (1
+        December 2026). Hung on the theme's `snackbarTextViewStyle` so that
+        every snackbar, whichever screen raises it, gets what follows.
 
         Six lines rather than Material's two. Material sets that limit here
         and only here, through `design_snackbar_text_max_lines` in its text
@@ -334,8 +329,6 @@
         over the screen it comments on.
     -->
     <style name="Widget.RoueLibre.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
-        <item name="android:justificationMode">none</item>
-        <item name="android:hyphenationFrequency">none</item>
         <item name="android:maxLines">6</item>
     </style>
 
