@@ -263,14 +263,8 @@ class StorageFragment : Fragment() {
     }
 
     /**
-     * Hands the awaited place back as given up, when the screen is left before
-     * its city is complete (SPEC §7.8): the city it installs was put into
-     * service for that place alone, and left half installed it would greet the
-     * user with a map saying its tiles are missing.
-     *
-     * On the way out for good only: a rotation rebuilds the screen, and the
-     * death of the process never reaches here, the screen coming back with
-     * its arguments.
+     * Intercepts Back on a screen opened for a received place, so that it
+     * gives the place up — see [giveUp] — rather than popping the screen.
      */
     private fun listenForLeavingEarly() {
         if (!awaitsAPlace) return
