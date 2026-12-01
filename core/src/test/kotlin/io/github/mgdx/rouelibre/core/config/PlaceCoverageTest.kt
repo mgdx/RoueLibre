@@ -126,7 +126,7 @@ class PlaceCoverageTest {
     }
 
     @Test
-    fun `two cities alike in every other way are told apart by their identifier, whatever the file's order`() {
+    fun `two cities alike otherwise are told apart by their identifier, whatever the file order`() {
         val first = city("alpha", PARIS.boundingBox, displayName = "Same")
         val second = city("beta", PARIS.boundingBox, displayName = "Same")
 
