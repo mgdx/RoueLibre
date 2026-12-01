@@ -93,8 +93,10 @@ class ServedAreaCamera(
      * down the map.
      *
      * The limits therefore keep still for the length of a move of ours. They
-     * lose nothing by it: every point the application aims at lies inside the
-     * served area, and the framing that lands is measured again on arrival.
+     * lose nothing by it: the framing that lands is measured again on arrival,
+     * and a move that aimed past the served area — a marker near its southern
+     * edge is aimed at from below, to clear the sheet — is brought back inside
+     * it there.
      */
     private var moving = false
 

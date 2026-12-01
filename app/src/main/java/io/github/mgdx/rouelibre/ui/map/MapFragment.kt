@@ -154,6 +154,7 @@ class MapFragment : Fragment() {
         map = { mapLibreMap },
         isReady = { styleLoaded },
         context = { requireContext() },
+        servedArea = { servedCity?.boundingBox },
         handedOver = ::handedOverFraming,
     )
 
@@ -161,7 +162,7 @@ class MapFragment : Fragment() {
     private val pickedPlace = PickedPlaceController(
         pill = { binding?.pickedPlace },
         cityNowServed = { servedCity?.network?.id },
-        bringIntoView = { camera.moveTo(it) },
+        bringIntoView = { camera.showPlace(it) },
     )
 
     /** The user's point, and the permission it takes. */
