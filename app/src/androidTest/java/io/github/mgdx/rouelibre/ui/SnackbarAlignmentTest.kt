@@ -48,6 +48,13 @@ class SnackbarAlignmentTest {
         snackbarText(DAY, R.style.ThemeOverlay_RoueLibre_BottomSheetDialog).justificationMode,
     )
 
+    /**
+     * Material's two lines cut the French refusal of location short beside
+     * its "Settings" button; the house style lets a message run to four.
+     */
+    @Test
+    fun snackbarMessageRunsToFourLines() = assertEquals(4, snackbarText(DAY).maxLines)
+
     @Test
     fun runningTextIsStillJustified() {
         lateinit var text: TextView
