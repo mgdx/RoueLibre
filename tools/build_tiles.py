@@ -8,7 +8,10 @@ Pipeline, from an OpenStreetMap regional extract down to one MBTiles file:
     2. osmium tags-filter  keep, per layer, only the objects on the whitelist
                            of tools/map_features.yaml
     3. osmium export       convert to line-delimited GeoJSON, keeping only the
-                           handful of tags each layer actually needs
+                           handful of tags each layer actually needs; the
+                           sea, which OpenStreetMap holds only as coastlines,
+                           is added to its layer from the water polygons
+                           (tools/sea_polygons.py)
     4. tippecanoe          build one MBTiles per minimum-zoom group
     5. tile-join           assemble the groups into the final file
 
@@ -18,6 +21,7 @@ what is not kept costs nothing. See the header of map_features.yaml.
 Usage:
     python3 tools/build_tiles.py --osm-extract data/osm/<region>.osm.pbf
                                  [--config PATH] [--output PATH]
+                                 [--water-polygons PATH]
                                  [--work-dir PATH] [--keep-intermediate]
 """
 
@@ -35,6 +39,12 @@ from pathlib import Path
 import yaml
 
 from city_config import DEFAULT_CITY_CONFIG, BoundingBox, CityConfig
+from sea_polygons import (
+    DEFAULT_WATER_POLYGONS,
+    MissingWaterPolygons,
+    SeaPolygons,
+    append_sea,
+)
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -318,6 +328,10 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR,
                         help="intermediate files; defaults to a directory of "
                              "the network's own under data/work/tiles/")
+    parser.add_argument("--water-polygons", type=Path,
+                        default=DEFAULT_WATER_POLYGONS,
+                        help="the planet's split water polygons, in WGS 84, "
+                             "the sea of a layer marked includeSea is cut from")
     parser.add_argument("--keep-intermediate", action="store_true",
                         help="keep the working files for inspection")
     parser.add_argument("--only-layers", nargs="*", default=None,
@@ -347,6 +361,14 @@ def main() -> int:
         layers, global_max_zoom = load_layers()
         if arguments.only_layers:
             layers = {k: v for k, v in layers.items() if k in arguments.only_layers}
+        # Opened before the long cut rather than after it, so that a missing
+        # download stops the run in its first second.
+        sea = None
+        if any(layer.get("includeSea") for layer in layers.values()):
+            try:
+                sea = SeaPolygons(arguments.water_polygons)
+            except MissingWaterPolygons as error:
+                raise GenerationError(str(error)) from error
 
         arguments.work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
@@ -367,6 +389,9 @@ def main() -> int:
             filtered = filter_layer(area_extract, name, layer, arguments.work_dir)
             exported = export_layer(filtered, name, layer, arguments.work_dir)
             exported = apply_property_filter(exported, layer)
+            if layer.get("includeSea") and sea is not None:
+                sea_count = append_sea(exported, sea, bounding_box)
+                print(f"      sea: {sea_count} polygons inside the box")
             count = count_features(exported)
             feature_counts[name] = count
             print(f"      {count} features, {human_size(exported)}")

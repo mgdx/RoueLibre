@@ -17,6 +17,9 @@
 #   keepTags     attributes kept in the tiles; everything else is thrown away
 #   minZoom      zoom from which the layer exists
 #   maxZoom      maximum zoom (default: the global maxZoom)
+#   includeSea   add the sea, cut from the planet's water polygons
+#                (tools/sea_polygons.py): OpenStreetMap holds it only as
+#                coastline LINES, which no filter here can turn into an area
 #
 # Layers sharing the same minZoom are produced in a single call to tippecanoe,
 # then joined by tile-join.
@@ -27,11 +30,15 @@ layers:
 
   # -------------------------------------------------------------- water ----
   water:
-    description: Bodies of water, basins, ponds — areas.
+    description: >
+      Bodies of water, basins, ponds — areas. And the sea, in the same layer
+      and so in the same colour: without it a coastal city's sea came out in
+      the colour of the land.
     filters: ["a/natural=water", "a/landuse=reservoir,basin", "a/waterway=riverbank"]
     geometry: polygon
     keepTags: [name]
     minZoom: 10
+    includeSea: true
 
   waterway:
     description: Watercourses and canals — the Deûle and the Marque shape the metropolis.
