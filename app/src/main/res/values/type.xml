@@ -303,13 +303,20 @@
     <!--
         The message of a snackbar.
 
-        Material's snackbar text quotes a style of its own, and a style quoted
-        in a layout only overrides what it names: justification and
-        hyphenation still come from the theme's `android:textViewStyle`, so a
-        message is justified like every other piece of running text (SPEC §7).
-        The wider word spaces this opens in a narrow bar are accepted (1
-        December 2026). Hung on the theme's `snackbarTextViewStyle` so that
-        every snackbar, whichever screen raises it, gets what follows.
+        Justified and hyphenated like every other piece of running text
+        (SPEC §7), with the same values as `Widget.RoueLibre.Text`; the wider
+        word spaces this opens in a narrow bar are accepted (1 December 2026).
+        Hung on the theme's `snackbarTextViewStyle` so that every snackbar,
+        whichever screen raises it, gets it.
+
+        Written here rather than left to the theme's `android:textViewStyle`.
+        Material's snackbar layout quotes this style explicitly, and a quoted
+        style comes before the theme's default one: whatever its parents set
+        wins. Its parents end at the framework's `android:Widget.TextView`,
+        which on recent platforms (checked on API 35 to 37) sets hyphenation
+        to the platform's preferred frequency, none, so the theme's
+        hyphenation never reached a message. Justification did, only because
+        no parent happens to name it; neither is left to how styles resolve.
 
         Six lines rather than Material's two. Material sets that limit here
         and only here, through `design_snackbar_text_max_lines` in its text
@@ -329,6 +336,8 @@
         over the screen it comments on.
     -->
     <style name="Widget.RoueLibre.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:justificationMode">inter_word</item>
+        <item name="android:hyphenationFrequency">normal</item>
         <item name="android:maxLines">6</item>
     </style>
 

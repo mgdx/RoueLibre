@@ -20,24 +20,22 @@ import java.util.Locale
  * Checks that a snackbar's message is justified like all running text
  * (SPEC §7), and is read in full.
  *
- * The theme justifies every text view through `android:textViewStyle`, and a
- * snackbar's message gets it only through the way Android resolves a style
- * quoted in a layout: what the house snackbar style leaves unsaid falls back
- * to that default. `SnackbarStyleTest` reads the files; this one builds the
- * snackbar the way every screen builds it, under the application's theme,
- * light and dark — the dark theme is declared apart and could lose the line
- * on its own.
+ * The house snackbar style sets justification and hyphenation itself: the
+ * framework's `android:Widget.TextView`, at the end of its parents, turns
+ * hyphenation off on recent platforms (checked on API 35 to 37), and the
+ * theme's `android:textViewStyle` comes after a style the layout quotes.
+ * `SnackbarStyleTest` reads the files; this one builds the snackbar the way
+ * every screen builds it, under the application's theme, light and dark — the
+ * dark theme is declared apart and could lose the line on its own.
  */
 @RunWith(AndroidJUnit4::class)
 class SnackbarAlignmentTest {
 
     @Test
-    fun snackbarMessageIsJustifiedInTheLight() =
-        assertEquals(Layout.JUSTIFICATION_MODE_INTER_WORD, snackbarText(DAY).justificationMode)
+    fun snackbarMessageIsJustifiedInTheLight() = assertJustifiedAndHyphenated(snackbarText(DAY))
 
     @Test
-    fun snackbarMessageIsJustifiedInTheDark() =
-        assertEquals(Layout.JUSTIFICATION_MODE_INTER_WORD, snackbarText(NIGHT).justificationMode)
+    fun snackbarMessageIsJustifiedInTheDark() = assertJustifiedAndHyphenated(snackbarText(NIGHT))
 
     /**
      * A snackbar raised from a sheet sliding up from the bottom is built in
@@ -45,10 +43,14 @@ class SnackbarAlignmentTest {
      * inheritance: it must be justified there too.
      */
     @Test
-    fun snackbarMessageIsJustifiedOverASheet() = assertEquals(
-        Layout.JUSTIFICATION_MODE_INTER_WORD,
-        snackbarText(DAY, R.style.ThemeOverlay_RoueLibre_BottomSheetDialog).justificationMode,
+    fun snackbarMessageIsJustifiedOverASheet() = assertJustifiedAndHyphenated(
+        snackbarText(DAY, R.style.ThemeOverlay_RoueLibre_BottomSheetDialog),
     )
+
+    private fun assertJustifiedAndHyphenated(text: TextView) {
+        assertEquals(Layout.JUSTIFICATION_MODE_INTER_WORD, text.justificationMode)
+        assertEquals(Layout.HYPHENATION_FREQUENCY_NORMAL, text.hyphenationFrequency)
+    }
 
     /**
      * Material's two lines cut the French refusal of location short beside

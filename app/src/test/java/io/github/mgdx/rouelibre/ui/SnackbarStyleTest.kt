@@ -1,7 +1,7 @@
 package io.github.mgdx.rouelibre.ui
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
@@ -11,10 +11,12 @@ import javax.xml.parsers.DocumentBuilderFactory
  * A snackbar's message is justified and hyphenated like all running text
  * (SPEC §7), and runs to six lines.
  *
- * The theme justifies every text view through `android:textViewStyle`, and
- * the snackbar's message inherits it for as long as the house snackbar style
- * names neither setting: that style must not take the justification away, as
- * it once did. Both themes are read, because the dark one is declared apart
+ * The theme justifies every text view through `android:textViewStyle`, but a
+ * snackbar's message does not get it from there: Material's layout quotes the
+ * snackbar style explicitly, and that style's framework parent
+ * `android:Widget.TextView` turns hyphenation off (checked on API 35 to 37).
+ * So the house snackbar style sets both itself, with the values of the
+ * running text. Both themes are read, because the dark one is declared apart
  * rather than inherited and could lose the line on its own.
  *
  * Written as `JourneyFieldEdgeTest` is written: the resources are read from the
@@ -36,20 +38,25 @@ class SnackbarStyleTest {
     }
 
     @Test
-    fun `the snackbar style keeps the justification the theme gives`() {
+    fun `the snackbar style justifies and hyphenates as running text does`() {
         val style = checkNotNull(styles("values/type.xml")[SNACKBAR_STYLE]) {
             "No $SNACKBAR_STYLE in values/type.xml."
         }
-        INHERITED.forEach { name ->
-            assertNull(
-                "the snackbar style overrides $name, which the theme's running text sets.",
+        val text = checkNotNull(styles("values/type.xml")[TEXT_STYLE]) {
+            "No $TEXT_STYLE in values/type.xml."
+        }
+        SHARED_WITH_TEXT.forEach { name ->
+            assertNotNull("the snackbar style leaves $name to its parents.", style.item(name))
+            assertEquals(
+                "the snackbar style sets $name apart from the running text.",
+                text.item(name),
                 style.item(name),
             )
         }
     }
 
     @Test
-    fun `the running text a snackbar inherits is justified and hyphenated`() {
+    fun `the running text is justified and hyphenated`() {
         THEMES.forEach { path ->
             assertEquals(
                 "$path: running text is no longer dressed by the house style.",
@@ -110,11 +117,11 @@ class SnackbarStyleTest {
     private companion object {
         const val SNACKBAR_STYLE = "Widget.RoueLibre.Snackbar.TextView"
 
-        /** The theme's running text, which a snackbar's message inherits. */
+        /** The theme's running text, whose settings a snackbar's message copies. */
         const val TEXT_STYLE = "Widget.RoueLibre.Text"
 
-        /** What the snackbar style leaves to the theme's running text. */
-        val INHERITED = listOf("android:justificationMode", "android:hyphenationFrequency")
+        /** What the snackbar style sets as the theme's running text sets it. */
+        val SHARED_WITH_TEXT = listOf("android:justificationMode", "android:hyphenationFrequency")
 
         /** As `SnackbarAlignmentTest` asserts it on a telephone. */
         const val MESSAGE_LINES = 6
