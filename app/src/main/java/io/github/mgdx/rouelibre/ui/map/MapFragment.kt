@@ -519,11 +519,23 @@ class MapFragment : Fragment() {
         // Settled now and not when the view was built: the map this one
         // uncovers leaves its framing as its own view goes, which may come
         // after this view was built, never after its style was loaded.
-        if (!isPicking() && ownFramingIsStale(framingLeftAt, LastMainMapFraming.generation)) {
+        val lastLeftAt = LastMainMapFraming.generation
+        if (!isPicking() &&
+            takesUpTheLastFraming(
+                framingLeftAt,
+                lastLeftAt,
+                LastMainMapFraming.framing,
+                configuration.boundingBox,
+            )
+        ) {
             camera.forgetRemembered()
             takesUpTheLastMainFraming = true
+            // The last framing is this map's from now on: coming back again
+            // with nothing left since, it keeps what it remembers.
+            framingLeftAt = lastLeftAt
         }
         camera.open(views.map, map, configuration) { framingOnPosition(views.map, configuration) }
+        takesUpTheLastMainFraming = false
 
         map.addOnMapClickListener(touches::onMapClicked)
         attitude.follow(map)

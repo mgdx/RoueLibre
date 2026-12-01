@@ -260,6 +260,31 @@ class MainMapFramingTest {
     }
 
     @Test
+    fun `an outdated main map takes up the last framing inside its city`() {
+        assertTrue(takesUpTheLastFraming(1L, 2L, Framing(IN_LILLE, 16.0), LILLE))
+    }
+
+    /**
+     * The last framing is of another city: forgetting its own for it left
+     * the map on the user's position, the last one being turned down at the
+     * opening. It keeps its own.
+     */
+    @Test
+    fun `an outdated main map keeps its own when the last framing is of another city`() {
+        assertFalse(takesUpTheLastFraming(1L, 2L, Framing(IN_PARIS, 16.0), LILLE))
+    }
+
+    @Test
+    fun `a main map that left the last framing takes nothing up`() {
+        assertFalse(takesUpTheLastFraming(2L, 2L, Framing(IN_LILLE, 16.0), LILLE))
+    }
+
+    @Test
+    fun `a main map takes nothing up when no framing was left`() {
+        assertFalse(takesUpTheLastFraming(1L, 2L, null, LILLE))
+    }
+
+    @Test
     fun `a main map that left the last framing keeps its own`() {
         val leftAt = LastMainMapFraming.leave(Framing(IN_LILLE, 15.0))
 
