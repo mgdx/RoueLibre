@@ -373,13 +373,23 @@ class StationSurvey:
         return rectangle_around(self.main_cluster_positions)
 
 
-def survey_stations(stations: list[dict]) -> StationSurvey:
+def survey_stations(
+    stations: list[dict], keep_distant_clusters: bool = False
+) -> StationSurvey:
     """Read a station list: what to keep, and where the network really is.
 
     A feed losing positions is a feed whose next regeneration deserves a look,
     so the count is printed rather than swallowed. Same for the clusters set
     aside: what is dropped from the box is named — how many stations, how far,
     and one of their names — never swallowed.
+
+    Args:
+        keep_distant_clusters: keep the clusters the outlying rule would set
+            aside, for a network whose configuration says its far stations are
+            part of it (``boundingBox.keepDistantClusters``, §4). The rule is a
+            judgement on what a feed holds, and BreizhGo's three stations in
+            Ille-et-Vilaine are real ones the owner chose to serve whole. They
+            are still named in the log, as kept rather than ignored.
 
     Raises:
         ValueError: if not one station carries a usable position.
@@ -398,14 +408,15 @@ def survey_stations(stations: list[dict]) -> StationSurvey:
     # paid for once.
     main_cluster_positions = [coordinates[index] for index in clusters[0]]
     outlying = outlying_clusters(coordinates, clusters)
+    verdict = "kept by the configuration" if keep_distant_clusters else "ignored"
     for cluster, distance in outlying:
         example = positioned[cluster[0]]
         print(
-            f"Cluster of {len(cluster)} station(s) ignored, {distance:.0f} km "
+            f"Cluster of {len(cluster)} station(s) {verdict}, {distance:.0f} km "
             f"from the network: {station_name(example)} "
             f"({example['lat']}, {example['lon']})"
         )
-    if outlying:
+    if outlying and not keep_distant_clusters:
         ignored = {index for cluster, _ in outlying for index in cluster}
         positioned = [
             station for index, station in enumerate(positioned) if index not in ignored
@@ -416,9 +427,11 @@ def survey_stations(stations: list[dict]) -> StationSurvey:
     )
 
 
-def positioned_stations(stations: list[dict]) -> list[dict]:
+def positioned_stations(
+    stations: list[dict], keep_distant_clusters: bool = False
+) -> list[dict]:
     """The stations the reference box is drawn on, the others said out loud."""
-    return survey_stations(stations).stations
+    return survey_stations(stations, keep_distant_clusters).stations
 
 
 def bounding_box_of_stations(stations: list[dict]) -> BoundingBox:
@@ -482,7 +495,8 @@ def main() -> int:
         kept_by_providers(
             load_stations(config.gbfs_discovery_url, arguments.stations_file),
             config.provider_ids,
-        )
+        ),
+        keep_distant_clusters=config.keeps_distant_clusters,
     )
     stations = survey.stations
     tight_box = bounding_box_of_stations(stations)

@@ -3249,8 +3249,12 @@
       "operator": "Ecovelo",
       "mainCity": "Quimper",
       "country": "FR",
-      "stationCount": 11,
+      "stationCount": 14,
       "stationSamples": [
+        [
+          48.12269,
+          -1.21132
+        ],
         [
           48.46615,
           -2.51142
@@ -3272,29 +3276,25 @@
           -2.96596
         ],
         [
+          48.04302,
+          -1.73988
+        ],
+        [
           48.2781,
           -3.56228
-        ],
-        [
-          47.66484,
-          -2.75229
-        ],
-        [
-          47.86997,
-          -3.55295
         ]
       ],
       "boundingBox": {
         "south": 47.625222,
         "west": -4.133026,
         "north": 48.754498,
-        "east": -2.04814
+        "east": -1.150182
       },
       "centreLatitude": 47.75464,
       "centreLongitude": -3.366349,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/breizhgo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-breizhgo.json",
-      "dataSizeBytes": 343282116,
+      "dataSizeBytes": 514156440,
       "releaseTag": "data-2026-08-fr"
     },
     {

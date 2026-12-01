@@ -10,7 +10,15 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
+
+import compute_bbox
+import sample_stations
 
 from compute_bbox import (
     StationSurvey,
@@ -24,6 +32,8 @@ from compute_bbox import (
 )
 
 from city_config import BoundingBox
+
+CITIES = Path(__file__).resolve().parents[2] / "config" / "cities"
 
 # A degree of latitude is 111 km, so a tenth of one is 11 km: two positions a
 # tenth of a degree apart are neighbours, ten tenths apart are not.
@@ -41,6 +51,31 @@ def town(latitude: float, longitude: float, count: int, name: str) -> list[dict]
         }
         for index in range(count)
     ]
+
+
+def breizhgo_shape() -> list[dict]:
+    """BreizhGo's shape: lone stations over a region, a few far ones.
+
+    Eleven stations within a hundred kilometres of Lorient and three more over a
+    hundred kilometres east, each under a tenth of the network: the outlying
+    rule sets the three aside. Lorient's three stations are the main cluster.
+    Vitré comes first, as it does in the real feed, where it is the first of
+    the eight positions sampled.
+    """
+    return (
+        town(48.12, -1.21, 1, "Vitre")
+        + town(47.75, -3.37, 3, "Lorient")
+        + [
+            station
+            for index, (latitude, longitude) in enumerate(
+                [(47.30, -3.37), (48.20, -3.37), (47.75, -2.80), (47.75, -3.95),
+                 (47.30, -2.80), (48.20, -2.80), (47.30, -3.95), (48.20, -3.95)]
+            )
+            for station in town(latitude, longitude, 1, f"Brittany {index}")
+        ]
+        + town(48.35, -1.19, 1, "Fougeres")
+        + town(48.04, -1.74, 1, "Ker Lann")
+    )
 
 
 class StationClusterTest(unittest.TestCase):
@@ -131,14 +166,27 @@ class RectangleGapTest(unittest.TestCase):
 class SurveyStationsTest(unittest.TestCase):
     """What a feed hands over once read, and what the log says about it."""
 
-    def survey(self, stations: list[dict]) -> StationSurvey:
+    def survey(
+        self, stations: list[dict], keep_distant_clusters: bool = False
+    ) -> StationSurvey:
         """Read a feed with its log put aside.
 
         ``survey_stations`` names what it drops on standard output, which is
         the point of it — here that would only bury the failures.
         """
         with contextlib.redirect_stdout(io.StringIO()):
-            return survey_stations(stations)
+            return survey_stations(stations, keep_distant_clusters)
+
+    def test_a_configuration_keeping_distant_clusters_keeps_them(self) -> None:
+        """In the box, and out of the opening framing all the same."""
+        stations = breizhgo_shape()
+        self.assertEqual(len(self.survey(stations).stations), 11)
+        kept = self.survey(stations, keep_distant_clusters=True)
+        self.assertEqual(len(kept.stations), 14)
+        self.assertEqual(len(kept.main_cluster_positions), 3)
+        self.assertTrue(
+            all(longitude < -3.3 for _, longitude in kept.main_cluster_positions)
+        )
 
     def test_the_box_is_drawn_around_the_retained_stations(self) -> None:
         stations = town(25.2, 55.3, 40, "Dubai") + town(24.48, 39.6, 2, "Medina")
@@ -179,6 +227,73 @@ class SurveyStationsTest(unittest.TestCase):
 
     def test_a_nameless_station_is_called_by_its_identifier(self) -> None:
         self.assertEqual(station_name({"station_id": "42"}), "42")
+
+
+class ConfiguredDistantClustersTest(unittest.TestCase):
+    """The two scripts reading a city's stations honour its configuration.
+
+    Run on a copy of BreizhGo's configuration and a feed of its shape, so what
+    is checked is the path from the file to the survey and not the survey alone.
+    """
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
+        self.stations_file = self.directory / "station_information.json"
+        self.stations_file.write_text(
+            json.dumps({"data": {"stations": breizhgo_shape()}}), encoding="utf-8"
+        )
+
+    def configuration(self, keep: bool) -> Path:
+        document = json.loads((CITIES / "quimper.json").read_text(encoding="utf-8"))
+        if keep:
+            document["boundingBox"]["keepDistantClusters"] = True
+        else:
+            document["boundingBox"].pop("keepDistantClusters", None)
+        path = self.directory / "quimper.json"
+        path.write_text(json.dumps(document), encoding="utf-8")
+        return path
+
+    def run_compute_bbox(self, keep: bool) -> str:
+        arguments = [
+            "compute_bbox.py", "--config", str(self.configuration(keep)),
+            "--stations-file", str(self.stations_file), "--dry-run",
+        ]
+        log = io.StringIO()
+        with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stdout(log):
+            self.assertEqual(compute_bbox.main(), 0)
+        return log.getvalue()
+
+    def run_sample_stations(self, keep: bool) -> tuple[list, str]:
+        log = io.StringIO()
+        with mock.patch.object(
+            sample_stations, "load_stations", return_value=breizhgo_shape()
+        ), contextlib.redirect_stdout(log):
+            _, samples, error = sample_stations.survey(self.configuration(keep))
+        self.assertIsNone(error)
+        return samples, log.getvalue()
+
+    def test_compute_bbox_keeps_them_when_the_configuration_says_so(self) -> None:
+        log = self.run_compute_bbox(keep=True)
+        self.assertEqual(log.count("kept by the configuration"), 3)
+        self.assertNotIn("ignored", log)
+        self.assertIn("Stations              : 14", log)
+
+    def test_compute_bbox_sets_them_aside_otherwise(self) -> None:
+        log = self.run_compute_bbox(keep=False)
+        self.assertEqual(log.count("station(s) ignored"), 3)
+        self.assertIn("Stations              : 11", log)
+
+    def test_sample_stations_keeps_them_when_the_configuration_says_so(self) -> None:
+        samples, log = self.run_sample_stations(keep=True)
+        self.assertEqual(log.count("kept by the configuration"), 3)
+        self.assertTrue(any(longitude > -2.0 for _, longitude in samples))
+
+    def test_sample_stations_sets_them_aside_otherwise(self) -> None:
+        samples, log = self.run_sample_stations(keep=False)
+        self.assertEqual(log.count("station(s) ignored"), 3)
+        self.assertFalse(any(longitude > -2.0 for _, longitude in samples))
 
 
 if __name__ == "__main__":
