@@ -200,7 +200,7 @@ class MainMapFramingTest {
         val street = Framing(IN_LILLE, 17.5)
         val handedOver = framingHandedOver(
             asked = null,
-            showsReceivedPlace = true,
+            takesUpTheMainMap = true,
             mainMapLeft = street,
         )
 
@@ -211,9 +211,79 @@ class MainMapFramingTest {
         assertEquals(OpeningChoice(street, FramingSource.HandedOver), choice)
     }
 
+    /**
+     * Lille's map moved onto a street, a link to Paris, "Install its data",
+     * then Back: the map built again for Lille opened on the user's position
+     * at the street's zoom, the map of Paris having come to the front in
+     * between and left its own framing behind (SPEC §7.8). Built on the
+     * framing the main map was left on, it opens there, zoom and all.
+     */
+    @Test
+    fun `a main map built again for the city come back opens where it was left`() {
+        val left = Framing(IN_LILLE, 14.25)
+        val handedOver =
+            framingHandedOver(asked = null, takesUpTheMainMap = true, mainMapLeft = left)
+
+        val choice = choiceToOpenOn(null, handedOver, LILLE, DEFAULTS) {
+            Framing(LILLE_CENTRE, USER_POSITION_ZOOM)
+        }
+
+        assertEquals(OpeningChoice(left, FramingSource.HandedOver), choice)
+    }
+
+    /**
+     * The second install given up in a process (SPEC §7.8): the map moved to
+     * a first street, a link, Back; then moved to a second street — on the
+     * map showing the place, the one in front — a link, Back. The map under it,
+     * uncovered by the second link, came back on the first street, left its
+     * first street behind, and every map built after was handed it.
+     */
+    @Test
+    fun `a main map uncovered after another was moved opens where that one was left`() {
+        val firstStreet = Framing(IN_LILLE, 15.0)
+        val secondStreet = Framing(LILLE_CENTRE, 17.0)
+        // The map underneath goes as the map showing the place comes up.
+        val underneathLeftAt = LastMainMapFraming.leave(firstStreet)
+        // That map opens on the first street, is moved to the second, and the
+        // next link drops it.
+        LastMainMapFraming.leave(secondStreet)
+
+        val stale = ownFramingIsStale(underneathLeftAt, LastMainMapFraming.generation)
+        val choice = choiceToOpenOn(
+            remembered = firstStreet.takeUnless { stale },
+            handedOver = framingHandedOver(null, stale, LastMainMapFraming.framing),
+            servedArea = LILLE,
+            defaults = DEFAULTS,
+        ) { error("the position was asked for") }
+
+        assertEquals(secondStreet, choice.framing)
+    }
+
+    @Test
+    fun `a main map that left the last framing keeps its own`() {
+        val leftAt = LastMainMapFraming.leave(Framing(IN_LILLE, 15.0))
+
+        assertFalse(ownFramingIsStale(leftAt, LastMainMapFraming.generation))
+    }
+
+    @Test
+    fun `a main map that has left nothing has nothing outdated`() {
+        LastMainMapFraming.leave(Framing(IN_LILLE, 15.0))
+
+        assertFalse(ownFramingIsStale(null, LastMainMapFraming.generation))
+    }
+
+    @Test
+    fun `a framing left since by another main map outdates this one's`() {
+        val leftAt = LastMainMapFraming.leave(Framing(IN_LILLE, 15.0))
+        LastMainMapFraming.leave(Framing(IN_LILLE, 16.0))
+
+        assertTrue(ownFramingIsStale(leftAt, LastMainMapFraming.generation))
+    }
+
     @Test
     fun `a map opened on nothing in particular is handed nothing`() {
-        assertNull(framingHandedOver(null, showsReceivedPlace = false, Framing(IN_LILLE, 17.5)))
+        assertNull(framingHandedOver(null, takesUpTheMainMap = false, Framing(IN_LILLE, 17.5)))
     }
 
     @Test
@@ -221,7 +291,7 @@ class MainMapFramingTest {
         val asked = Framing(LILLE_CENTRE, 14.0)
 
         val left = Framing(IN_LILLE, 17.5)
-        val handedOver = framingHandedOver(asked, showsReceivedPlace = true, left)
+        val handedOver = framingHandedOver(asked, takesUpTheMainMap = true, left)
 
         assertEquals(asked, handedOver)
     }

@@ -246,6 +246,15 @@ internal class MainMapCamera(
         servedAreaCamera = null
     }
 
+    /**
+     * Drops the framing remembered from before the view was rebuilt: another
+     * main map has been looked through since, and this one opens where that
+     * one was left instead (SPEC §7.8).
+     */
+    fun forgetRemembered() {
+        lastCamera = null
+    }
+
     /** Where the map was last looking, `null` while it has looked nowhere. */
     fun lastFraming(): Framing? {
         val camera = lastCamera ?: return null

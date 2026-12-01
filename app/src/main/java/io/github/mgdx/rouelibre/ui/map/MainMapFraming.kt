@@ -133,16 +133,21 @@ internal fun framingToOpenOn(
  * goes, which is after the new map was created. A place inside the city is
  * framed over it afterwards, so it loses nothing by this.
  *
+ * The same holds for a main map built again for a city come back, and for a
+ * main map coming back whose own framing another one has outdated since —
+ * see [ownFramingIsStale].
+ *
  * @param asked the framing passed in the map's arguments, `null` when none was.
- * @param showsReceivedPlace whether the map was opened on a received place.
+ * @param takesUpTheMainMap whether the map opens where the main map was left:
+ *   a received place, a city come back, an own framing outdated.
  * @param mainMapLeft the framing the main map was last showing, `null` while
  *   it has shown none.
  */
 internal fun framingHandedOver(
     asked: Framing?,
-    showsReceivedPlace: Boolean,
+    takesUpTheMainMap: Boolean,
     mainMapLeft: Framing?,
-): Framing? = asked ?: mainMapLeft.takeIf { showsReceivedPlace }
+): Framing? = asked ?: mainMapLeft.takeIf { takesUpTheMainMap }
 
 /** Where the framing a map opens on comes from. */
 internal enum class FramingSource {

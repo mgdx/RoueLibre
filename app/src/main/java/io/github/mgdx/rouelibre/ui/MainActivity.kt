@@ -588,12 +588,22 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.toIncomingRequest() is IncomingRequest.Place) {
+        val incoming = intent.toIncomingRequest()
+        if (incoming is IncomingRequest.Place) {
             // A question still up was about the previous place, or about the
             // city one stands in: neither is what the user is after now, and
             // the new link's own question would come up beside it.
             ConfirmationDialogFragment.withdraw(supportFragmentManager, CITY_HERE_ANSWER)
             receivedPlace.withdrawOffer()
+            // A city being installed for an earlier link settles this one
+            // itself: it may keep its download, and if not, puts the city
+            // left back before anything else is dropped.
+            receivedPlace.storageAwaitingAPlace()?.let { storage ->
+                lifecycleScope.launch {
+                    receivedPlace.receiveDuringInstall(incoming.request, storage)
+                }
+                return
+            }
             supportFragmentManager.popBackStack(
                 null,
                 FragmentManager.POP_BACK_STACK_INCLUSIVE,

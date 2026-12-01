@@ -18,6 +18,7 @@ import io.github.mgdx.rouelibre.core.routing.TravelMode
 import io.github.mgdx.rouelibre.core.station.FullStationAnswer
 import io.github.mgdx.rouelibre.data.AppPreferences
 import io.github.mgdx.rouelibre.data.CityFleet
+import io.github.mgdx.rouelibre.data.CityInServiceGate
 import io.github.mgdx.rouelibre.data.FleetRepository
 import io.github.mgdx.rouelibre.data.StationRepository
 import io.github.mgdx.rouelibre.data.addresses.AddressIndex
@@ -86,13 +87,12 @@ class AppContainer(private val context: Context) {
      * the catalogue as much as on the identifier (see [ActiveCityMemo]).
      */
     suspend fun activeCityState(): ActiveCity {
-        val identifier = preferences.activeCityId()
         // Put into service here rather than only by watching the setting: a
         // screen that asks for the city and then reads its files in the same
         // breath must not depend on the order two coroutines happen to run in.
         // A city no longer served stays in service for its files: they are
         // what the storage screen lists, and offers to delete.
-        datasetStore.useCity(identifier)
+        val identifier = cityInService.current()
         if (identifier == null) return ActiveCity.None
         return activeCityMemo.of(identifier) { cityCatalogueSource.activeCity(it) }
     }
@@ -110,6 +110,18 @@ class AppContainer(private val context: Context) {
         activeCityMemo.after(cityCatalogueSource.refresh())
 
     /**
+     * The city in service and its files, read and changed in one piece — see
+     * [CityInServiceGate].
+     */
+    private val cityInService by lazy {
+        CityInServiceGate(
+            read = { preferences.activeCityId() },
+            write = { preferences.setActiveCityId(it) },
+            serve = { datasetStore.useCity(it) },
+        )
+    }
+
+    /**
      * Changes the city served.
      *
      * The station cache is emptied in the same movement: one conurbation's
@@ -125,9 +137,8 @@ class AppContainer(private val context: Context) {
         // Before the city changes, and waited for: a set arriving after it would
         // be installed into the new city's directory.
         datasetTransfer.abandon()
-        preferences.setActiveCityId(id)
+        cityInService.switchTo(id)
         activeCityMemo.forget()
-        datasetStore.useCity(id)
         stationRepository.forget()
         // One conurbation's fleet says nothing about another's: leaving a mixed
         // city for a mechanical one must not carry the cog over.
@@ -148,10 +159,9 @@ class AppContainer(private val context: Context) {
      * city chooser rather than with tiles.
      */
     suspend fun hasBaseMap(): Boolean {
-        val identifier = preferences.activeCityId() ?: return false
         // The store serves one city at a time, and nothing else has necessarily
         // put this one into service yet: this read happens before any screen.
-        datasetStore.useCity(identifier)
+        cityInService.current() ?: return false
         return datasetStore.fileOf(DatasetKind.Tiles) != null
     }
 

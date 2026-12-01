@@ -688,3 +688,14 @@ class StorageViewModel(
         }
     }
 }
+
+/**
+ * Whether Back on the storage screen gives up the city it installs
+ * (SPEC §7.8): only on a screen opened for a received place, and only until it
+ * has handed over to the map, the city being complete then.
+ *
+ * @param awaitsAPlace the screen was opened for a received place.
+ * @param handedOverToTheMap every set came in and the map was asked for.
+ */
+fun backGivesUpTheCity(awaitsAPlace: Boolean, handedOverToTheMap: Boolean): Boolean =
+    awaitsAPlace && !handedOverToTheMap

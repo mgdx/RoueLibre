@@ -10,6 +10,7 @@ import io.github.mgdx.rouelibre.core.config.CityEntry
 import io.github.mgdx.rouelibre.core.config.PlaceCoverage
 import io.github.mgdx.rouelibre.core.config.coverageOf
 import io.github.mgdx.rouelibre.core.config.inService
+import io.github.mgdx.rouelibre.core.config.keepsTheInstall
 import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.data.OpeningScreen
 import io.github.mgdx.rouelibre.data.landingScreen
@@ -77,6 +78,45 @@ internal class ReceivedPlaceCity(
     }
 
     /**
+     * The storage screen installing a city for a received place, among the
+     * screens the activity holds, `null` when there is none.
+     *
+     * Only among the fragments added: one replaced and kept in the back stack
+     * is not listed by the fragment manager, which offers no way to reach it.
+     * Nothing leads from the storage screen to another screen over it, so the
+     * case does not arise today; a screen opened over it would hide it here.
+     */
+    fun storageAwaitingAPlace(): StorageFragment? = activity.supportFragmentManager.fragments
+        .filterIsInstance<StorageFragment>()
+        .firstOrNull { it.awaitsAPlace }
+
+    /**
+     * Takes up a link that arrives while [storage] installs a city for an
+     * earlier one (SPEC §7.8).
+     *
+     * **A point in the city being installed takes the earlier place's turn**:
+     * the download goes on and the screen stays, now awaiting this point. It
+     * is what the user is about to have, and going back to the city left
+     * only to be offered the same city again would throw a download away.
+     *
+     * **Anything else drops the install**: the city left comes back first, so
+     * that the link is matched against the city the user had, and every screen
+     * goes with the one installing.
+     */
+    suspend fun receiveDuringInstall(request: PlaceRequest, storage: StorageFragment) {
+        val container = container()
+        val installing = container.preferences.activeCityId()
+            ?.let { container.cityCatalogueSource.catalogue().entry(it) }
+        val point = request as? PlaceRequest.Point
+        if (point != null && keepsTheInstall(point.coordinates, installing)) {
+            storage.awaitInstead(point)
+            return
+        }
+        giveUpTheInstall(storage.cityLeft)
+        receive(request)
+    }
+
+    /**
      * Collects the answer to the city offered, and the place itself once that
      * city's data is in.
      *
@@ -103,8 +143,9 @@ internal class ReceivedPlaceCity(
             val point = payload.readReceivedPoint() ?: return@onAnswer
             if (confirmed) {
                 activity.lifecycleScope.launch {
+                    val left = container().preferences.activeCityId()
                     container().switchToCity(cityId)
-                    show(StorageFragment.checkingForUpdates(awaitedPlace = point))
+                    show(StorageFragment.checkingForUpdates(awaitedPlace = point, cityLeft = left))
                 }
             } else {
                 sayOutside()
@@ -117,6 +158,32 @@ internal class ReceivedPlaceCity(
             val point = result.readReceivedPoint() ?: return@setFragmentResultListener
             activity.lifecycleScope.launch { receive(point) }
         }
+        manager.setFragmentResultListener(
+            StorageFragment.AWAITED_PLACE_ABANDONED,
+            activity,
+        ) { _, result ->
+            val point = result.readReceivedPoint() ?: return@setFragmentResultListener
+            val left = result.getString(StorageFragment.CITY_LEFT)
+            activity.lifecycleScope.launch { goBackFrom(point, left) }
+        }
+    }
+
+    /**
+     * Goes back to the city left for a place whose city was not installed to
+     * the end, and shows the place as outside it (SPEC §7.8).
+     *
+     * Leaving the download before the end is a refusal arrived at later: the
+     * city installed in part goes, the one the user had comes back, and the
+     * place is laid on its map with the sentence saying it lies outside, as a
+     * refusal leaves it. Every screen is built again, the map underneath
+     * having been drawn for the city given up — and built on the framing the
+     * main map was left on, which is where the user had left it (§7.8): a map
+     * rebuilt from nothing opened on their position, at the street's zoom.
+     */
+    private suspend fun goBackFrom(point: PlaceRequest.Point, left: String?) {
+        giveUpTheInstall(left)
+        val destination = resolve(point) ?: return
+        openFor(destination)
     }
 
     /**
@@ -195,12 +262,34 @@ internal class ReceivedPlaceCity(
      * The screen the application lands on for the city now in service, as
      * the user chose it (SPEC §7.6) and as its installed data allows.
      */
-    private suspend fun landingFragment(): Fragment = openingFragment(
-        landingScreen(
+    private suspend fun landingFragment(onLastMainFraming: Boolean = false): Fragment {
+        val screen = landingScreen(
             container().preferences.openingScreen.first(),
             hasBaseMap = container().hasBaseMap(),
-        ),
-    )
+        )
+        return if (screen == OpeningScreen.Map && onLastMainFraming) {
+            MapFragment.onLastMainFraming()
+        } else {
+            openingFragment(screen)
+        }
+    }
+
+    /**
+     * Puts the city [left] back in service in place of the one being
+     * installed, and builds every screen again for it.
+     *
+     * The city given up loses its directory if nothing reached it: serving
+     * it created its folders, and a Back before the first byte left them
+     * empty behind it. The main map opens where it was last left, read when it
+     * is drawn rather than now.
+     */
+    private suspend fun giveUpTheInstall(left: String?) {
+        val container = container()
+        val givenUp = container.preferences.activeCityId()
+        container.switchToCity(left)
+        if (givenUp != null && givenUp != left) container.datasetStore.deleteIfEmpty(givenUp)
+        startOver(landingFragment(onLastMainFraming = true))
+    }
 
     companion object {
         /**

@@ -134,3 +134,14 @@ public fun CityCatalogue.coverageOf(
 /** Whether [installed] is the whole of what a city is served with (SPEC §4.4). */
 public fun holdsEverySet(installed: Set<DatasetKind>): Boolean =
     installed.containsAll(DatasetKind.entries)
+
+/**
+ * Whether a link arriving while [installing] is being installed for an earlier
+ * one keeps that install (SPEC §7.8): it does when the city being installed
+ * covers the new place, which it is about to serve.
+ *
+ * @param installing the city being installed, `null` when the catalogue no
+ *   longer names it — nothing is then kept.
+ */
+public fun keepsTheInstall(place: Coordinates, installing: CityEntry?): Boolean =
+    installing != null && place in installing.boundingBox

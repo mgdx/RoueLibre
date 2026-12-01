@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -83,8 +84,37 @@ class StorageFragment : Fragment() {
     private val awaitedPlace: PlaceRequest.Point?
         get() = arguments?.getBundle(ARGUMENT_AWAITED_PLACE)?.readReceivedPoint()
 
+    /**
+     * The city in service before the one this screen installs was put in its
+     * place for [awaitedPlace], `null` when there was none. Read from the
+     * arguments for the same reason as [openedFromWelcome]: it is what leaving
+     * the screen early goes back to, after a rotation or the death of the
+     * process as much as before.
+     */
+    val cityLeft: String?
+        get() = arguments?.getString(ARGUMENT_CITY_LEFT)
+
+    /** Whether the screen was opened for a received place (SPEC §7.8). */
+    val awaitsAPlace: Boolean
+        get() = awaitedPlace != null
+
     /** The map has been asked for: a second state arriving must not ask again. */
     private var leftForTheMap = false
+
+    /** The place has been given up: a second press must not give it up again. */
+    private var gaveUp = false
+
+    /**
+     * Awaits [place] instead of the place the screen was opened for: a new
+     * link into the city being installed, which keeps its download (SPEC §7.8).
+     *
+     * Written into the arguments, so that it outlasts the process as the first
+     * one did.
+     */
+    fun awaitInstead(place: PlaceRequest.Point) {
+        if (awaitedPlace == null) return
+        requireArguments().putBundle(ARGUMENT_AWAITED_PLACE, Bundle().apply { place.writeTo(this) })
+    }
 
     /** The set awaiting a file, between the press and the chooser's return. */
     private var awaitingImportFor: DatasetKind? = null
@@ -118,7 +148,12 @@ class StorageFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val views = checkNotNull(binding)
 
+        listenForLeavingEarly()
         views.toolbar.setNavigationOnClickListener {
+            if (backGivesUpTheCity(awaitsAPlace, leftForTheMap)) {
+                giveUp()
+                return@setNavigationOnClickListener
+            }
             parentFragmentManager.popBackStack()
         }
         showServedCity(views)
@@ -228,6 +263,53 @@ class StorageFragment : Fragment() {
     }
 
     /**
+     * Intercepts Back on a screen opened for a received place, so that it
+     * gives the place up — see [giveUp] — rather than popping the screen.
+     */
+    private fun listenForLeavingEarly() {
+        if (!awaitsAPlace) return
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (backGivesUpTheCity(awaitsAPlace, leftForTheMap)) {
+                        giveUp()
+                    } else {
+                        isEnabled = false
+                        requireActivity().onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            },
+        )
+    }
+
+    /**
+     * Hands the awaited place back as given up, when Back is pressed before
+     * its city is complete (SPEC §7.8): the city this screen installs was put
+     * into service for that place alone, and left half installed it would
+     * greet the user with a map saying its tiles are missing.
+     *
+     * **The screen is not popped here**: whoever takes the place back puts the
+     * city left back first and then drops every screen at once. Popped first,
+     * the map underneath came back to the front under the city given up — its
+     * framing lost to a map with no tiles, its buttons those of the other
+     * network, its stations being fetched from it — until the city left came
+     * back a second or two later.
+     */
+    private fun giveUp() {
+        val place = awaitedPlace ?: return
+        if (gaveUp) return
+        gaveUp = true
+        parentFragmentManager.setFragmentResult(
+            AWAITED_PLACE_ABANDONED,
+            Bundle().apply {
+                place.writeTo(this)
+                putString(CITY_LEFT, cityLeft)
+            },
+        )
+    }
+
+    /**
      * Asks for confirmation before erasing an installed set (SPEC §4.4).
      *
      * The same question the city screen asks before erasing a whole city, for
@@ -312,6 +394,19 @@ class StorageFragment : Fragment() {
          */
         const val AWAITED_PLACE_INSTALLED: String = "awaited-place-installed"
 
+        /**
+         * The key the awaited place is handed back under when the screen is
+         * left before its city is complete. The point travels in the result as
+         * under [AWAITED_PLACE_INSTALLED], and the city to go back to under
+         * [CITY_LEFT].
+         */
+        const val AWAITED_PLACE_ABANDONED: String = "awaited-place-abandoned"
+
+        /** The city in service before this screen's, in the abandon result. */
+        const val CITY_LEFT: String = "city-left"
+
+        private const val ARGUMENT_CITY_LEFT = "city-left"
+
         /** The keys the two questions of this screen answer under. */
         private const val DELETION_ANSWER = "dataset-deletion"
         private const val METERING_ANSWER = "download-anyway"
@@ -334,10 +429,14 @@ class StorageFragment : Fragment() {
          *   this city (SPEC §7.8): once every set is installed, the screen hands
          *   over to the map as at the end of the welcome sequence, and hands the
          *   place back under [AWAITED_PLACE_INSTALLED] to be taken up again.
+         *   Left before then, it hands it back under [AWAITED_PLACE_ABANDONED].
+         * @param cityLeft the city in service before this one was put in its
+         *   place for [awaitedPlace], which leaving early goes back to.
          */
         fun checkingForUpdates(
             fromWelcome: Boolean = false,
             awaitedPlace: PlaceRequest.Point? = null,
+            cityLeft: String? = null,
         ): StorageFragment = StorageFragment().apply {
             arguments = Bundle().apply {
                 putBoolean(ARGUMENT_CHECK_ON_OPEN, true)
@@ -345,6 +444,7 @@ class StorageFragment : Fragment() {
                 awaitedPlace?.let { place ->
                     putBundle(ARGUMENT_AWAITED_PLACE, Bundle().apply { place.writeTo(this) })
                 }
+                putString(ARGUMENT_CITY_LEFT, cityLeft)
             }
         }
     }
