@@ -400,8 +400,19 @@ class CityConfig:
         rule exists for a stray station in Madrid, not for a regional network
         whose own towns happen to stand a hundred kilometres apart. False when
         the configuration says nothing, which is every city but those.
+
+        Raises:
+            ValueError: if the key is present and not a JSON boolean. Typed by
+                hand, ``"false"`` would read as true through ``bool()`` and
+                widen a box nobody asked to widen.
         """
-        return bool(self.document["boundingBox"].get("keepDistantClusters", False))
+        value = self.document["boundingBox"].get("keepDistantClusters", False)
+        if not isinstance(value, bool):
+            raise ValueError(
+                f"{self.path.name}: boundingBox.keepDistantClusters must be "
+                f"true or false, not {value!r}"
+            )
+        return value
 
     @property
     def default_language(self) -> str:
