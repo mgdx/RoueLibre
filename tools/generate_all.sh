@@ -23,8 +23,8 @@
 # there is no national base to download, and the configuration says so with
 # "addressSource": "openstreetmap".
 #
-# The source downloads (OSM extract, BAN extracts) are kept in data/ and
-# reused from one run to the next.
+# The source downloads (OSM extract, the planet's water polygons, BAN
+# extracts) are kept in data/ and reused from one run to the next.
 #
 # --addresses-only regenerates the address index and the manifest alone, for a
 # change to the index builder that leaves the map and the routing graph as they
@@ -61,17 +61,17 @@ done
 # only full-text search engine guaranteed on the Android versions the
 # application targets. The system Python is therefore imposed.
 PYTHON="/usr/bin/python3"
-if ! "$PYTHON" -c "import sqlite3, yaml
+if ! "$PYTHON" -c "import sqlite3, yaml, osgeo.ogr
 sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts4(x)')" 2>/dev/null; then
-  echo "Error: $PYTHON must provide FTS4 and PyYAML." >&2
-  echo "         sudo apt install python3-yaml" >&2
+  echo "Error: $PYTHON must provide FTS4, PyYAML and GDAL." >&2
+  echo "         sudo apt install python3-yaml python3-gdal" >&2
   exit 1
 fi
 
-for tool in osmium tippecanoe tile-join java curl; do
+for tool in osmium tippecanoe tile-join java curl unzip; do
   command -v "$tool" >/dev/null || {
     echo "Error: \"$tool\" is missing." >&2
-    echo "         sudo apt install osmium-tool tippecanoe default-jdk curl" >&2
+    echo "         sudo apt install osmium-tool tippecanoe default-jdk curl unzip" >&2
     exit 1
   }
 done
@@ -159,6 +159,7 @@ verify_download() {
   case "$2" in
     pbf)  osmium fileinfo -F pbf "$1" >/dev/null 2>&1 ;;
     gzip) gzip -t "$1" 2>/dev/null ;;
+    zip)  unzip -tq "$1" >/dev/null 2>&1 ;;
   esac
 }
 
@@ -294,6 +295,29 @@ if [[ "$SKIP_DOWNLOAD" -eq 0 ]]; then
     fi
   else
     echo "OSM extract already present: $OSM_FILE"
+  fi
+
+  # The sea is not in the extracts: OpenStreetMap holds it as coastlines only,
+  # and the base map takes it from the planet's water polygons instead (see
+  # tools/sea_polygons.py). One file for every city, fetched once and kept,
+  # and unpacked beside the extracts under a temporary name so that an
+  # interrupted unzip is never taken for a complete one.
+  WATER_POLYGONS_DIR="data/osm/water-polygons-split-4326"
+  if [[ ! -f "$WATER_POLYGONS_DIR/water_polygons.shp" ]]; then
+    echo "Downloading the water polygons (the sea, for the whole planet)…"
+    download_verified \
+      "https://osmdata.openstreetmap.de/download/water-polygons-split-4326.zip" \
+      "data/osm/water-polygons-split-4326.zip" zip "water polygons"
+    rm -rf "data/osm/water-polygons.unzipping"
+    unzip -q "data/osm/water-polygons-split-4326.zip" \
+      -d "data/osm/water-polygons.unzipping"
+    rm -rf "$WATER_POLYGONS_DIR"
+    mv "data/osm/water-polygons.unzipping/water-polygons-split-4326" \
+      "$WATER_POLYGONS_DIR"
+    rm -rf "data/osm/water-polygons.unzipping" \
+      "data/osm/water-polygons-split-4326.zip"
+  else
+    echo "Water polygons already present: $WATER_POLYGONS_DIR"
   fi
 
   IFS=',' read -ra DEPTS <<< "$DEPARTMENTS"
