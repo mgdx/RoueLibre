@@ -73,14 +73,16 @@ class ReadWithdrawnTest(unittest.TestCase):
             json.loads(path.read_text(encoding="utf-8"))["network"]["id"]
             for path in DEFAULT_CITIES_DIR.glob("*.json")
         }
+        self.assertTrue(configured, DEFAULT_CITIES_DIR)
         self.assertTrue(DEFAULT_WITHDRAWN.is_file(), DEFAULT_WITHDRAWN)
         listed = {
             record["id"]
             for record in json.loads(DEFAULT_WITHDRAWN.read_text(encoding="utf-8"))["withdrawn"]
         }
+        # A network both listed and configured makes read_withdrawn raise
+        # CatalogueError, which fails this test.
         entries = read_withdrawn(DEFAULT_WITHDRAWN, configured)
         self.assertEqual(listed, {entry["id"] for entry in entries})
-        self.assertFalse(listed & configured)
 
 
 if __name__ == "__main__":
