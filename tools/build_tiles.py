@@ -10,9 +10,10 @@ Pipeline, from an OpenStreetMap regional extract down to one MBTiles file:
     3. osmium export       convert to line-delimited GeoJSON, keeping only the
                            handful of tags each layer actually needs; the
                            sea, which OpenStreetMap holds only as coastlines,
-                           is added to its layer from the water polygons
+                           is taken from the water polygons instead
                            (tools/sea_polygons.py)
-    4. tippecanoe          build one MBTiles per minimum-zoom group
+    4. tippecanoe          build one MBTiles per minimum-zoom group, and one
+                           for the sea, which is never thinned
     5. tile-join           assemble the groups into the final file
 
 Filtering happens at generation time rather than in the map style, because
@@ -43,7 +44,7 @@ from sea_polygons import (
     DEFAULT_WATER_POLYGONS,
     MissingWaterPolygons,
     SeaPolygons,
-    append_sea,
+    write_sea,
 )
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -257,6 +258,21 @@ def count_features(path: Path) -> int:
         return sum(1 for line in stream if line.strip())
 
 
+def open_sea(layers: dict, water_polygons: Path) -> SeaPolygons | None:
+    """The water polygons, if a layer asks for the sea, and None otherwise.
+
+    Opened before the long cut rather than after it, so that a missing
+    download stops the run in its first second — and not opened at all when
+    no layer draws the sea, so that ``--only-layers`` can leave it out.
+    """
+    if not any(layer.get("includeSea") for layer in layers.values()):
+        return None
+    try:
+        return SeaPolygons(water_polygons)
+    except MissingWaterPolygons as error:
+        raise GenerationError(str(error)) from error
+
+
 def build_zoom_group(
     group_min_zoom: int,
     layer_files: list[tuple[str, Path]],
@@ -264,6 +280,7 @@ def build_zoom_group(
     layers: dict,
     bounding_box: BoundingBox,
     work_dir: Path,
+    thin: bool = True,
 ) -> Path:
     """Run tippecanoe once for every layer sharing a minimum zoom.
 
@@ -271,22 +288,29 @@ def build_zoom_group(
     minimum zoom and the resulting files are assembled by tile-join. This is
     what lets buildings and bus stops start at zoom 15 while rivers and main
     roads exist from zoom 10.
+
+    ``thin=False`` builds a group tippecanoe may not thin, which is what the
+    sea needs: thinning drops whole features, and a dropped piece of sea is a
+    square of land left in the middle of the water.
     """
     group_max_zoom = max(
         int(layers[name].get("maxZoom", global_max_zoom)) for name, _ in layer_files
     )
-    output = work_dir / f"group-z{group_min_zoom}.mbtiles"
+    suffix = "" if thin else "-unthinned"
+    output = work_dir / f"group-z{group_min_zoom}{suffix}.mbtiles"
     command = [
         "tippecanoe",
         "--output", str(output),
         "--force",
         "--minimum-zoom", str(group_min_zoom),
         "--maximum-zoom", str(group_max_zoom),
+    ]
+    if thin:
         # Keep tiles under the 500 kB budget by thinning the densest areas
         # rather than by failing: the city centre is far denser than the rest
         # of the bounding box.
-        "--drop-densest-as-needed",
-        "--extend-zooms-if-still-dropping",
+        command += ["--drop-densest-as-needed", "--extend-zooms-if-still-dropping"]
+    command += [
         # Geometry precision beyond a few screen pixels is invisible and only
         # costs bytes.
         "--simplification", "4",
@@ -331,7 +355,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--water-polygons", type=Path,
                         default=DEFAULT_WATER_POLYGONS,
                         help="the planet's split water polygons, in WGS 84, "
-                             "the sea of a layer marked includeSea is cut from")
+                             "the sea of a layer marked includeSea comes from")
     parser.add_argument("--keep-intermediate", action="store_true",
                         help="keep the working files for inspection")
     parser.add_argument("--only-layers", nargs="*", default=None,
@@ -361,21 +385,19 @@ def main() -> int:
         layers, global_max_zoom = load_layers()
         if arguments.only_layers:
             layers = {k: v for k, v in layers.items() if k in arguments.only_layers}
-        # Opened before the long cut rather than after it, so that a missing
-        # download stops the run in its first second.
-        sea = None
-        if any(layer.get("includeSea") for layer in layers.values()):
-            try:
-                sea = SeaPolygons(arguments.water_polygons)
-            except MissingWaterPolygons as error:
-                raise GenerationError(str(error)) from error
+        sea = open_sea(layers, arguments.water_polygons)
 
         arguments.work_dir.mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
 
         print(f"Box     : {bounding_box}")
         print(f"Zooms   : {config.document['map']['minZoom']} to {global_max_zoom}")
-        print(f"Layers  : {', '.join(layers)}\n")
+        print(f"Layers  : {', '.join(layers)}")
+        if sea is not None:
+            # A refreshed extract beside a sea months old would draw last
+            # year's harbour works: the date says which one the map shows.
+            print(f"Sea     : water polygons of {sea.data_date() or 'unknown date'}")
+        print()
 
         area_extract = cut_to_bounding_box(
             arguments.osm_extract, bounding_box, arguments.work_dir
@@ -383,15 +405,20 @@ def main() -> int:
 
         print(f"\n[2/5] and [3/5] Filtering and exporting the {len(layers)} layers…")
         by_zoom: dict[int, list[tuple[str, Path]]] = defaultdict(list)
+        sea_groups: list[tuple[int, str, Path]] = []
         feature_counts: dict[str, int] = {}
         for name, layer in layers.items():
             print(f"  · {name}")
             filtered = filter_layer(area_extract, name, layer, arguments.work_dir)
             exported = export_layer(filtered, name, layer, arguments.work_dir)
             exported = apply_property_filter(exported, layer)
-            if layer.get("includeSea") and sea is not None:
-                sea_count = append_sea(exported, sea, bounding_box)
-                print(f"      sea: {sea_count} polygons inside the box")
+            if layer.get("includeSea"):
+                sea_file = arguments.work_dir / f"{name}.sea.geojsonseq"
+                sea_count = write_sea(sea_file, sea, bounding_box)
+                feature_counts[f"{name} (sea)"] = sea_count
+                print(f"      sea: {sea_count} piece(s) of the water polygons in the box")
+                if sea_count:
+                    sea_groups.append((int(layer["minZoom"]), name, sea_file))
             count = count_features(exported)
             feature_counts[name] = count
             print(f"      {count} features, {human_size(exported)}")
@@ -400,15 +427,26 @@ def main() -> int:
                 continue
             by_zoom[int(layer["minZoom"])].append((name, exported))
 
-        if not by_zoom:
+        if not by_zoom and not sea_groups:
             raise GenerationError("No non-empty layer: nothing to produce.")
 
-        print(f"\n[4/5] Building the tiles ({len(by_zoom)} zoom groups)…")
+        print(f"\n[4/5] Building the tiles ({len(by_zoom)} zoom groups"
+              f"{', and the sea' if sea_groups else ''})…")
         group_files = [
             build_zoom_group(
                 zoom, files, global_max_zoom, layers, bounding_box, arguments.work_dir
             )
             for zoom, files in sorted(by_zoom.items())
+        ]
+        # Under its layer's own name: tile-join merges the layers of the same
+        # name it finds in two files, so the sea lands in the very layer the
+        # style already fills.
+        group_files += [
+            build_zoom_group(
+                zoom, [(name, sea_file)], global_max_zoom, layers, bounding_box,
+                arguments.work_dir, thin=False,
+            )
+            for zoom, name, sea_file in sea_groups
         ]
 
         print("\n[5/5] Joining…")

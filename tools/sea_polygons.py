@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sea, cut to a city's box, for the base map's water layer (SPEC.md §4.2).
+"""The sea, for the base map's water layer (SPEC.md §4.2).
 
 OpenStreetMap has no sea polygon. The sea exists there only as the
 ``natural=coastline`` lines that run along the shore, land on their left, and
@@ -9,35 +9,44 @@ lies. Without them the map of a coastal city drew the sea in the colour of the
 land, the dotted municipal boundary alone marking the shore.
 
 The water polygons of osmdata.openstreetmap.de are that work done once for the
-whole planet, from the same OpenStreetMap data, every day: the coastlines
-closed and filled, then split into small polygons so that a box reads only the
-few it touches. The split version in WGS 84 is the one used, being the
-projection tippecanoe reads. It is ODbL like everything else on the map, and
-its attribution is OpenStreetMap's.
+whole planet, from the same OpenStreetMap data: the coastlines closed and
+filled, then split along a grid into some fifty thousand pieces so that a box
+reads only the few it touches. The split version in WGS 84 is the one used,
+being the projection tippecanoe reads. It is ODbL like everything else on the
+map, and its attribution is OpenStreetMap's.
+
+This module only **selects** the pieces a box holds sea from, and hands them to
+tippecanoe whole: cutting them to the box is what tippecanoe's
+``--clip-bounding-box`` already does for every layer, and a piece reduced to a
+line along the box's edge comes out of it with no area and is dropped. The
+shapefile is read by hand — the format is a fixed binary layout, and reading
+the few records a box needs takes the standard library alone.
 
 The file is a planet-wide download of some nine hundred megabytes, fetched once
 by ``generate_all.sh`` and kept in ``data/osm/`` like the Geofabrik extracts.
-What reaches a city's tiles is only what lies inside its box: an inland box
-gets nothing, and its tiles come out as they were.
+An inland box gets nothing from it, and its tiles come out as they were.
 
 Usage:
     python3 tools/sea_polygons.py --list-coastal
-        names the networks whose box reaches the sea, which are the ones whose
-        base map changes when the sea is drawn
+        the networks whose box reaches the sea: the ones whose base map
+        changes when the sea is drawn
+    python3 tools/sea_polygons.py --url
+        where the water polygons are downloaded from
+    python3 tools/sea_polygons.py --data-date
+        the date of the OpenStreetMap data they were made from
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
+import struct
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
-from osgeo import gdal, ogr
-
 from city_config import BoundingBox, CityConfig
-
-gdal.UseExceptions()
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -50,109 +59,229 @@ DEFAULT_WATER_POLYGONS = (
     REPO_ROOT / "data" / "osm" / "water-polygons-split-4326" / "water_polygons.shp"
 )
 
-POLYGONAL_TYPES = (ogr.wkbPolygon, ogr.wkbMultiPolygon)
+# The shapefile layout (ESRI white paper, July 1998): a 100-byte file header;
+# in the .shx, one 8-byte big-endian (offset, length) pair per record, both in
+# 16-bit words; in the .shp, each record's 8-byte header followed by its shape,
+# little-endian. A polygon is type 5: its bounding box, then its rings.
+FILE_HEADER_BYTES = 100
+RECORD_HEADER_BYTES = 8
+POLYGON = 5
+
+# Below this, in square degrees — a few square centimetres — what a box holds
+# of a piece is rounding left by clipping along a shared edge, not water.
+NO_AREA = 1e-12
+
+Point = tuple[float, float]
+Ring = list[Point]
 
 
 class MissingWaterPolygons(RuntimeError):
     """The planet's water polygons have not been downloaded."""
 
 
-def box_geometry(box: BoundingBox) -> ogr.Geometry:
-    ring = ogr.Geometry(ogr.wkbLinearRing)
-    for longitude, latitude in (
-        (box.west, box.south), (box.east, box.south), (box.east, box.north),
-        (box.west, box.north), (box.west, box.south),
-    ):
-        ring.AddPoint_2D(longitude, latitude)
-    polygon = ogr.Geometry(ogr.wkbPolygon)
-    polygon.AddGeometry(ring)
-    return polygon
+@dataclass(frozen=True)
+class Envelope:
+    """A record's bounding rectangle, as the shapefile stores it."""
+
+    west: float
+    south: float
+    east: float
+    north: float
+
+    def meets(self, box: BoundingBox) -> bool:
+        return (self.west < box.east and self.east > box.west
+                and self.south < box.north and self.north > box.south)
 
 
-def polygonal_parts(geometry: ogr.Geometry | None) -> list[ogr.Geometry]:
-    """The pieces of a clipped geometry that have an area.
+def signed_area(ring: Ring) -> float:
+    """Shoelace area of a ring, positive when it runs counter-clockwise."""
+    total = 0.0
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        total += x1 * y2 - x2 * y1
+    return total / 2.0
 
-    A sea polygon that only touches the box along its edge, or at a corner,
-    clips to a line or a point. Drawn as a fill, that is nothing at all, and
-    kept it would still cost a feature in every tile along that edge.
+
+def clip_ring(ring: Ring, box: BoundingBox) -> Ring:
+    """Sutherland–Hodgman against the box, one side after the other.
+
+    The box being convex, the ring that comes out encloses exactly the part of
+    the original inside it — possibly with zero-width spurs where a concave
+    ring left and re-entered, which carry no area and so change nothing below.
     """
-    if geometry is None or geometry.IsEmpty():
-        return []
-    kind = ogr.GT_Flatten(geometry.GetGeometryType())
-    if kind in POLYGONAL_TYPES:
-        return [geometry] if geometry.GetArea() > 0 else []
-    if kind == ogr.wkbGeometryCollection:
-        parts: list[ogr.Geometry] = []
-        for index in range(geometry.GetGeometryCount()):
-            parts += polygonal_parts(geometry.GetGeometryRef(index).Clone())
-        return parts
-    return []
+    sides = (
+        (lambda p: p[0] >= box.west, lambda a, b: _at_x(a, b, box.west)),
+        (lambda p: p[0] <= box.east, lambda a, b: _at_x(a, b, box.east)),
+        (lambda p: p[1] >= box.south, lambda a, b: _at_y(a, b, box.south)),
+        (lambda p: p[1] <= box.north, lambda a, b: _at_y(a, b, box.north)),
+    )
+    output = ring
+    for inside, crossing in sides:
+        points, output = output, []
+        if not points:
+            break
+        previous = points[-1]
+        for point in points:
+            if inside(point):
+                if not inside(previous):
+                    output.append(crossing(previous, point))
+                output.append(point)
+            elif inside(previous):
+                output.append(crossing(previous, point))
+            previous = point
+    return output
+
+
+def _at_x(a: Point, b: Point, x: float) -> Point:
+    return x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
+
+
+def _at_y(a: Point, b: Point, y: float) -> Point:
+    return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]), y
+
+
+def area_inside(rings: list[Ring], box: BoundingBox) -> float:
+    """The area of a shapefile polygon that lies inside the box.
+
+    Shapefile outer rings run clockwise and holes counter-clockwise, so the
+    signed areas of the clipped rings add up to the sea minus its islands,
+    negated.
+    """
+    return -sum(signed_area(clip_ring(ring, box)) for ring in rings)
+
+
+def as_geojson(rings: list[Ring]) -> dict:
+    """A shapefile polygon as a GeoJSON geometry, holes kept.
+
+    Every clockwise ring opens a polygon of its own and each hole goes to the
+    outer ring that contains it — the format does not promise the holes follow
+    their outer ring. The rings are reversed on the way to the right-hand rule
+    of RFC 7946: outer counter-clockwise, holes clockwise.
+    """
+    outers = [ring for ring in rings if signed_area(ring) < 0]
+    holes = [ring for ring in rings if signed_area(ring) > 0]
+    polygons: list[list[Ring]] = [[outer[::-1]] for outer in outers]
+    for hole in holes:
+        owner = next(
+            (index for index, outer in enumerate(outers)
+             if _contains(outer, hole[0])),
+            None,
+        )
+        if owner is not None:
+            polygons[owner].append(hole[::-1])
+
+    def coordinates(polygon: list[Ring]) -> list:
+        return [[list(point) for point in ring] for ring in polygon]
+
+    if len(polygons) == 1:
+        return {"type": "Polygon", "coordinates": coordinates(polygons[0])}
+    return {"type": "MultiPolygon",
+            "coordinates": [coordinates(polygon) for polygon in polygons]}
+
+
+def _contains(ring: Ring, point: Point) -> bool:
+    """Even-odd test: does a horizontal ray from the point cross the ring an
+    odd number of times?"""
+    x, y = point
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (x2 - x1) * (y - y1) / (y2 - y1):
+            inside = not inside
+    return inside
 
 
 class SeaPolygons:
-    """The planet's water polygons, opened once and asked box by box."""
+    """The planet's water polygons, their record envelopes read once."""
 
     def __init__(self, source: Path = DEFAULT_WATER_POLYGONS) -> None:
-        if not source.exists():
+        index = source.with_suffix(".shx")
+        if not source.exists() or not index.exists():
             raise MissingWaterPolygons(
                 f"Water polygons not found: {source}\n"
                 f"Download {WATER_POLYGONS_URL} and unzip it into "
                 f"{source.parent.parent}, or let tools/generate_all.sh do it."
             )
         self._source = source
-        self._ensure_spatial_index()
-        self._dataset = ogr.Open(str(source))
-        self._layer = self._dataset.GetLayer(0)
+        self._records = self._read_envelopes(index)
 
-    def _ensure_spatial_index(self) -> None:
-        """Give the shapefile the index that makes a box a few reads.
+    def _read_envelopes(self, index: Path) -> list[tuple[int, Envelope]]:
+        """Each record's offset and bounding rectangle.
 
-        Without it every question scans the planet's 1.2 GB of shapes, which
-        is half a minute for each of the 365 cities of the catalogue.
+        Fifty thousand seeks into the .shp, a fraction of a second, against
+        the twelve hundred megabytes of reading every shape whole.
         """
-        if self._source.with_suffix(".qix").exists():
-            return
-        dataset = ogr.Open(str(self._source), update=1)
-        layer_name = dataset.GetLayer(0).GetName()
-        dataset.ExecuteSQL(f'CREATE SPATIAL INDEX ON "{layer_name}"')
-        dataset = None
+        offsets = index.read_bytes()[FILE_HEADER_BYTES:]
+        records = []
+        with self._source.open("rb") as shapes:
+            for (offset_words, _) in struct.iter_unpack(">ii", offsets):
+                shapes.seek(offset_words * 2 + RECORD_HEADER_BYTES)
+                header = shapes.read(36)
+                shape_type, west, south, east, north = struct.unpack("<i4d", header)
+                if shape_type == POLYGON:
+                    records.append((offset_words * 2, Envelope(west, south, east, north)))
+        return records
 
-    def within(self, box: BoundingBox) -> list[ogr.Geometry]:
-        """The sea inside ``box``, clipped to it."""
-        self._layer.SetSpatialFilterRect(box.west, box.south, box.east, box.north)
-        frame = box_geometry(box)
-        parts: list[ogr.Geometry] = []
-        try:
-            for feature in self._layer:
-                geometry = feature.GetGeometryRef()
-                if geometry is not None:
-                    parts += polygonal_parts(geometry.Intersection(frame))
-        finally:
-            self._layer.SetSpatialFilter(None)
-        return parts
+    def _rings(self, shapes, offset: int) -> list[Ring]:
+        shapes.seek(offset + RECORD_HEADER_BYTES + 36)
+        part_count, point_count = struct.unpack("<2i", shapes.read(8))
+        starts = list(struct.unpack(f"<{part_count}i", shapes.read(4 * part_count)))
+        flat = struct.unpack(f"<{2 * point_count}d", shapes.read(16 * point_count))
+        points = list(zip(flat[0::2], flat[1::2]))
+        ends = starts[1:] + [point_count]
+        # A shapefile ring repeats its first point at its end, as GeoJSON
+        # wants it to: the rings pass through as they are.
+        return [points[start:end] for start, end in zip(starts, ends)]
+
+    def within(self, box: BoundingBox) -> list[dict]:
+        """The pieces holding sea inside ``box``, as GeoJSON geometries.
+
+        Whole, not cut to the box: tippecanoe clips them with everything
+        else. A piece whose envelope meets the box but whose water does not —
+        the grid cells reach inland wherever the coast bends — is left out.
+        """
+        pieces = []
+        with self._source.open("rb") as shapes:
+            for offset, envelope in self._records:
+                if not envelope.meets(box):
+                    continue
+                rings = self._rings(shapes, offset)
+                if area_inside(rings, box) > NO_AREA:
+                    pieces.append(as_geojson(rings))
+        return pieces
 
     def reaches(self, box: BoundingBox) -> bool:
+        """Whether any sea at all lies inside ``box``."""
         return bool(self.within(box))
 
+    def data_date(self) -> str | None:
+        """The date of the OpenStreetMap data the polygons were made from.
 
-def append_sea(exported: Path, sea: SeaPolygons, box: BoundingBox) -> int:
-    """Add the sea inside ``box`` to a layer exported by osmium.
+        Read from the README.txt the archive ships beside the shapefile, in
+        the one sentence it states it: "Date of the data used is …".
+        """
+        readme = self._source.parent / "README.txt"
+        if not readme.exists():
+            return None
+        found = re.search(r"Date of the data used is (\S+)",
+                          readme.read_text(encoding="utf-8", errors="replace"))
+        return found.group(1) if found else None
 
-    The records are written the way osmium writes its own — a GeoJSON Text
+
+def write_sea(output: Path, sea: SeaPolygons, box: BoundingBox) -> int:
+    """Write the sea inside ``box`` as a layer file of its own.
+
+    Its own file, not appended to the water osmium exports, because tippecanoe
+    must build it apart: see ``build_zoom_group`` in build_tiles.py. The
+    records are written the way osmium writes its own — a GeoJSON Text
     Sequence, each record prefixed with the RS character — and carry no
     property: the sea has no name on the map, and the style fills the layer
-    without reading any.
+    without reading any. Returns how many pieces were written.
     """
-    parts = sea.within(box)
-    with exported.open("a", encoding="utf-8") as sink:
-        for geometry in parts:
-            record = {
-                "type": "Feature",
-                "geometry": json.loads(geometry.ExportToJson()),
-                "properties": {},
-            }
+    pieces = sea.within(box)
+    with output.open("w", encoding="utf-8") as sink:
+        for geometry in pieces:
+            record = {"type": "Feature", "geometry": geometry, "properties": {}}
             sink.write("\x1e" + json.dumps(record) + "\n")
-    return len(parts)
+    return len(pieces)
 
 
 def coastal_networks(sea: SeaPolygons, cities_dir: Path = CITIES_DIR) -> list[str]:
@@ -168,17 +297,28 @@ def coastal_networks(sea: SeaPolygons, cities_dir: Path = CITIES_DIR) -> list[st
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("--list-coastal", action="store_true", required=True,
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--list-coastal", action="store_true",
                         help="print the networks whose box reaches the sea")
+    action.add_argument("--url", action="store_true",
+                        help="print where the water polygons are downloaded from")
+    action.add_argument("--data-date", action="store_true",
+                        help="print the date of the data they were made from")
     parser.add_argument("--water-polygons", type=Path,
                         default=DEFAULT_WATER_POLYGONS)
     parser.add_argument("--cities-dir", type=Path, default=CITIES_DIR)
     arguments = parser.parse_args()
+    if arguments.url:
+        print(WATER_POLYGONS_URL)
+        return 0
     try:
         sea = SeaPolygons(arguments.water_polygons)
     except MissingWaterPolygons as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    if arguments.data_date:
+        print(sea.data_date() or "unknown")
+        return 0
     for network in coastal_networks(sea, arguments.cities_dir):
         print(network)
     return 0

@@ -17,9 +17,10 @@
 #   keepTags     attributes kept in the tiles; everything else is thrown away
 #   minZoom      zoom from which the layer exists
 #   maxZoom      maximum zoom (default: the global maxZoom)
-#   includeSea   add the sea, cut from the planet's water polygons
+#   includeSea   add the sea, taken from the planet's water polygons
 #                (tools/sea_polygons.py): OpenStreetMap holds it only as
-#                coastline LINES, which no filter here can turn into an area
+#                coastline LINES, which no filter here can turn into an area.
+#                It is built in a tippecanoe pass of its own, never thinned.
 #
 # Layers sharing the same minZoom are produced in a single call to tippecanoe,
 # then joined by tile-join.
