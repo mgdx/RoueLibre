@@ -1,7 +1,6 @@
 package io.github.mgdx.rouelibre.ui
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
@@ -58,14 +57,14 @@ class SnackbarStyleTest {
      * that every snackbar of the application has the room, whoever raises it.
      */
     @Test
-    fun `the snackbar style lets a message run past two lines`() {
+    fun `the snackbar style lets a message run to six lines`() {
         val style = checkNotNull(styles("values/type.xml")[SNACKBAR_STYLE]) {
             "No $SNACKBAR_STYLE in values/type.xml."
         }
-        val lines = style.item("android:maxLines")?.toIntOrNull()
-        assertTrue(
-            "the snackbar's message is held to Material's two lines ($lines).",
-            lines != null && lines > 2,
+        assertEquals(
+            "the snackbar's message is not let run to $MESSAGE_LINES lines.",
+            MESSAGE_LINES.toString(),
+            style.item("android:maxLines"),
         )
     }
 
@@ -96,6 +95,9 @@ class SnackbarStyleTest {
 
     private companion object {
         const val SNACKBAR_STYLE = "Widget.RoueLibre.Snackbar.TextView"
+
+        /** As `SnackbarAlignmentTest` asserts it on a telephone. */
+        const val MESSAGE_LINES = 6
 
         /** The two declarations of the application's theme. */
         val THEMES = listOf("values/themes.xml", "values-night/themes.xml")

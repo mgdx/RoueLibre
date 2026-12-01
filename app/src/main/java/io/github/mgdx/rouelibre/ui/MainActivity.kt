@@ -1059,7 +1059,7 @@ class MainActivity : AppCompatActivity() {
             },
         )
         // Read from the layout rather than measured here: how tall the banner
-        // stands is settled by the sentence in it, one line or three, and it
+        // stands is settled by the sentence in it, one line or six, and it
         // is settled again if the text size changes under it.
         snackbar.view.addOnLayoutChangeListener { _, _, top, _, _, _, _, _, _ ->
             if (bannerOnShow === snackbar) bannerRoom.value = roomAbove(top)

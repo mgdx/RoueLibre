@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -196,33 +195,18 @@ class StorageFragment : Fragment() {
     }
 
     /**
-     * Says what has just happened, above the button rather than over it.
+     * Says what has just happened, at the foot of the screen.
      *
-     * The screen ends on a button pinned to the bottom edge, which is exactly
-     * where a snackbar rises: left to itself it covered the label — "Download
-     * 967 kB" read through "Base map deleted" — and neither could be read. The
-     * bar is therefore anchored to the button, which pushes it up by its
-     * height.
-     *
-     * **This screen's messages need more than the two lines a snackbar gives.**
-     * They are the only ones carrying a dataset's name in front of them —
-     * "Routing data: …" — and what follows has to say both what failed and what
-     * happens next, which measured 188 px of a full two lines at sixty-four
-     * characters on a 1080-wide screen. A third line was therefore missing
-     * before the sentence was, and a fourth is the margin somebody reading at
-     * twice the text size needs. Not more: past four a snackbar stops being a
-     * remark in passing and becomes a wall over the screen it comments on.
+     * Its messages carry a dataset's name in front of them — "Routing data:
+     * …" — and run past the two lines Material gives a snackbar: the house
+     * snackbar style lets them, see `Widget.RoueLibre.Snackbar.TextView`.
      */
     private fun showMessage(message: CharSequence) {
         val views = binding ?: return
         // At the foot of the screen, unanchored: the download button it once
         // stood above has moved to the top (issue #13), and anchored there the
         // message would have covered the header it comments on.
-        val bar = Snackbar.make(views.root, message, Snackbar.LENGTH_LONG)
-        bar.view
-            .findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
-            .maxLines = MESSAGE_LINES
-        bar.show()
+        Snackbar.make(views.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     override fun onDestroyView() {
@@ -314,9 +298,6 @@ class StorageFragment : Fragment() {
 
         /** Which set a deletion was asked about, across a rebuild. */
         private const val DATASET_KIND = "dataset-kind"
-
-        /** What [showMessage] lets a snackbar grow to, and no further. */
-        private const val MESSAGE_LINES = 4
 
         /**
          * Opens the screen and checks the manifest immediately (SPEC §7.9).
