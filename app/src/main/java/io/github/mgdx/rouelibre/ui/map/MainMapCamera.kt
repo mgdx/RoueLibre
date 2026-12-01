@@ -93,17 +93,31 @@ internal class MainMapCamera(
         configuration: CityConfiguration,
         framingOnPosition: () -> Framing?,
     ) {
-        val remembered = lastCamera?.takeIf {
-            rememberedFramingSuits(it.target?.toCoordinates(), configuration.boundingBox)
-        }
-        map.cameraPosition = remembered
-            ?: framingToOpenOn(
-                handedOver(),
-                configuration.boundingBox,
-                configuration.map,
-                framingOnPosition,
-            ).toCameraPosition()
-        holdOverServedArea(view, map, configuration)
+        val choice = choiceToOpenOn(
+            remembered = lastFraming(),
+            handedOver = handedOver(),
+            servedArea = configuration.boundingBox,
+            defaults = configuration.map,
+            onPosition = framingOnPosition,
+        )
+        // A remembered framing is laid down whole, bearing and tilt included.
+        map.cameraPosition = lastCamera.takeIf { choice.source == FramingSource.Remembered }
+            ?: choice.framing.toCameraPosition()
+        // Only the configured centring is brought closer, once, at the first
+        // layout, on the shape the view has then. A turn of the phone rebuilds
+        // the screen on the framing it saved — a remembered one, never brought
+        // closer — and two edge cases follow, accepted: turned before that
+        // first layout, the map keeps the configured zoom, whose centre the
+        // limits then move as they used to; turned after it, the map keeps the
+        // zoom measured on the first shape — closer than needed on a phone
+        // turned sideways, and on one turned upright perhaps not close enough,
+        // the limits then moving the centre.
+        holdOverServedArea(
+            view,
+            map,
+            configuration,
+            keepingTarget = choice.source == FramingSource.Configured,
+        )
     }
 
     /**
@@ -249,11 +263,16 @@ internal class MainMapCamera(
      * The limits are read off the visible region, which the map only has once
      * it has been measured — hence the wait for the layout pass rather than an
      * application on the spot.
+     *
+     * @param keepingTarget whether the framing just laid down is to be brought
+     *   closer rather than moved, should the area not hold its target — see
+     *   [ServedAreaCamera.hold].
      */
     private fun holdOverServedArea(
         view: MapView,
         map: MapLibreMap,
         configuration: CityConfiguration,
+        keepingTarget: Boolean,
     ) {
         val area = configuration.boundingBox?.takeIf { it.isUsable } ?: return
         val camera = ServedAreaCamera(
@@ -268,7 +287,7 @@ internal class MainMapCamera(
         // search has just returned — must be able to stand these limits down
         // before they are laid on top of it.
         servedAreaCamera = camera
-        view.doOnLayout { camera.hold() }
+        view.doOnLayout { camera.hold(keepingTarget) }
     }
 
     /**

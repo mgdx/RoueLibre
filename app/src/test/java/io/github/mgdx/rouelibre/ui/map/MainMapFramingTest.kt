@@ -131,6 +131,56 @@ class MainMapFramingTest {
         )
     }
 
+    /**
+     * Anomaly A1 of 1 December 2026: only the configured centring is brought
+     * closer when the served area cannot hold it, so which source a framing
+     * came from has to be said, not guessed from its value.
+     */
+    @Test
+    fun `the configured centring is said to be one`() {
+        val choice = choiceToOpenOn(null, null, LILLE, DEFAULTS) { null }
+
+        assertEquals(OpeningChoice(Framing(LILLE_CENTRE, 12.5), FramingSource.Configured), choice)
+    }
+
+    @Test
+    fun `a framing on the position is said to be one`() {
+        val onPosition = Framing(IN_LILLE, USER_POSITION_ZOOM)
+        val choice = choiceToOpenOn(null, null, LILLE, DEFAULTS) { onPosition }
+
+        assertEquals(OpeningChoice(onPosition, FramingSource.Position), choice)
+    }
+
+    @Test
+    fun `a framing handed over is said to be one, even on the configured centring`() {
+        // The very value of the configured centring: the source, not the
+        // value, is what tells the two apart.
+        val handedOver = Framing(LILLE_CENTRE, 12.5)
+        val choice =
+            choiceToOpenOn(null, handedOver, LILLE, DEFAULTS) {
+                error("the position was asked for")
+            }
+
+        assertEquals(OpeningChoice(handedOver, FramingSource.HandedOver), choice)
+    }
+
+    @Test
+    fun `a framing remembered is said to be one, and outranks one handed over`() {
+        val remembered = Framing(IN_LILLE, 17.5)
+        val choice = choiceToOpenOn(remembered, Framing(LILLE_CENTRE, 12.5), LILLE, DEFAULTS) {
+            error("the position was asked for")
+        }
+
+        assertEquals(OpeningChoice(remembered, FramingSource.Remembered), choice)
+    }
+
+    @Test
+    fun `a framing remembered in another city gives way`() {
+        val choice = choiceToOpenOn(Framing(IN_PARIS, 17.5), null, LILLE, DEFAULTS) { null }
+
+        assertEquals(FramingSource.Configured, choice.source)
+    }
+
     /** The list as the opening screen: the main map has never been shown. */
     @Test
     fun `nothing handed over opens on the opening framing`() {

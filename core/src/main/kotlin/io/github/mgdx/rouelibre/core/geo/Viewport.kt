@@ -75,3 +75,52 @@ public fun BoundingBox.zoomKeepingViewportInside(
     if (overflow <= 0.0) return zoom
     return zoom + log2(overflow)
 }
+
+/**
+ * The zoom at which a viewport can stay centred on [target] without its edge
+ * passing the box's (SPEC §4).
+ *
+ * [centresKeepingViewportInside] keeps the edge of the data off the screen by
+ * moving the camera's target away from it, which is right for a finger
+ * dragging the map towards the edge and wrong for a framing the application
+ * chose: the opening centre is where the stations are, and moved it is no
+ * longer on them. Schleswig opens on the median of its stations, six
+ * kilometres from the southern edge of a box stretched thirty kilometres
+ * north-east to reach Kappeln; at the zoom framing that whole network, half a
+ * phone's height is eleven kilometres, and the town was pushed to the bottom
+ * quarter of the screen under a field of countryside. Closer in, the target can be held
+ * where it is — and closer in is the only way the two demands can both be met.
+ *
+ * Read the way [zoomKeepingViewportInside] reads its own: one step in halves
+ * every reach, so the shortfall is a base-2 logarithm, and the answer carries
+ * no tile size or screen density. Halving is exact in longitude and very
+ * nearly so in latitude over the spans a conurbation's box covers; what
+ * Mercator leaves over, a few metres, the target confinement takes up.
+ *
+ * @param zoom the zoom the reaches were measured at.
+ * @param northwardReach the degrees of latitude between [target] and the
+ *   northern edge of the visible region, and so on for the three others.
+ * @return the zoom to bring the camera to: [zoom] itself when the viewport
+ *   already fits around [target], and also when [target] is not strictly
+ *   inside the box, since no zoom can then hide the edge.
+ */
+public fun BoundingBox.zoomHoldingTarget(
+    target: Coordinates,
+    zoom: Double,
+    northwardReach: Double,
+    southwardReach: Double,
+    eastwardReach: Double,
+    westwardReach: Double,
+): Double {
+    val northRoom = north - target.latitude
+    val southRoom = target.latitude - south
+    val eastRoom = east - target.longitude
+    val westRoom = target.longitude - west
+    if (minOf(northRoom, southRoom, eastRoom, westRoom) <= 0.0) return zoom
+    val overflow = maxOf(
+        max(northwardReach / northRoom, southwardReach / southRoom),
+        max(eastwardReach / eastRoom, westwardReach / westRoom),
+    )
+    if (overflow <= 1.0) return zoom
+    return zoom + log2(overflow)
+}

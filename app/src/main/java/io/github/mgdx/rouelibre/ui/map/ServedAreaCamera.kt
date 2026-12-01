@@ -1,8 +1,12 @@
 package io.github.mgdx.rouelibre.ui.map
 
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
+import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.centresKeepingViewportInside
+import io.github.mgdx.rouelibre.core.geo.zoomHoldingTarget
 import io.github.mgdx.rouelibre.core.geo.zoomKeepingViewportInside
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -100,8 +104,20 @@ class ServedAreaCamera(
      */
     private var moving = false
 
-    /** Applies the limits, and keeps them true for as long as the map lives. */
-    fun hold() {
+    /**
+     * Applies the limits, and keeps them true for as long as the map lives.
+     *
+     * @param keepingTarget whether the framing in place is one the screen chose
+     *   to open on, whose target is the point of it. The limits keep the edge
+     *   hidden by moving the target away from it, and an opening centre moved
+     *   is no longer on the stations it was chosen for: Schleswig's town was
+     *   pushed to the bottom quarter of the screen. Such a framing is brought
+     *   closer instead, as far as needed for its target to stay in the middle
+     *   (SPEC §4) — a framing the user reached by hand is the one left to the
+     *   limits as it is.
+     */
+    fun hold(keepingTarget: Boolean = false) {
+        if (keepingTarget) zoomInOnTarget()
         confine()
         view.addOnCameraIsChangingListener(this)
         view.addOnCameraDidChangeListener(this)
@@ -163,6 +179,29 @@ class ServedAreaCamera(
     }
 
     /**
+     * Brings the camera close enough for the area to hold its target where it
+     * is, no closer than that and never past [closestZoom].
+     */
+    private fun zoomInOnTarget() {
+        if (moving) return
+        val visible = visibleRegion() ?: return
+        val camera = map.cameraPosition
+        val target = camera.target ?: return
+        val reach = Reaches.of(visible, target)
+        val zoom = area
+            .zoomHoldingTarget(
+                target = Coordinates(target.latitude, target.longitude),
+                zoom = camera.zoom,
+                northwardReach = reach.north,
+                southwardReach = reach.south,
+                eastwardReach = reach.east,
+                westwardReach = reach.west,
+            )
+            .coerceAtMost(closestZoom)
+        if (zoom - camera.zoom > ZOOM_TOLERANCE) map.moveCamera(CameraUpdateFactory.zoomTo(zoom))
+    }
+
+    /**
      * What the map is showing, or nothing while it has no extent to speak of.
      *
      * Before the map view is laid out the region is a point: measuring from it
@@ -200,11 +239,12 @@ class ServedAreaCamera(
         // Measured from the camera's own target, which a Mercator viewport does
         // not sit in the middle of, degree for degree.
         val target = map.cameraPosition.target ?: return
+        val reach = Reaches.of(visible, target)
         val centres = area.centresKeepingViewportInside(
-            northwardReach = (visible.latitudeNorth - target.latitude).coerceAtLeast(0.0),
-            southwardReach = (target.latitude - visible.latitudeSouth).coerceAtLeast(0.0),
-            eastwardReach = (visible.longitudeEast - target.longitude).coerceAtLeast(0.0),
-            westwardReach = (target.longitude - visible.longitudeWest).coerceAtLeast(0.0),
+            northwardReach = reach.north,
+            southwardReach = reach.south,
+            eastwardReach = reach.east,
+            westwardReach = reach.west,
         )
         val bounds = LatLngBounds.from(
             centres.north,
@@ -237,6 +277,29 @@ class ServedAreaCamera(
             abs(latitudeSouth - applied.latitudeSouth) > DEGREE_TOLERANCE ||
             abs(longitudeEast - applied.longitudeEast) > DEGREE_TOLERANCE ||
             abs(longitudeWest - applied.longitudeWest) > DEGREE_TOLERANCE
+    }
+
+    /**
+     * How far the visible region reaches from the camera's target towards
+     * each of its four edges, in degrees.
+     *
+     * Never negative: a region the engine has not caught up with yet can
+     * momentarily leave its own target out.
+     */
+    private data class Reaches(
+        val north: Double,
+        val south: Double,
+        val east: Double,
+        val west: Double,
+    ) {
+        companion object {
+            fun of(visible: LatLngBounds, target: LatLng) = Reaches(
+                north = (visible.latitudeNorth - target.latitude).coerceAtLeast(0.0),
+                south = (target.latitude - visible.latitudeSouth).coerceAtLeast(0.0),
+                east = (visible.longitudeEast - target.longitude).coerceAtLeast(0.0),
+                west = (target.longitude - visible.longitudeWest).coerceAtLeast(0.0),
+            )
+        }
     }
 
     private companion object {
