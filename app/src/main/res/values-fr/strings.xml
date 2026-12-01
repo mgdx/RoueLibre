@@ -213,6 +213,7 @@
     <string name="map_locating">Recherche de ta position…</string>
     <string name="map_location_denied">Sans localisation, désigne ton point de départ sur la carte ou par une adresse.</string>
     <string name="map_location_unavailable">Position introuvable. Vérifie que la localisation est activée, puis réessaie.</string>
+    <string name="map_location_no_signal">Position introuvable pour l’instant : aucun signal ici. Réessaie à l’extérieur.</string>
     <string name="map_outside_city_title">Tu es ailleurs</string>
     <string name="map_outside_city_message">Ta position tombe hors de la zone que couvre %1$s : cette carte ne peut pas l’afficher. Choisis la ville où tu te trouves pour voir ses stations.</string>
     <string name="map_outside_city_brief">Ta position tombe hors de la zone que couvre %1$s.</string>

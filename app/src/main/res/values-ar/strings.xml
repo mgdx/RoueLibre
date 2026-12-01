@@ -266,6 +266,7 @@
     <string name="map_locating">جارٍ تحديد موقعك…</string>
     <string name="map_location_denied">بدون الموقع الجغرافي، اختر نقطة انطلاقك على الخريطة أو بالعنوان.</string>
     <string name="map_location_unavailable">الموقع غير متاح. تأكّد من تفعيل الموقع الجغرافي، ثم أعد المحاولة.</string>
+    <string name="map_location_no_signal">لم يُعثر على الموقع بعد: لا توجد إشارة هنا. أعد المحاولة في مكان مكشوف.</string>
     <string name="map_outside_city_title">أنت في مكان آخر</string>
     <!-- %1$s is the network and its conurbation, "V'lille — Lille" (cityLabel). -->
     <string name="map_outside_city_message">يقع موقعك خارج المنطقة التي يغطّيها %1$s، فلا تستطيع هذه الخريطة إظهاره. اختر المدينة التي أنت فيها لرؤية محطاتها.</string>

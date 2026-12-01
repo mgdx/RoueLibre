@@ -164,12 +164,20 @@ internal class UserPositionOnMap(
     }
 
     /**
-     * Draws what "locate me" found — see [ShownPoint.located].
+     * Draws what "locate me" found — see [ShownPoint.located] — and says why
+     * when it found nothing, see [notFoundMessage].
      *
      * @return the fix to frame the map on, `null` when nothing was found.
      */
-    fun showLocated(fix: PositionFix?): PositionFix? =
-        point.located(fix, container.deviceLocation.isAvailable())
+    fun showLocated(fix: PositionFix?): PositionFix? {
+        // Read once for both decisions, so the point and the message cannot
+        // disagree about whether location is on.
+        val available = container.deviceLocation.isAvailable()
+        return point.located(fix, available) ?: run {
+            onMessage(notFoundMessage(available))
+            null
+        }
+    }
 
     /** Draws the last fix again, after the style it was drawn in went. */
     fun showLastKnown() {

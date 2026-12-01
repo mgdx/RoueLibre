@@ -1,5 +1,6 @@
 package io.github.mgdx.rouelibre.ui.map
 
+import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import org.junit.Assert.assertEquals
@@ -26,6 +27,18 @@ class LocatingTest {
     @Test
     fun `permitted and available, the position is looked for`() {
         assertEquals(LocateMeStep.Locate, locateMeStep(permitted = true) { true })
+    }
+
+    @Test
+    fun `nothing found with location on speaks of the signal`() {
+        // Under a roof the setting is in order: sending the user to check it
+        // was the wrong advice.
+        assertEquals(R.string.map_location_no_signal, notFoundMessage(locationAvailable = true))
+    }
+
+    @Test
+    fun `nothing found with location off asks for it to be switched on`() {
+        assertEquals(R.string.map_location_unavailable, notFoundMessage(locationAvailable = false))
     }
 
     @Test

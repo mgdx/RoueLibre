@@ -226,6 +226,7 @@
     <string name="map_locating">Ustalam Twoją pozycję…</string>
     <string name="map_location_denied">Bez lokalizacji wskaż punkt startowy na mapie albo podaj adres.</string>
     <string name="map_location_unavailable">Pozycja niedostępna. Sprawdź, czy lokalizacja jest włączona, i spróbuj ponownie.</string>
+    <string name="map_location_no_signal">Na razie nie znaleziono pozycji: brak tu sygnału. Spróbuj ponownie na otwartej przestrzeni.</string>
     <string name="map_outside_city_title">Jesteś gdzie indziej</string>
     <string name="map_outside_city_message">Twoja pozycja leży poza obszarem, który obejmuje %1$s, więc ta mapa nie może jej pokazać. Wybierz miasto, w którym jesteś, aby zobaczyć jego stacje.</string>
     <string name="map_outside_city_brief">Twoja pozycja leży poza obszarem, który obejmuje %1$s.</string>

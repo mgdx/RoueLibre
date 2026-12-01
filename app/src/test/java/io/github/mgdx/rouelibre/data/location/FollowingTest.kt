@@ -76,7 +76,56 @@ class FollowingTest {
     @Test
     fun `an older fix is not emitted`() {
         val step = Following.start(true, fix(accuracy = 8.0, at = 5_000)).state
-            .next(ProviderEvent.Located(fix(accuracy = 8.0, at = 2_000)), locationOn = true)
+            .next(ProviderEvent.Located(fix(accuracy = 8.0, at = 2_000)), locationOn = true, NOW)
+        assertNull(step.emitted)
+    }
+
+    @Test
+    fun `a fix the system replays minutes old is not followed`() {
+        // Handed to every new listener whatever its age: six minutes old, it
+        // was drawn as a grey point on a map that refused to frame on it.
+        val replayed = fix(accuracy = 20.0, at = NOW - 6 * 60_000)
+        val step = Following.start(true, null).state
+            .next(ProviderEvent.Located(replayed), locationOn = true, NOW)
+        assertNull(step.emitted)
+        assertNull(step.state.shown)
+    }
+
+    @Test
+    fun `a fix replayed past two minutes is refused, and one just within is followed`() {
+        val start = Following.start(true, null).state
+        val tooOld = fix(accuracy = 20.0, at = NOW - 120_001)
+        val justWithin = fix(accuracy = 20.0, at = NOW - 120_000)
+        assertNull(start.next(ProviderEvent.Located(tooOld), true, NOW).emitted)
+        assertEquals(
+            LocationReading.Fix(justWithin),
+            start.next(ProviderEvent.Located(justWithin), true, NOW).emitted,
+        )
+    }
+
+    @Test
+    fun `a fix replayed seventy seconds old is still followed, to be drawn grey`() {
+        val replayed = fix(accuracy = 20.0, at = NOW - 70_000)
+        val step = Following.start(true, null).state
+            .next(ProviderEvent.Located(replayed), locationOn = true, NOW)
+        assertEquals(LocationReading.Fix(replayed), step.emitted)
+    }
+
+    @Test
+    fun `an approximate fix six minutes old is followed`() {
+        // Under the approximate permission alone the system refreshes the
+        // position every ten minutes: this is the freshest one there is.
+        val coarse = fix(accuracy = 1_500.0, at = NOW - 6 * 60_000).copy(approximate = true)
+        val step = Following.start(true, null).state
+            .next(ProviderEvent.Located(coarse), locationOn = true, NOW)
+        assertEquals(LocationReading.Fix(coarse), step.emitted)
+    }
+
+    @Test
+    fun `an approximate fix past its overdue refresh by two minutes is not followed`() {
+        val coarse = fix(accuracy = 1_500.0, at = NOW - 720_001).copy(approximate = true)
+        val step = Following.start(true, null).state
+            .next(ProviderEvent.Located(coarse), locationOn = true, NOW)
         assertNull(step.emitted)
     }
 
@@ -87,7 +136,7 @@ class FollowingTest {
     ): List<LocationReading> {
         var state = start
         return events.mapNotNull { (event, locationOn) ->
-            val step = state.next(event, locationOn)
+            val step = state.next(event, locationOn, NOW)
             state = step.state
             step.emitted
         }
@@ -98,4 +147,9 @@ class FollowingTest {
         accuracyMetres = accuracy,
         takenAtMillis = at,
     )
+
+    private companion object {
+        /** The present instant: the older tests' fixes are all under two minutes old by it. */
+        const val NOW = 100_000L
+    }
 }

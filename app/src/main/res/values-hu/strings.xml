@@ -208,6 +208,7 @@
     <string name="map_locating">A pozíció meghatározása…</string>
     <string name="map_location_denied">Helyadatok nélkül a térképen vagy cím alapján válaszd ki a kiindulópontot.</string>
     <string name="map_location_unavailable">A pozíció nem érhető el. Ellenőrizd, hogy be van-e kapcsolva a helymeghatározás, majd próbáld újra.</string>
+    <string name="map_location_no_signal">Még nincs pozíció: itt nincs jel. Próbáld újra szabad ég alatt.</string>
     <string name="map_outside_city_title">Máshol vagy</string>
     <!-- %1$s is a whole label — network and city, „MOL Bubi – Budapest”. It
          stands behind a colon, in apposition: it takes no article and no case

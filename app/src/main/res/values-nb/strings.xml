@@ -198,6 +198,7 @@
     <string name="map_locating">Finner posisjonen din …</string>
     <string name="map_location_denied">Uten posisjon må du velge startpunktet på kartet eller ved adresse.</string>
     <string name="map_location_unavailable">Posisjonen er ikke tilgjengelig. Sjekk at posisjon er slått på, og prøv igjen.</string>
+    <string name="map_location_no_signal">Fant ingen posisjon ennå: ingen signal her. Prøv igjen utendørs.</string>
     <string name="map_outside_city_title">Du er et annet sted</string>
     <string name="map_outside_city_message">Posisjonen din ligger utenfor området %1$s dekker, så dette kartet kan ikke vise den. Velg byen du er i for å se stasjonene der.</string>
     <string name="map_outside_city_brief">Posisjonen din ligger utenfor området %1$s dekker.</string>

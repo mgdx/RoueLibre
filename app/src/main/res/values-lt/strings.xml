@@ -243,6 +243,7 @@
     <string name="map_locating">Nustatoma jūsų buvimo vieta…</string>
     <string name="map_location_denied">Be vietovės nustatymo pradžios tašką pasirinkite žemėlapyje arba pagal adresą.</string>
     <string name="map_location_unavailable">Buvimo vieta nepasiekiama. Patikrinkite, ar įjungta Vietovė, ir bandykite dar kartą.</string>
+    <string name="map_location_no_signal">Buvimo vieta dar nerasta: čia nėra signalo. Bandykite dar kartą atviroje vietoje.</string>
     <string name="map_outside_city_title">Esate kitur</string>
     <!-- %1$s is the network served and its main city, joined by city_label:
          it stays in the nominative, as the subject of "apima". -->

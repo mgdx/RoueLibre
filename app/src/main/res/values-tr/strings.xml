@@ -190,6 +190,7 @@
     <string name="map_locating">Konumun bulunuyor…</string>
     <string name="map_location_denied">Konum olmadan, başlangıç noktanı haritadan ya da adresten seç.</string>
     <string name="map_location_unavailable">Konum alınamadı. Konum hizmetlerinin açık olduğundan emin ol, sonra tekrar dene.</string>
+    <string name="map_location_no_signal">Konum henüz bulunamadı: burada sinyal yok. Açık bir alanda tekrar dene.</string>
     <string name="map_outside_city_title">Başka yerdesin</string>
     <string name="map_outside_city_message">Konumun, %1$s kapsama alanının dışında kaldığı için bu harita onu gösteremiyor. İstasyonları görmek için bulunduğun şehri seç.</string>
     <string name="map_outside_city_brief">Konumun, %1$s kapsama alanının dışında kalıyor.</string>
