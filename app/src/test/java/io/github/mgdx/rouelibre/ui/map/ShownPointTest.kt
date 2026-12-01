@@ -36,6 +36,17 @@ class ShownPointTest {
     }
 
     @Test
+    fun `a followed fix is handed on only when it takes the point's place`() {
+        // What the screen weighs for a reframe: a fix turned down, or the same
+        // fix delivered again, did not change the circle on the map.
+        assertEquals(COARSE, point.receive(LocationReading.Fix(COARSE)))
+        assertNull(point.receive(LocationReading.Fix(COARSE)))
+        assertEquals(SHARPER, point.receive(LocationReading.Fix(SHARPER)))
+        assertNull(point.receive(LocationReading.Fix(COARSE)))
+        assertNull(point.receive(LocationReading.LocationOff))
+    }
+
+    @Test
     fun `location switched off with nothing held still clears the display`() {
         point.receive(LocationReading.LocationOff)
         assertEquals(listOf<PositionFix?>(null), drawn)

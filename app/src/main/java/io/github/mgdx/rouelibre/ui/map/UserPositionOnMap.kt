@@ -46,7 +46,7 @@ internal class UserPositionOnMap(
     private val locate: () -> Unit,
     private val onMessage: (Int) -> Unit,
     private val onRefusedForGood: () -> Unit,
-    private val onFollowed: (previous: PositionFix?, shown: PositionFix) -> Unit = { _, _ -> },
+    private val onFollowed: (previous: PositionFix?, shown: PositionFix) -> Unit,
 ) {
 
     /**
@@ -158,9 +158,7 @@ internal class UserPositionOnMap(
     /** Applies what the following reported, and passes on a fix it put on the map. */
     private fun receive(reading: LocationReading) {
         val previous = point.fix
-        point.receive(reading)
-        val shown = point.fix
-        if (shown != null && shown !== previous) onFollowed(previous, shown)
+        point.receive(reading)?.let { shown -> onFollowed(previous, shown) }
     }
 
     /**

@@ -37,12 +37,19 @@ internal class ShownPoint(private val draw: (PositionFix?) -> Unit) {
     var fix: PositionFix? = null
         private set
 
-    /** Applies what the following reported. */
-    fun receive(reading: LocationReading) {
-        when (reading) {
-            LocationReading.LocationOff -> clear()
-            is LocationReading.Fix -> offer(reading.fix)
+    /**
+     * Applies what the following reported.
+     *
+     * @return the fix now drawn in place of another, `null` when the point
+     *   took none — location off, or a fix no better than the one shown.
+     */
+    fun receive(reading: LocationReading): PositionFix? = when (reading) {
+        LocationReading.LocationOff -> {
+            clear()
+            null
         }
+
+        is LocationReading.Fix -> reading.fix.takeIf(::offer)
     }
 
     /**
@@ -88,10 +95,12 @@ internal class ShownPoint(private val draw: (PositionFix?) -> Unit) {
         draw(fix)
     }
 
-    private fun offer(candidate: PositionFix) {
-        if (!candidate.improvesOn(fix)) return
+    /** Draws [candidate] if it improves on the fix shown; whether it did. */
+    private fun offer(candidate: PositionFix): Boolean {
+        if (!candidate.improvesOn(fix)) return false
         fix = candidate
         draw(candidate)
+        return true
     }
 
     private fun clear() {
