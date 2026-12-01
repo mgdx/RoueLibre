@@ -78,19 +78,29 @@ alone, so an interrupted upload is finished by running it again.
 
 **One release per country, and a last one holding the index.** GitHub allows
 **1,000 assets per release** — the message is `file_count limited to 1000
-assets per release` — and 332 conurbations come to some 1,160 files. The heavy
-files therefore go to `data-<tag>-fr`, `data-<tag>-de`, `data-<tag>-jp`; the
-largest of those is France, at 240 assets, so the ceiling is far off even as
-networks grow.
+assets per release` — and the conurbations served come to more than a thousand
+files, three or four each. The heavy files therefore go to `data-<tag>-fr`,
+`data-<tag>-de`, `data-<tag>-jp`; even the largest country stays far below the
+ceiling as networks grow.
 
-The last release, `data-<tag>`, holds nothing but the catalogue and the 332
-manifests. It exists because the application asks for
-`releases/latest/download/manifest-<network>.json`, and *latest* names the
-newest release of the repository, whichever it is: every manifest must sit in
-one release, and that release must be the newest. Hence the rule the script
-enforces — **the index is deleted and re-created after everything else**, so
-that it takes that place back. Publish data any other way and the manifests
-become unreachable without a single URL changing.
+The last release, `data-<tag>`, holds nothing but the catalogue and one
+manifest per city. It exists because the application asks for
+`releases/latest/download/manifest-<network>.json`, and *latest* names one
+release of the repository, the newest unless told otherwise: every manifest
+must sit in one release, and that release must be *latest*. Hence the rules the
+script enforces — **the index is deleted and re-created after everything else**
+and created `--latest`, while every country release is created
+`--latest=false`, since gh would otherwise make each new one *latest*. Publish
+data any other way and the manifests become unreachable without a single URL
+changing.
+
+When *latest* serves no catalogue — a run interrupted between deleting the
+index and re-creating it, or a country release made *latest* by hand — the
+guard and `fetch_manifests.py` read the newest release holding a catalogue
+instead, with `gh release list` and `gh release view`, read-only. When no
+release holds one at all, both stop unless given `--first-publication`: on a
+first publication, or after the only index was deleted mid-run, the catalogue
+in the repository then guards alone.
 
 A city's files are found from its country, which its configuration already
 declares. Nothing records where a file went, so a partial upload never leaves a
