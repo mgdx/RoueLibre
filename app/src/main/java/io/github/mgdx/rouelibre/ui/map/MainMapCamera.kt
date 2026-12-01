@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.core.view.doOnLayout
 import io.github.mgdx.rouelibre.core.config.CityConfiguration
+import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.ui.prefersReducedMotion
 import org.maplibre.android.camera.CameraPosition
@@ -26,6 +27,9 @@ import org.maplibre.android.maps.MapView
  *   waits for it.
  * @param context the screen's context, for whether the device asks for
  *   reduced animations.
+ * @param servedArea the box of the city the map serves, `null` when it
+ *   declares none or none is known yet: a move beyond it is not made — see
+ *   [cameraGoesTo].
  * @param handedOver the framing whoever opened this map asked it to open on,
  *   `null` when nobody did.
  */
@@ -33,6 +37,7 @@ internal class MainMapCamera(
     private val map: () -> MapLibreMap?,
     private val isReady: () -> Boolean,
     private val context: () -> Context,
+    private val servedArea: () -> BoundingBox? = { null },
     private val handedOver: () -> Framing? = { null },
 ) {
 
@@ -102,7 +107,8 @@ internal class MainMapCamera(
     }
 
     /**
-     * Brings the map onto a point.
+     * Brings the map onto a point, unless it lies outside the served area —
+     * see [cameraGoesTo].
      *
      * The move is animated so one understands where one came from — unless the
      * device asks for reduced animations, in which case the map jumps straight
@@ -112,8 +118,13 @@ internal class MainMapCamera(
      * down cancels the move in flight, and this one was dying to the limits
      * being measured a few milliseconds after it started. They are taken up
      * again on arrival, where they are measured on the framing that landed.
+     *
+     * Asked again of a move that waited for the map: a place received from
+     * another application is laid down before the city is known, and the city
+     * is known by the time the map is ready.
      */
     fun moveTo(target: LatLng, zoom: Double = PICKED_PLACE_ZOOM) {
+        if (!cameraGoesTo(target.toCoordinates(), servedArea())) return
         val map = map()
         if (map == null || !isReady()) {
             pendingFraming = Framing(target.toCoordinates(), zoom)

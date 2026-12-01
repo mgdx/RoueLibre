@@ -154,6 +154,7 @@ class MapFragment : Fragment() {
         map = { mapLibreMap },
         isReady = { styleLoaded },
         context = { requireContext() },
+        servedArea = { servedCity?.boundingBox },
         handedOver = ::handedOverFraming,
     )
 
