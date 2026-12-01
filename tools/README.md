@@ -113,25 +113,43 @@ python3 tools/publish_data.py --dry-run --network <city> --network …
 python3 tools/publish_data.py --network <city> --network …
 ```
 
-`fetch_manifests.py` downloads, for each configured city with no
-`data/out/<id>/manifest.json`, the manifest its configuration's
-`dataRelease.manifestUrl` points to, and checks that it is a manifest of that
-network before writing it. **It never overwrites a local manifest**: that one
-belongs to a city regenerated here. A city never published (404) is listed and
-skipped; an unreachable host stops the tool. `--network` narrows it to some
-cities, `--data-dir` points it elsewhere.
+`fetch_manifests.py` first reads the published catalogue — the `catalogueUrl`
+of `config/catalogue.json` — and stops if it does not answer: the index would be
+missing or the URL wrong, and every city would look unpublished. It then
+downloads, for each configured city with no `data/out/<id>/manifest.json`, the
+manifest its configuration's `dataRelease.manifestUrl` points to, checks that it
+is a manifest of that network whose files sit in `--repo` under its own release
+tag, and writes it beside a `manifest.fetched` marker holding its digest.
+
+- **It never overwrites a generated manifest**, and writes nothing into a
+  directory holding data files without a manifest — a generation cut short.
+- A 404 is listed as never published, unless a catalogue, in the repository or
+  online, gives the city a size: then its manifest has gone missing, and that is
+  an error.
+- An unreachable host stops the tool.
+- `--refresh` downloads again the manifests it fetched before, those whose
+  marker still matches; one regenerated since is left alone.
+- `--network` narrows it to some cities, `--data-dir` points it elsewhere.
 
 `publish_data.py` recognises a manifest without its files: it neither restamps
-nor uploads anything for that city, which goes back into the index unchanged,
-its files staying in the release its URLs already name. Naming such a city in
-`--network` is refused. `--network` is optional here — without it every city
-holding its files is compared with what is online, and only what differs goes
-up — but naming the regenerated cities keeps the run to them.
+nor uploads anything for that city, which goes back into the index byte for
+byte, its files staying in the release its URLs already name. Naming such a city
+in `--network` is refused.
+
+**Name the regenerated cities with `--network`.** Without it, every city
+holding its files on this disk is stamped again if its files differ from its
+manifest and compared with what is online — cities regenerated earlier for
+another reason, or left half-way, would go out with this run although nobody
+meant to publish them. Naming the cities keeps the run to what was just
+regenerated; the index still carries every manifest in `data/out`.
 
 Before re-creating the index, `publish_data.py` refuses to go on if a city the
-catalogue gives a size to, or whose manifest is in the index online, has no
-manifest in `data/out`, and names those cities. `--no-index` leaves the index
-alone and skips that check.
+catalogue in the repository or the one online gives a size to has no manifest in
+`data/out`, and names those cities. The online catalogue is the one *latest*
+serves, whatever the tag of the run, and it must answer. The usual cause is a
+city not fetched; the other is a city published with `--no-index` whose manifest
+was since lost, which never reached an index to fetch it from and has to be
+regenerated. `--no-index` leaves the index alone and skips that check.
 
 ## Keeping the figures honest
 
