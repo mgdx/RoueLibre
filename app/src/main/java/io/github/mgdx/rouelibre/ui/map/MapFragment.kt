@@ -42,6 +42,7 @@ import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.stations.SharedStationFilters
+import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
 import io.github.mgdx.rouelibre.ui.stations.StationFilterButtons
 import io.github.mgdx.rouelibre.ui.stations.StationListFragment
 import io.github.mgdx.rouelibre.ui.stations.StationsUiState
@@ -180,6 +181,11 @@ class MapFragment : Fragment() {
     private val reframing = UncertaintyReframingOnMap(
         map = { mapLibreMap.takeIf { styleLoaded } },
         mapView = { binding?.map },
+        // A point being picked is the middle of the map, and a station's sheet
+        // aims at its marker: a reframe would move what the user is looking at.
+        held = {
+            isPicking() || parentFragmentManager.findFragmentByTag(StationDetailSheet.TAG) != null
+        },
         frame = camera::moveTo,
     )
 
@@ -542,6 +548,7 @@ class MapFragment : Fragment() {
             streetBikes.publish()
             savedPlaces.publish()
             userPosition.showLastKnown()
+            reframing.onStyleLoaded()
             publishStations()
             // An address chosen while the map did not exist: now is when it
             // can be reached.

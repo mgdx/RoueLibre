@@ -43,7 +43,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
@@ -215,11 +214,10 @@ class JourneyResultFragment : Fragment() {
 
     /** The map backing off when the circle of uncertainty grows past it. */
     private val reframing = UncertaintyReframingOnMap(
-        map = { mapLibreMap },
+        map = { mapLibreMap.takeIf { styleLoaded } },
         mapView = { binding?.map },
-        frame = { target, zoom ->
-            mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(target, zoom))
-        },
+        held = { false },
+        frame = track::moveTo,
     )
 
     private val viewModel: JourneyViewModel by viewModels {
@@ -548,6 +546,7 @@ class JourneyResultFragment : Fragment() {
 
             styleLoaded = true
             track.draw(viewModel.state.value, origin.position, destination.position)
+            reframing.onStyleLoaded()
         }
     }
 
