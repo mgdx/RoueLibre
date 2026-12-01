@@ -327,6 +327,24 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def keeping_distant_clusters(box: dict, former: dict) -> dict:
+    """The box block of a rewritten configuration, its hand-set key put back.
+
+    The former block's comment comes back with it, since that is where the
+    decision is explained, and the key sits right after it as it did there:
+    a rewrite changes the figures and nothing else of the block.
+    """
+    rebuilt = {}
+    for key, value in box.items():
+        if key == "$comment":
+            rebuilt[key] = former.get("$comment", value)
+            rebuilt["keepDistantClusters"] = True
+        else:
+            rebuilt[key] = value
+    rebuilt.setdefault("keepDistantClusters", True)
+    return rebuilt
+
+
 def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
                          extracts: Extracts) -> int:
     """Bring the "dataSources" block of the served cities up to their box.
@@ -346,8 +364,16 @@ def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
     Columbia — one extract of the three its box reaches — was not among them.
     The city shipped with no map, no routing and no addresses over its centre.
 
-    Which department a French box reaches is still read from the survey: only
-    the state's API can answer it, and this pass goes out on no network.
+    **The departments of a French box are kept as the configuration has
+    them**: ``compute_bbox.py`` asked the state's API about that very box when
+    it last wrote it. The survey's are taken only by a configuration that names
+    none. The survey draws its box with the outlying rule applied in full, so
+    for BreizhGo, whose configuration keeps its three stations in
+    Ille-et-Vilaine (§4), it names three departments fewer: taken over the
+    configuration's, each tool would put back what the other had removed.
+    Asking the API again here would cost some 27,000 sequential calls over the
+    French cities for an answer already written. This pass goes out on no
+    network.
 
     Nothing else in the file is touched: the names, the comments and the
     addresses of the three conurbations settled by hand stay as they are.
@@ -371,6 +397,10 @@ def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
         # silence is not an answer.
         if network is not None:
             wanted["addressSource"] = address_source_of(network)
+        ban = wanted.get("addressSource", sources.get("addressSource")) == "ban"
+        if ban and sources.get("banDepartments"):
+            wanted["banDepartments"] = sources["banDepartments"]
+        elif network is not None:
             wanted["banDepartments"] = network.get("banDepartments", [])
         if all(sources.get(key) == value for key, value in wanted.items()):
             continue
@@ -515,16 +545,21 @@ def main() -> int:
 
         # A configuration rewritten in place keeps the operators its city was
         # narrowed to: they are a decision about the feed, not a survey result,
-        # and the box must be drawn around those operators alone (§15).
-        provider_ids = (
+        # and the box must be drawn around those operators alone (§15). The
+        # same goes for the distant clusters it keeps (§4): the owner decided
+        # BreizhGo's three stations in Ille-et-Vilaine are its own, and a
+        # rewrite must neither drop them from the box nor forget the decision.
+        existing = (
             CityConfig(configurations[served_by]["path"], configurations[served_by]["document"])
-            .provider_ids
             if served_by
-            else frozenset()
+            else None
         )
+        provider_ids = existing.provider_ids if existing else frozenset()
+        keep_distant_clusters = existing.keeps_distant_clusters if existing else False
         try:
             surveyed = survey_stations(
-                kept_by_providers(load_stations(network["discoveryUrl"], None), provider_ids)
+                kept_by_providers(load_stations(network["discoveryUrl"], None), provider_ids),
+                keep_distant_clusters,
             )
             stations = surveyed.stations
             box = bounding_box_of_stations(stations).expanded_by_metres(
@@ -545,6 +580,16 @@ def main() -> int:
         )
         if provider_ids:
             document["gbfs"]["providerIds"] = sorted(provider_ids)
+        if keep_distant_clusters:
+            document["boundingBox"] = keeping_distant_clusters(
+                document["boundingBox"], existing.document["boundingBox"]
+            )
+            # The survey names the departments of a box drawn without the far
+            # clusters; the configuration's come from the box just drawn with
+            # them, as compute_bbox.py last wrote them (see refresh_data_sources).
+            former_departments = existing.document.get("dataSources", {}).get("banDepartments")
+            if former_departments:
+                document["dataSources"]["banDepartments"] = former_departments
         path = arguments.cities_dir / f"{file_name}.json"
         with path.open("w", encoding="utf-8") as stream:
             json.dump(document, stream, ensure_ascii=False, indent=2)

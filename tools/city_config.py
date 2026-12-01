@@ -392,6 +392,29 @@ class CityConfig:
         )
 
     @property
+    def keeps_distant_clusters(self) -> bool:
+        """Whether the box reaches the clusters the outlying rule sets aside (§4).
+
+        Read from ``boundingBox.keepDistantClusters``, set by hand and only
+        where the owner decided a network's far stations are part of it: the
+        rule exists for a stray station in Madrid, not for a regional network
+        whose own towns happen to stand a hundred kilometres apart. False when
+        the configuration says nothing, which is every city but those.
+
+        Raises:
+            ValueError: if the key is present and not a JSON boolean. Typed by
+                hand, ``"false"`` would read as true through ``bool()`` and
+                widen a box nobody asked to widen.
+        """
+        value = self.document["boundingBox"].get("keepDistantClusters", False)
+        if not isinstance(value, bool):
+            raise ValueError(
+                f"{self.path.name}: boundingBox.keepDistantClusters must be "
+                f"true or false, not {value!r}"
+            )
+        return value
+
+    @property
     def default_language(self) -> str:
         """The language of the conurbation's own address base (§15.1).
 
