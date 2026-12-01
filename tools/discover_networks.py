@@ -1623,11 +1623,34 @@ class Extracts:
         # holding an island — the United States has Alaska, the Netherlands
         # has Bonaire — and their own download paths say what they are.
         # An extract that is an ancestor of another already chosen adds
-        # nothing but its own gigabyte.
+        # nothing but its own gigabyte. Ancestry is read on the directories,
+        # not on the paths: the United States is `north-america/us/us` and
+        # Illinois `north-america/us/illinois/illinois`, the first no prefix of
+        # the second.
         return sorted(
             path for path in found
-            if not any(other != path and other.startswith(f"{path}/") for other in found)
+            if not any(
+                other != path
+                and self.identity(other).startswith(f"{self.identity(path)}/")
+                for other in found
+            )
         )
+
+    @staticmethod
+    def identity(path: str) -> str:
+        """What names an extract, whichever of Geofabrik's layouts its path is in.
+
+        Geofabrik moved every extract into a directory of its own:
+        `europe/france/bretagne` became `europe/france/bretagne/bretagne`, and
+        the old address answers with a permanent redirect to the new one. The
+        configurations written before the move name the old form, those
+        written after it the new one, and both download the same file. Two
+        paths are the same extract when this gives the same answer for both —
+        the directory the extract stands in. It is for comparing paths, not for
+        downloading from: the old form lives on by a redirect only.
+        """
+        parent, _, name = path.rpartition("/")
+        return parent if parent.endswith(f"/{name}") or parent == name else path
 
 
 class Gazetteer:
