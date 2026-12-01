@@ -106,7 +106,7 @@ class ManifestsAgainstWhatIsOnline(unittest.TestCase):
     def check(self, city: dict, online: dict[str, str]) -> None:
         with mock.patch.object(publish_data, "online_digests", return_value=online), \
                 contextlib.redirect_stdout(io.StringIO()):
-            publish_data.check_published([city], "data-2026-08", "repo/data")
+            publish_data.check_published([city], "repo/data")
 
     def test_a_manifest_whose_file_is_online_passes(self) -> None:
         with TemporaryDirectory() as directory:

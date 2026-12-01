@@ -18,9 +18,18 @@ A country is where the network is, as its configuration declares it. Nothing
 else has to be recorded: the tag of a city's files is derived, never looked up,
 which is what keeps a partial upload from turning into a registry to maintain.
 
+**The index is re-created from data/out, so data/out must hold every city.**
+After regenerating some cities only, the others are brought back by
+``fetch_manifests.py``: their manifest without their files. Such a city is
+neither restamped nor sent — its files are online already — and goes back into
+the index as it was. Publishing refuses to re-create the index while a city the
+catalogue or the online index calls published has no manifest in data/out,
+since that city would vanish from every phone. ``--no-index`` is exempt.
+
 Usage:
     python3 tools/publish_data.py [--dry-run] [--tag data-2026-08]
                                   [--repo mgdx/RoueLibre-data]
+                                  [--network ID]... [--no-index]
 
 Re-runnable: an asset already online under the digest its manifest announces is
 left alone, so an interrupted upload is finished by running the command again.
@@ -99,7 +108,13 @@ def online_digests(tag: str, repo: str) -> dict[str, str] | None:
 
 
 def read_cities() -> list[dict]:
-    """Every configured city whose data has been generated, with its manifest."""
+    """Every configured city with a manifest in data/out, and whether its files
+    are there beside it.
+
+    A manifest without its files is one ``fetch_manifests.py`` brought back
+    from the index release: the city was not regenerated here, its files are
+    online already, and the manifest is only there to go back out unchanged.
+    """
     cities = []
     for path in sorted(CITIES_DIR.glob("*.json")):
         config = json.loads(path.read_text(encoding="utf-8"))
@@ -107,15 +122,75 @@ def read_cities() -> list[dict]:
         manifest_path = DATA_DIR / network / "manifest.json"
         if not manifest_path.is_file():
             continue
-        cities.append({
+        city = {
             "id": network,
             "country": (config.get("country") or "zz").lower(),
             "config": path,
             "directory": DATA_DIR / network,
             "manifest_path": manifest_path,
             "manifest": json.loads(manifest_path.read_text(encoding="utf-8")),
-        })
+        }
+        city["local"] = holds_its_files(city)
+        cities.append(city)
     return cities
+
+
+def holds_its_files(city: dict) -> bool:
+    """Whether every file the city's manifest names is on this disk.
+
+    None of them is a fetched manifest, and that is fine. Some of them is a
+    generation cut short, and it is refused: sending half a city beneath a
+    manifest describing all of it is the one outcome worse than either.
+    """
+    present = [source.exists() for source, _ in heavy_files(city)]
+    if all(present):
+        return True
+    if not any(present):
+        return False
+    raise PublishError(
+        f"{city['id']}: {present.count(False)} of the {len(present)} files its "
+        f"manifest names are missing from {city['directory']} — regenerate it, "
+        f"or delete that directory and run python3 tools/fetch_manifests.py")
+
+
+def configured_ids() -> set[str]:
+    """The identifier of every network with a configuration."""
+    return {json.loads(path.read_text(encoding="utf-8"))["network"]["id"]
+            for path in CITIES_DIR.glob("*.json")}
+
+
+def check_index_complete(cities: list[dict], tag: str, repo: str) -> None:
+    """Refuse to re-create an index that would leave a published city out.
+
+    The index release is deleted and re-created from the manifests in data/out,
+    and a city whose manifest is not there disappears from it: every phone
+    asking for that city's manifest then gets a 404, and the city can no longer
+    be downloaded. Nobody keeps all the cities on one disk, so after a partial
+    regeneration that is the default outcome, not an accident.
+
+    A city counts as published when the catalogue gives it a size, or when its
+    manifest is in the index online. The second catches a catalogue rebuilt
+    from that same incomplete data/out, which then says the missing cities were
+    never generated; a withdrawn city has no configuration and is let go.
+    """
+    catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    published = {entry["id"] for entry in catalogue["cities"]
+                 if entry.get("dataSizeBytes") is not None}
+    online = online_digests(tag, repo) or {}
+    published |= {name.removeprefix("manifest-").removesuffix(".json")
+                  for name in online
+                  if name.startswith("manifest-")} & configured_ids()
+    missing = sorted(published - {city["id"] for city in cities})
+    if not missing:
+        print(f"  every published city has its manifest in {DATA_DIR}")
+        return
+    shown = ", ".join(missing[:10])
+    more = f" and {len(missing) - 10} more" if len(missing) > 10 else ""
+    raise PublishError(
+        f"{len(missing)} published cities have no manifest in {DATA_DIR} and "
+        f"would vanish from the index: {shown}{more}. Run python3 "
+        f"tools/fetch_manifests.py, then python3 tools/build_catalogue.py, "
+        f"then publish again")
 
 
 def heavy_files(city: dict) -> list[tuple[Path, str]]:
@@ -137,11 +212,17 @@ def stamp_manifests(cities: list[dict], tag: str, dry_run: bool) -> set[str]:
     a manifest is a list of digests, and one older than the files it describes
     would send the application after a file it then refuses.
 
+    A manifest without its files is left as it was published: there is nothing
+    here to describe again, and its URLs already name the release its files
+    are in, whatever the tag of this run.
+
     Returns the cities rewritten, which the catalogue then has to be re-derived
     from: this step is itself one of the ways it goes stale.
     """
     stamped = set()
     for city in cities:
+        if not city["local"]:
+            continue
         country_tag = f"{tag}-{city['country']}"
         written = city["manifest_path"].stat().st_mtime
         described = max(
@@ -261,7 +342,7 @@ def upload(tag: str, repo: str, title: str, notes: str,
     return len(pending)
 
 
-def check_published(cities: list[dict], tag: str, repo: str) -> None:
+def check_published(cities: list[dict], repo: str) -> None:
     """Refuse to publish a manifest describing a file that is not online.
 
     This runs between the country releases and the index, which is the last
@@ -276,17 +357,22 @@ def check_published(cities: list[dict], tag: str, repo: str) -> None:
     ``--network`` does to every city it does not name.
     """
     disagreements = []
-    for country in sorted({city["country"] for city in cities}):
-        online = online_digests(f"{tag}-{country}", repo) or {}
-        for city in (c for c in cities if c["country"] == country):
-            for dataset in city["manifest"]["datasets"]:
-                for entry in dataset["files"]:
-                    name = entry["url"].rsplit("/", 1)[-1]
-                    if online.get(name) != entry["sha256"]:
-                        disagreements.append(
-                            f"{city['id']}: {name} is "
-                            f"{'absent' if name not in online else 'another file'} "
-                            f"in {tag}-{country}")
+    # The release a file is in is read from its URL rather than derived from
+    # this run's tag: a manifest fetched back from the index still names the
+    # release it was published to, which a later tag does not rename.
+    listings: dict[str, dict[str, str]] = {}
+    for city in cities:
+        for dataset in city["manifest"]["datasets"]:
+            for entry in dataset["files"]:
+                release, name = entry["url"].rsplit("/", 2)[-2:]
+                if release not in listings:
+                    listings[release] = online_digests(release, repo) or {}
+                online = listings[release]
+                if online.get(name) != entry["sha256"]:
+                    disagreements.append(
+                        f"{city['id']}: {name} is "
+                        f"{'absent' if name not in online else 'another file'} "
+                        f"in {release}")
     if not disagreements:
         print(f"  the files of {len(cities)} cities are online, digests included")
         return
@@ -392,8 +478,22 @@ def main() -> int:
         # stamping a manifest whose files are not going out is what leaves a
         # city announcing a digest nothing online carries.
         wanted = set(arguments.network)
-        published = [city for city in cities
-                     if not wanted or city["id"] in wanted]
+        unsendable = sorted(city["id"] for city in cities
+                            if city["id"] in wanted and not city["local"])
+        if unsendable:
+            raise PublishError(
+                f"no files on this disk for {', '.join(unsendable)}: their "
+                f"manifest was fetched, there is nothing of theirs to publish")
+        # A fetched manifest has no files to send: its city goes back into the
+        # index as it is, and nowhere else.
+        published = [city for city in cities if city["local"]
+                     and (not wanted or city["id"] in wanted)]
+
+        # Before a single byte goes out, and only when the index is re-created.
+        if not arguments.no_index:
+            print("── Index completeness ──")
+            check_index_complete(cities, arguments.tag, arguments.repo)
+            print()
 
         print("── Manifests ──")
         stamped = stamp_manifests(published, arguments.tag, arguments.dry_run)
@@ -410,10 +510,10 @@ def main() -> int:
         # regenerated since the last publication, in countries nobody meant to
         # touch: publishing six cities must send six cities.
         for country, group in sorted(by_country.items()):
-            if wanted:
-                group = [city for city in group if city["id"] in wanted]
-                if not group:
-                    continue
+            group = [city for city in group
+                     if city["id"] in {sent["id"] for sent in published}]
+            if not group:
+                continue
             files = [pair for city in group for pair in heavy_files(city)]
             upload(f"{arguments.tag}-{country}", arguments.repo,
                    f"Data of {len(group)} conurbations — {country.upper()}",
@@ -436,7 +536,7 @@ def main() -> int:
         if arguments.dry_run:
             print("  dry run: nothing was sent, so nothing is compared")
         else:
-            check_published(cities, arguments.tag, arguments.repo)
+            check_published(cities, arguments.repo)
         if online_digests(arguments.tag, arguments.repo) is not None:
             print(f"  removing the previous {arguments.tag}")
             run(["gh", "release", "delete", arguments.tag, "--repo", arguments.repo,
