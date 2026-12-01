@@ -363,16 +363,33 @@ left alone.
 region ends, so no tag filter turns them into an area. Before, the map of a
 coastal city drew its sea in the colour of the land, the dotted municipal
 boundary alone marking the shore. The water polygons that
-osmdata.openstreetmap.de derives every day from those same coastlines close
-that gap: `generate_all.sh` fetches the split version in WGS 84 once, some
-900 MB, and unpacks it into `data/osm/water-polygons-split-4326/`, where it is
-reused like an extract; `build_tiles.py` cuts it to the box and adds what lies
-inside to the `water` layer, the one marked `includeSea` in
-`map_features.yaml`. The sea is therefore drawn exactly as a lake is, light and
-dark themes alike, and an inland box gets nothing from it — its tiles come out
-as they were. `python3 tools/sea_polygons.py --list-coastal` names the networks
-whose box reaches the sea, which are the ones to regenerate when that file is
-refreshed. A shapefile index (`.qix`) is written beside it on first use.
+osmdata.openstreetmap.de derives from those same coastlines close that gap:
+`generate_all.sh` fetches the split version in WGS 84 once, some 900 MB,
+resuming the transfer if it drops, and unpacks it into
+`data/osm/water-polygons-split-4326/`, where it is reused like an extract.
+`build_tiles.py` picks the pieces holding water inside the box — reading the
+shapefile with the standard library, no geographic library involved — and
+tippecanoe cuts them to the box as it cuts every layer.
+
+They are built in **a tippecanoe pass of their own, which is never thinned**,
+and tile-join puts them into the `water` layer, the one marked `includeSea` in
+`map_features.yaml`. Thinning drops whole features in the densest tiles, and a
+dropped piece of sea would be a square of land in the middle of the water. The
+sea is therefore drawn exactly as a lake is, light and dark themes alike, and
+an inland box gets nothing from it — its tiles come out byte for byte as they
+were.
+
+The file is not refreshed by itself, any more than the extracts are. Every run
+of `build_tiles.py` prints the date of the OpenStreetMap data it was made from
+(`Sea     : water polygons of …`); to take a newer one, delete
+`data/osm/water-polygons-split-4326/` and run `generate_all.sh` again.
+`python3 tools/sea_polygons.py --list-coastal` names the networks whose box
+reaches the sea — 84 of 365 on 1 December 2026 — which are the ones whose map
+changes when it is refreshed. A few of them look inland and are not mistakes:
+Zagreb's network runs bikes down to the Adriatic coast, and its box with it;
+Nicosia's box spans the island to Larnaca and Limassol; and OpenStreetMap draws
+the coastline up the tidal estuaries — the Forth to Stirling, the Weser to
+Bremen — and around Montpellier's lagoons, which the box reaches at Palavas.
 
 **Which extracts a box is cut from.** The box is sampled every kilometre of
 ground and each sample takes the smallest extract holding it. Every kilometre
