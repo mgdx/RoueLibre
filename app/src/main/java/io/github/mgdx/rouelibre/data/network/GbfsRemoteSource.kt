@@ -264,7 +264,8 @@ class GbfsRemoteSource(
  * coroutine having been cancelled first.
  *
  * Nothing changes for a call left to finish: the same thread runs the same
- * blocking request, and the sibling is dismissed once it has returned.
+ * blocking request, and the sibling is dismissed once it has returned —
+ * without cancelling a call that has already answered.
  */
 internal suspend fun <T> Call.runCancellably(
     dispatcher: CoroutineDispatcher,
@@ -272,15 +273,18 @@ internal suspend fun <T> Call.runCancellably(
 ): T {
     val call = this
     return coroutineScope {
+        // Set once the call has returned, so that dismissing the sibling does
+        // not cancel a call that is over.
+        var finished = false
         val canceller = launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {
-                call.cancel()
+                if (!finished) call.cancel()
             }
         }
         try {
-            withContext(dispatcher) { block(call) }
+            withContext(dispatcher) { block(call) }.also { finished = true }
         } finally {
             canceller.cancel()
         }

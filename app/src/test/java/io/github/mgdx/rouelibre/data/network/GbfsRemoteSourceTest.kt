@@ -7,7 +7,9 @@ import io.github.mgdx.rouelibre.core.gbfs.GbfsFeedNames
 import io.github.mgdx.rouelibre.core.gbfs.GbfsParser
 import io.github.mgdx.rouelibre.core.valueOrNull
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Interceptor
@@ -17,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLHandshakeException
 
 /**
@@ -313,7 +316,49 @@ class GbfsRemoteSourceTest {
         ioDispatcher = Dispatchers.IO,
     )
 
+    /**
+     * A request cut short stops at once, rather than sitting out the socket's
+     * own timeouts: the journey's fifteen-second wait for a new city's stations
+     * lasted up to thirty-five on a slow network, the blocking read hearing
+     * nothing of the bound (SPEC §7.8). The server here answers in a minute,
+     * the client would wait for it, and the bound is a third of a second.
+     */
+    @Test
+    fun `a request whose coroutine is cancelled stops at once`() {
+        val server = MockWebServer()
+        server.start()
+        server.enqueue(MockResponse.Builder().code(200).headersDelay(1, TimeUnit.MINUTES).build())
+        val source = GbfsRemoteSource(
+            client = OkHttpClient.Builder().readTimeout(1, TimeUnit.MINUTES).build(),
+            parser = GbfsParser(),
+            userAgent = "RoueLibre/test",
+            unnamedStationLabel = { UNNAMED },
+            ioDispatcher = Dispatchers.IO,
+        )
+        try {
+            val started = System.nanoTime()
+
+            val outcome = runBlocking {
+                withTimeoutOrNull(BOUND_MILLIS) {
+                    source.fetchDiscovery(server.url("/gbfs.json").toString())
+                }
+            }
+
+            val waitedMillis = (System.nanoTime() - started) / 1_000_000
+            assertNull(outcome)
+            assertTrue("waited $waitedMillis ms", waitedMillis < BOUND_MILLIS + LEEWAY_MILLIS)
+        } finally {
+            server.close()
+        }
+    }
+
     private companion object {
+        /** A bound short enough for a test, the request stalled far beyond it. */
+        const val BOUND_MILLIS = 300L
+
+        /** What a cancelled call is given to return, on a busy machine. */
+        const val LEEWAY_MILLIS = 5_000L
+
         /** Stands in for `R.string.station_unnamed`, which no JVM test resolves. */
         const val UNNAMED = "Unnamed station"
 
