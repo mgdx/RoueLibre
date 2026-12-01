@@ -119,8 +119,10 @@ internal fun zoomReframing(
  * the style is in place, was turned down, and the next one — finding a circle
  * that already overflowed — read the veil as the user's choice.
  *
- * A gesture starting drops what is owed: the hand on the map has the last
- * word, and whatever zoom it leaves is its own.
+ * A gesture starting drops what is owed before it: the hand on the map has
+ * the last word over a growth it came after. A growth that lands while a
+ * gesture is already under way is owed all the same, and framed once the map
+ * comes to rest — the zoom the hand leaves then gives way to it.
  */
 internal class UncertaintyReframing {
 
@@ -132,8 +134,13 @@ internal class UncertaintyReframing {
     /**
      * Weighs a fix the following has just put on the map.
      *
+     * @param previous the fix shown before [shown], `null` when there was none;
+     *   while a reframe is owed, the fix it was owed against is used instead.
+     * @param shown the fix now on the map, whose circle is weighed.
      * @param camera the camera, `null` while the map or its style is not
      *   there to be measured or moved.
+     * @param nowMillis the present instant, on the fixes' forward-only clock,
+     *   for whether each fix is still fresh enough to draw its circle.
      * @return where to frame the map — on [shown] — or `null`.
      */
     fun onFollowed(
@@ -159,6 +166,9 @@ internal class UncertaintyReframing {
      * Weighs again what is owed, the camera having come to rest or the style
      * being in place.
      *
+     * @param camera the camera as it stands.
+     * @param nowMillis the present instant, on the fixes' forward-only clock,
+     *   for whether each fix is still fresh enough to draw its circle.
      * @return where to frame the map — on the owed fix — or `null`.
      */
     fun onSettled(camera: CameraAtFix, nowMillis: Long): Framing? {
