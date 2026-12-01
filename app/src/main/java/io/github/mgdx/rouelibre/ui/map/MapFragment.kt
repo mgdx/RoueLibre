@@ -642,8 +642,18 @@ class MapFragment : Fragment() {
 
     private fun isPicking(): Boolean = arguments?.getBoolean(ARGUMENT_PICKING) == true
 
+    /**
+     * The framing [forPicking] was handed, or, for a map [showing] a received
+     * place, the one the main map was left on — see [framingHandedOver].
+     */
+    private fun handedOverFraming(): Framing? = framingHandedOver(
+        asked = askedFraming(),
+        showsReceivedPlace = JourneyEndpoint.readFrom(arguments, ARGUMENT_SHOWN_PLACE) != null,
+        mainMapLeft = LastMainMapFraming.framing,
+    )
+
     /** The framing [forPicking] was handed, `null` when it was handed none. */
-    private fun handedOverFraming(): Framing? {
+    private fun askedFraming(): Framing? {
         val arguments = arguments ?: return null
         if (!arguments.containsKey(ARGUMENT_FRAMING_LATITUDE)) return null
         return Framing(

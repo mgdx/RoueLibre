@@ -190,6 +190,42 @@ class MainMapFramingTest {
         )
     }
 
+    /**
+     * A place sent from Paris while the map of Lille had been moved onto a
+     * street: the map showing it opened on Lille's opening framing, the place
+     * itself being outside and never framed (SPEC §7.8).
+     */
+    @Test
+    fun `a map showing a received place opens where the main map was left`() {
+        val street = Framing(IN_LILLE, 17.5)
+        val handedOver = framingHandedOver(
+            asked = null,
+            showsReceivedPlace = true,
+            mainMapLeft = street,
+        )
+
+        val choice = choiceToOpenOn(null, handedOver, LILLE, DEFAULTS) {
+            Framing(LILLE_CENTRE, USER_POSITION_ZOOM)
+        }
+
+        assertEquals(OpeningChoice(street, FramingSource.HandedOver), choice)
+    }
+
+    @Test
+    fun `a map opened on nothing in particular is handed nothing`() {
+        assertNull(framingHandedOver(null, showsReceivedPlace = false, Framing(IN_LILLE, 17.5)))
+    }
+
+    @Test
+    fun `a framing asked for outranks the one the main map left`() {
+        val asked = Framing(LILLE_CENTRE, 14.0)
+
+        val left = Framing(IN_LILLE, 17.5)
+        val handedOver = framingHandedOver(asked, showsReceivedPlace = true, left)
+
+        assertEquals(asked, handedOver)
+    }
+
     @Test
     fun `a style built over the very file has nothing to do`() {
         assertEquals(
