@@ -52,13 +52,13 @@ class WelcomeHandOverTest {
 
     @Test
     fun `the welcome sequence ends on the map once every set is installed`() {
-        assertTrue(allInstalled.handsOverToTheMap(openedFromWelcome = true))
+        assertTrue(allInstalled.handsOverToTheMap(endsASequence = true))
     }
 
     /** Another city added, an update fetched: the screen stays. */
     @Test
     fun `a download started from the storage screen stays on it`() {
-        assertFalse(allInstalled.handsOverToTheMap(openedFromWelcome = false))
+        assertFalse(allInstalled.handsOverToTheMap(endsASequence = false))
     }
 
     /** The first set in is not the end of the transfer. */
@@ -71,14 +71,14 @@ class WelcomeHandOverTest {
             isDownloading = true,
         )
 
-        assertFalse(state.handsOverToTheMap(openedFromWelcome = true))
+        assertFalse(state.handsOverToTheMap(endsASequence = true))
     }
 
     /** The files all in, the transfer not yet said to be over. */
     @Test
     fun `a transfer still running keeps the screen`() {
         assertFalse(
-            allInstalled.copy(isDownloading = true).handsOverToTheMap(openedFromWelcome = true),
+            allInstalled.copy(isDownloading = true).handsOverToTheMap(endsASequence = true),
         )
     }
 
@@ -91,7 +91,7 @@ class WelcomeHandOverTest {
             },
         ).withFailure(DatasetKind.Addresses, DataError.Offline)
 
-        assertFalse(state.handsOverToTheMap(openedFromWelcome = true))
+        assertFalse(state.handsOverToTheMap(endsASequence = true))
     }
 
     /** Before the manifest, nothing says what "every set" means. */
@@ -100,7 +100,7 @@ class WelcomeHandOverTest {
         val state =
             StorageUiState(datasets = DatasetKind.entries.map { DatasetRow(it, installed(it)) })
 
-        assertFalse(state.handsOverToTheMap(openedFromWelcome = true))
+        assertFalse(state.handsOverToTheMap(endsASequence = true))
     }
 
     @Test
@@ -112,6 +112,6 @@ class WelcomeHandOverTest {
             heldBackByMetering = true,
         )
 
-        assertFalse(state.handsOverToTheMap(openedFromWelcome = true))
+        assertFalse(state.handsOverToTheMap(endsASequence = true))
     }
 }

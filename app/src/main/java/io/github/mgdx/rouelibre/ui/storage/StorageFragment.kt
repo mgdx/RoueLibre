@@ -393,13 +393,16 @@ class StorageFragment : Fragment() {
     }
 
     /**
-     * Ends the welcome sequence on the map (SPEC §7.9).
+     * Ends on the map the sequence this screen was opened for: the welcome
+     * sequence (SPEC §7.9), or a received place waiting for this city's data
+     * (SPEC §7.8), which is then handed back to be taken up over the map.
      *
      * The screens of the sequence are dropped, as the welcome screen drops its
      * own on the way out: Back from the map leaves the application rather than
-     * bringing the city list up again. A new map rather than the one left
-     * underneath: the map loads its city's style once and keeps it, and that
-     * one was put there before any city was chosen.
+     * bringing the city list, or the map of the city given up, back again. A
+     * new map rather than the one left underneath: the map loads its city's
+     * style once and keeps it, and that one was put there for no city, or for
+     * another one.
      *
      * Not while the state is saved: on the older versions of Android that save it
      * before stopping, the collection still runs for that instant and a

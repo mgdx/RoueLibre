@@ -212,11 +212,11 @@ fun StorageUiState.transferLine(): TransferLine = when {
  * screen stays to say why and to offer the resumption. Read from the state alone,
  * so that a rotation or a screen coming back to the front answers the same way.
  *
- * @param openedFromWelcome the screen was opened by the welcome sequence, or
- *   for a received place waiting for this city.
+ * @param endsASequence the screen was opened to end a sequence: the welcome
+ *   sequence, or a received place waiting for this city.
  */
-fun StorageUiState.handsOverToTheMap(openedFromWelcome: Boolean): Boolean {
-    if (!openedFromWelcome || manifest == null) return false
+fun StorageUiState.handsOverToTheMap(endsASequence: Boolean): Boolean {
+    if (!endsASequence || manifest == null) return false
     if (isChecking || isDownloading || isImporting || heldBackByMetering) return false
     val announced = datasets.filter { it.update != null }
     return announced.isNotEmpty() &&
