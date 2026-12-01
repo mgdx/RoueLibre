@@ -299,6 +299,9 @@ fetch_water_polygons() {
   fi
   rm -rf "$unpacking"
   unzip -q "$archive" -d "$unpacking"
+  # A directory left without its .shp — by a hand that deleted only that —
+  # would take the move into itself rather than be replaced by it.
+  rm -rf "$directory"
   mv "$unpacking/water-polygons-split-4326" "$directory"
   rm -rf "$unpacking" "$archive"
 }
