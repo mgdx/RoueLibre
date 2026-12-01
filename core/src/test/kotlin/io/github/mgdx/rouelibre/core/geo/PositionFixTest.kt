@@ -100,11 +100,106 @@ class PositionFixTest {
     }
 
     @Test
+    fun `a fix is no older than an age up to that age exactly`() {
+        val taken = fix(10_000, 12.0)
+        assertTrue(taken.isNoOlderAt(130_000, 120_000))
+        assertFalse(taken.isNoOlderAt(130_001, 120_000))
+        assertTrue(taken.isNoOlderAt(4_000, 120_000))
+    }
+
+    @Test
+    fun `a fix taken seconds ago answers where one is now`() {
+        val taken = fix(10_000, 12.0)
+        assertTrue(taken.isCurrentAt(10_000))
+        assertTrue(taken.isCurrentAt(20_000))
+        assertFalse(taken.isCurrentAt(20_001))
+    }
+
+    @Test
+    fun `a fix replayed a minute after it was taken does not`() {
+        assertFalse(fix(10_000, 12.0).isCurrentAt(70_000))
+    }
+
+    @Test
+    fun `a fix stamped after the present instant is current`() {
+        // A wall-clock time converted after the clock was set back.
+        assertTrue(fix(10_000, 12.0).isCurrentAt(4_000))
+    }
+
+    @Test
     fun `a fix stops passing for the present position after a minute`() {
         val taken = fix(10_000, 9.0)
         assertFalse(taken.isStaleAt(69_999))
         assertTrue(taken.isStaleAt(70_000))
         assertEquals(70_000, taken.staleAtMillis)
+    }
+
+    /** A fix given under the "approximate" permission alone, a kilometre wide. */
+    private fun approximate(atMillis: Long) =
+        PositionFix(lille, 1_000.0, atMillis, approximate = true)
+
+    @Test
+    fun `an approximate fix answers where one is now until its refresh is overdue`() {
+        // The system refreshes it every ten minutes: six minutes old, it is
+        // the freshest position the application will be given.
+        val taken = approximate(10_000)
+        assertTrue(taken.isCurrentAt(10_000 + 6 * 60_000))
+        assertTrue(taken.isCurrentAt(10_000 + 600_000 + 10_000))
+        assertFalse(taken.isCurrentAt(10_000 + 600_000 + 10_001))
+    }
+
+    @Test
+    fun `an approximate fix stays recent two minutes past its overdue refresh`() {
+        val taken = approximate(10_000)
+        assertTrue(taken.isNoOlderAt(10_000 + 600_000 + RECENT_AGE_MILLIS, RECENT_AGE_MILLIS))
+        assertFalse(taken.isNoOlderAt(10_000 + 600_001 + RECENT_AGE_MILLIS, RECENT_AGE_MILLIS))
+    }
+
+    @Test
+    fun `an approximate fix greys a minute past its overdue refresh`() {
+        // Not a minute after it was taken: nine minutes of every ten grey,
+        // circle withdrawn, while nothing fresher could be had.
+        val taken = approximate(10_000)
+        assertFalse(taken.isStaleAt(10_000 + 6 * 60_000))
+        assertFalse(taken.isStaleAt(10_000 + 660_000 - 1))
+        assertTrue(taken.isStaleAt(10_000 + 660_000))
+        assertEquals(10_000 + 660_000L, taken.staleAtMillis)
+    }
+
+    @Test
+    fun `a precise fix of the same age is refused, greyed and dropped as before`() {
+        val taken = fix(10_000, 1_000.0)
+        val sixMinutesLater = 10_000 + 6 * 60_000L
+        assertFalse(taken.isCurrentAt(sixMinutesLater))
+        assertTrue(taken.isStaleAt(sixMinutesLater))
+        assertFalse(taken.isNoOlderAt(sixMinutesLater, RECENT_AGE_MILLIS))
+    }
+
+    @Test
+    fun `a precise or an approximate fix ends the wait, a wide precise one does not`() {
+        // Under the approximate permission alone nothing sharper comes for ten
+        // minutes: waiting four seconds more for it was waiting for nothing.
+        assertTrue(fix(0, 12.0).endsTheWait)
+        assertTrue(approximate(0).endsTheWait)
+        assertFalse(fix(0, 1_000.0).endsTheWait)
+        assertFalse(fix(0, null).endsTheWait)
+    }
+
+    @Test
+    fun `a sharper precise fix takes over from an approximate one shown`() {
+        // The precise permission granted while the map is up: its first fix
+        // must replace the coarse point at once, not wait for it to age.
+        val coarse = approximate(10_000)
+        assertTrue(fix(12_000, 8.0).improvesOn(coarse))
+        assertFalse(coarse.improvesOn(fix(12_000, 8.0)))
+    }
+
+    @Test
+    fun `the glide carries whether the target fix is approximate`() {
+        val from = fix(1_000, 900.0)
+        val to = approximate(3_000)
+        assertTrue(from.interpolatedTowards(to, 0.5).approximate)
+        assertFalse(to.interpolatedTowards(from, 0.5).approximate)
     }
 
     @Test

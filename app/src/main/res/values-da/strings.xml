@@ -188,6 +188,7 @@
     <string name="map_locating">Finder din position…</string>
     <string name="map_location_denied">Uden lokation skal du vælge dit startpunkt på kortet eller ved adresse.</string>
     <string name="map_location_unavailable">Positionen er ikke tilgængelig. Tjek, at lokation er slået til, og prøv igen.</string>
+    <string name="map_location_no_signal">Ingen position endnu: intet signal her. Prøv igen udendørs.</string>
     <string name="map_outside_city_title">Du er et andet sted</string>
     <string name="map_outside_city_message">Din position ligger uden for det område, %1$s dækker, så dette kort kan ikke vise den. Vælg den by, du er i, for at se dens stationer.</string>
     <string name="map_outside_city_brief">Din position ligger uden for det område, %1$s dækker.</string>
@@ -686,6 +687,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Nærmeste station først</string>
     <string name="stations_location_denied">Uden lokation står stationerne i alfabetisk orden.</string>
+    <string name="location_refused_for_good">Placering er ikke tilladt for denne app. Du kan tillade den i appens indstillinger.</string>
+    <string name="location_open_settings">Indstillinger</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

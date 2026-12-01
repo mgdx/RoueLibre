@@ -220,6 +220,7 @@
     <string name="map_locating">Notiek jūsu atrašanās vietas noteikšana…</string>
     <string name="map_location_denied">Bez atrašanās vietas izvēlieties sākumpunktu kartē vai pēc adreses.</string>
     <string name="map_location_unavailable">Atrašanās vieta nav pieejama. Pārbaudiet, vai atrašanās vieta ir ieslēgta, un mēģiniet vēlreiz.</string>
+    <string name="map_location_no_signal">Atrašanās vieta vēl nav atrasta: šeit nav signāla. Mēģiniet vēlreiz zem klajas debess.</string>
     <string name="map_outside_city_title">Jūs esat citur</string>
     <string name="map_outside_city_message">Jūsu atrašanās vieta ir ārpus apgabala, ko aptver %1$s, tāpēc šī karte to nevar parādīt. Izvēlieties pilsētu, kurā atrodaties, lai redzētu tās stacijas.</string>
     <string name="map_outside_city_brief">Jūsu atrašanās vieta ir ārpus apgabala, ko aptver %1$s.</string>
@@ -727,6 +728,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Vistuvākā stacija pirmā</string>
     <string name="stations_location_denied">Bez atrašanās vietas stacijas paliek sakārtotas alfabēta secībā.</string>
+    <string name="location_refused_for_good">Šai lietotnei atrašanās vieta nav atļauta. Varat to atļaut lietotnes iestatījumos.</string>
+    <string name="location_open_settings">Iestatījumi</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

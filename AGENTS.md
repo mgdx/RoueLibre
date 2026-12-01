@@ -52,6 +52,7 @@ See `SPEC.md` §14 for the detail. In short:
 ./gradlew test                 # JVM unit tests
 ./gradlew lint                 # static analysis
 ./gradlew ktlintCheck          # formatting, and it is enforced
+./gradlew compileDebugAndroidTestKotlin   # instrumented tests compile; `check` runs it too
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -63,6 +64,11 @@ from this list while the project ran it all the same, and a campaign checked
 against the three others alone left five files failing it — folded signatures,
 arguments held past a hundred characters. `./gradlew ktlintFormat` corrects
 almost everything it finds; what it cannot correct, it names.
+
+**The instrumented tests must compile too.** They run only on a phone, and
+`connectedDebugAndroidTest` uninstalls the application with its city data, so
+they are run seldom — and their source set once stopped compiling with nobody
+noticing. `compileDebugAndroidTestKotlin` checks them without a device.
 
 ## Ask me before doing
 

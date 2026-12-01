@@ -253,6 +253,7 @@
     <string name="map_locating">Zisťuje sa vaša poloha…</string>
     <string name="map_location_denied">Bez polohy vyberte východiskový bod na mape alebo podľa adresy.</string>
     <string name="map_location_unavailable">Poloha nie je k dispozícii. Skontrolujte, či je zapnuté určovanie polohy, a skúste to znova.</string>
+    <string name="map_location_no_signal">Poloha sa zatiaľ nenašla: nie je tu signál. Skúste to znova pod holým nebom.</string>
     <string name="map_outside_city_title">Ste inde</string>
     <!-- %1$s is a network and the conurbation it serves, „V’lille – Lille“. -->
     <string name="map_outside_city_message">Nachádzate sa mimo oblasti, ktorú pokrýva %1$s, takže vašu polohu táto mapa nemôže zobraziť. Vyberte mesto, v ktorom ste, a uvidíte jeho stanice.</string>
@@ -894,6 +895,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Najbližšia stanica ako prvá</string>
     <string name="stations_location_denied">Bez polohy zostanú stanice zoradené abecedne.</string>
+    <string name="location_refused_for_good">Poloha nie je pre túto aplikáciu povolená. Môžete ju povoliť v nastaveniach aplikácie.</string>
+    <string name="location_open_settings">Nastavenia</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

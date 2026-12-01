@@ -245,6 +245,7 @@
     <string name="map_locating">Zure kokapena bilatzen…</string>
     <string name="map_location_denied">Kokapenik gabe, aukeratu abiapuntua mapan edo helbidearen bidez.</string>
     <string name="map_location_unavailable">Kokapena ez dago erabilgarri. Egiaztatu kokapena aktibatuta dagoela eta saiatu berriro.</string>
+    <string name="map_location_no_signal">Kokapena ez da oraindik aurkitu: hemen ez dago seinalerik. Saiatu berriro aire zabalean.</string>
     <string name="map_outside_city_title">Beste toki batean zaude</string>
     <!-- %1$s is a whole city label — "Bilbaobizi – Bilbao". English puts it in
          subject position, where Basque would need an ergative -k or -ek on a
@@ -841,6 +842,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Geltoki hurbilena lehenengo</string>
     <string name="stations_location_denied">Kokapenik gabe, geltokiak alfabetikoki ordenatuta geratuko dira.</string>
+    <string name="location_refused_for_good">Kokapena ez dago baimenduta aplikazio honentzat. Aplikazioaren ezarpenetan baimen dezakezu.</string>
+    <string name="location_open_settings">Ezarpenak</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

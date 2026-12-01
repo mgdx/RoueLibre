@@ -206,6 +206,7 @@
     <string name="map_locating">現在地を取得しています…</string>
     <string name="map_location_denied">位置情報がないので、出発地点を地図か住所で指定してください。</string>
     <string name="map_location_unavailable">現在地を取得できません。位置情報がオンになっているか確かめて、もう一度お試しください。</string>
+    <string name="map_location_no_signal">現在地をまだ取得できません。ここでは電波が届きません。屋外でもう一度お試しください。</string>
     <string name="map_outside_city_title">別の地域にいます</string>
     <string name="map_outside_city_message">現在地は%1$sが対象とする範囲の外にあるため、この地図には表示できません。今いる都市を選ぶと、そのステーションを見られます。</string>
     <string name="map_outside_city_brief">現在地は%1$sが対象とする範囲の外にあります。</string>
@@ -808,6 +809,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">近いステーションから順に</string>
     <string name="stations_location_denied">位置情報がないので、ステーションは名前順のままです。</string>
+    <string name="location_refused_for_good">このアプリには位置情報が許可されていません。アプリの設定で許可できます。</string>
+    <string name="location_open_settings">設定</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

@@ -25,6 +25,17 @@ class ShownPointTest {
     }
 
     @Test
+    fun `an approximate point gives way to the first newer precise fix`() {
+        // The precise permission granted while the map shows a coarse point.
+        val approximate = fix(accuracy = 1_800.0, at = 1_000).copy(approximate = true)
+        point.receive(LocationReading.Fix(approximate))
+        point.receive(LocationReading.Fix(PRECISE))
+
+        assertEquals(PRECISE, point.fix)
+        assertEquals(listOf(approximate, PRECISE), drawn)
+    }
+
+    @Test
     fun `location switched off with nothing held still clears the display`() {
         point.receive(LocationReading.LocationOff)
         assertEquals(listOf<PositionFix?>(null), drawn)

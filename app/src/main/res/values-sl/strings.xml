@@ -257,6 +257,7 @@
     <string name="map_locating">Iskanje vašega položaja …</string>
     <string name="map_location_denied">Brez lokacije izberite izhodišče na zemljevidu ali po naslovu.</string>
     <string name="map_location_unavailable">Položaj ni na voljo. Preverite, ali je lokacija vklopljena, in poskusite znova.</string>
+    <string name="map_location_no_signal">Položaj še ni določen: tukaj ni signala. Poskusite znova na prostem.</string>
     <string name="map_outside_city_title">Ste drugje</string>
     <!-- %1$s is the network's label, and it stands in the nominative as the
          subject of "pokriva": no ending falls on it. -->
@@ -780,6 +781,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Najbližja postaja najprej</string>
     <string name="stations_location_denied">Brez lokacije postaje ostanejo razvrščene po abecedi.</string>
+    <string name="location_refused_for_good">Lokacija za to aplikacijo ni dovoljena. Dovolite jo lahko v nastavitvah aplikacije.</string>
+    <string name="location_open_settings">Nastavitve</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

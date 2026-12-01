@@ -184,6 +184,7 @@
     <string name="map_locating">Je positie bepalen…</string>
     <string name="map_location_denied">Zonder locatie kies je je vertrekpunt op de kaart of via een adres.</string>
     <string name="map_location_unavailable">Positie niet beschikbaar. Controleer of locatie aanstaat en probeer het opnieuw.</string>
+    <string name="map_location_no_signal">Nog geen positie: hier is geen signaal. Probeer het opnieuw in de open lucht.</string>
     <string name="map_outside_city_title">Je bent ergens anders</string>
     <string name="map_outside_city_message">Je positie valt buiten het gebied dat %1$s dekt, dus deze kaart kan die niet tonen. Kies de stad waar je bent om de stations te zien.</string>
     <string name="map_outside_city_brief">Je positie valt buiten het gebied dat %1$s dekt.</string>
@@ -671,6 +672,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Dichtstbijzijnde station eerst</string>
     <string name="stations_location_denied">Zonder locatie blijven de stations op alfabetische volgorde staan.</string>
+    <string name="location_refused_for_good">Locatie is niet toegestaan voor deze app. Je kunt deze toestaan in de app-instellingen.</string>
+    <string name="location_open_settings">Instellingen</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

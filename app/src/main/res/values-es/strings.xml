@@ -221,6 +221,7 @@
     <string name="map_locating">Buscando tu ubicación…</string>
     <string name="map_location_denied">Sin ubicación, señala tu punto de partida en el mapa o por una dirección.</string>
     <string name="map_location_unavailable">Ubicación no disponible. Comprueba que la ubicación esté activada y vuelve a intentarlo.</string>
+    <string name="map_location_no_signal">Todavía no se ha encontrado la ubicación: aquí no hay señal. Vuelve a intentarlo al aire libre.</string>
     <string name="map_outside_city_title">Estás en otro lugar</string>
     <string name="map_outside_city_message">Tu ubicación queda fuera de la zona que cubre %1$s, así que este mapa no puede mostrarla. Elige la ciudad en la que estás para ver sus estaciones.</string>
     <string name="map_outside_city_brief">Tu ubicación queda fuera de la zona que cubre %1$s.</string>
@@ -822,6 +823,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">La estación más cercana primero</string>
     <string name="stations_location_denied">Sin ubicación, las estaciones quedan en orden alfabético.</string>
+    <string name="location_refused_for_good">La ubicación no está permitida para esta aplicación. Puedes permitirla en sus ajustes.</string>
+    <string name="location_open_settings">Ajustes</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

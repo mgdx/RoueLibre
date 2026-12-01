@@ -213,6 +213,7 @@
     <string name="map_locating">Recherche de ta position…</string>
     <string name="map_location_denied">Sans localisation, désigne ton point de départ sur la carte ou par une adresse.</string>
     <string name="map_location_unavailable">Position introuvable. Vérifie que la localisation est activée, puis réessaie.</string>
+    <string name="map_location_no_signal">Position introuvable pour l’instant : aucun signal ici. Réessaie à l’extérieur.</string>
     <string name="map_outside_city_title">Tu es ailleurs</string>
     <string name="map_outside_city_message">Ta position tombe hors de la zone que couvre %1$s : cette carte ne peut pas l’afficher. Choisis la ville où tu te trouves pour voir ses stations.</string>
     <string name="map_outside_city_brief">Ta position tombe hors de la zone que couvre %1$s.</string>
@@ -810,6 +811,13 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">La station la plus proche en premier</string>
     <string name="stations_location_denied">Sans localisation, les stations restent dans l’ordre alphabétique.</string>
+
+    <!-- What any press asking for location says when the system turns it
+         down without a dialog, after a "don't ask again", and the banner's
+         button opening the application's page in the Android settings
+         (SPEC 10). -->
+    <string name="location_refused_for_good">La localisation n’est pas autorisée pour cette application. Tu peux l’autoriser dans ses paramètres.</string>
+    <string name="location_open_settings">Paramètres</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

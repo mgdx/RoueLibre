@@ -226,6 +226,7 @@
     <string name="map_locating">Ustalam Twoją pozycję…</string>
     <string name="map_location_denied">Bez lokalizacji wskaż punkt startowy na mapie albo podaj adres.</string>
     <string name="map_location_unavailable">Pozycja niedostępna. Sprawdź, czy lokalizacja jest włączona, i spróbuj ponownie.</string>
+    <string name="map_location_no_signal">Na razie nie znaleziono pozycji: brak tu sygnału. Spróbuj ponownie na otwartej przestrzeni.</string>
     <string name="map_outside_city_title">Jesteś gdzie indziej</string>
     <string name="map_outside_city_message">Twoja pozycja leży poza obszarem, który obejmuje %1$s, więc ta mapa nie może jej pokazać. Wybierz miasto, w którym jesteś, aby zobaczyć jego stacje.</string>
     <string name="map_outside_city_brief">Twoja pozycja leży poza obszarem, który obejmuje %1$s.</string>
@@ -739,6 +740,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Najbliższa stacja na początku</string>
     <string name="stations_location_denied">Bez lokalizacji stacje pozostają w kolejności alfabetycznej.</string>
+    <string name="location_refused_for_good">Lokalizacja nie jest dozwolona dla tej aplikacji. Możesz na nią zezwolić w ustawieniach aplikacji.</string>
+    <string name="location_open_settings">Ustawienia</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

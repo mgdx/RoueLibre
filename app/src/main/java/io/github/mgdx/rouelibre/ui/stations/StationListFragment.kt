@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -33,9 +32,9 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.message.MessageSubject
 import io.github.mgdx.rouelibre.core.station.StationWithAvailability
 import io.github.mgdx.rouelibre.core.station.freshnessOf
-import io.github.mgdx.rouelibre.data.location.DeviceLocation
 import io.github.mgdx.rouelibre.databinding.FragmentStationListBinding
 import io.github.mgdx.rouelibre.ui.BikeGlyphs
+import io.github.mgdx.rouelibre.ui.LocationPermissionRequest
 import io.github.mgdx.rouelibre.ui.MAP_BACK_STACK_ENTRY
 import io.github.mgdx.rouelibre.ui.MainActivity
 import io.github.mgdx.rouelibre.ui.STATION_LIST_BACK_STACK_ENTRY
@@ -47,6 +46,7 @@ import io.github.mgdx.rouelibre.ui.journey.JourneySearchFragment
 import io.github.mgdx.rouelibre.ui.map.MapFragment
 import io.github.mgdx.rouelibre.ui.noLongerServedMessage
 import io.github.mgdx.rouelibre.ui.noLongerServedTitle
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.toStatusLine
@@ -200,17 +200,18 @@ class StationListFragment : Fragment() {
      * list whole, in the alphabet, and the button is what the user has left to
      * change their mind.
      */
-    private val requestLocationPermission = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted.values.any { it }) {
-            orderFromAFreshFix()
+    private val requestLocationPermission = LocationPermissionRequest(
+        fragment = this,
+        onGranted = ::orderFromAFreshFix,
+    ) { callsForSettings ->
+        // Written down for good: a refusal pronounced here must also keep
+        // the map from asking unprompted when it opens next (SPEC §10).
+        viewLifecycleOwner.lifecycleScope.launch {
+            container.automaticLocationRequest.noteRefused()
+        }
+        if (callsForSettings) {
+            (activity as? MainActivity)?.offerLocationSettings()
         } else {
-            // Written down for good: a refusal pronounced here must also keep
-            // the map from asking unprompted when it opens next (SPEC §10).
-            viewLifecycleOwner.lifecycleScope.launch {
-                container.automaticLocationRequest.noteRefused()
-            }
             showMessage(getString(R.string.stations_location_denied))
         }
     }
@@ -568,8 +569,7 @@ class StationListFragment : Fragment() {
     private fun onLocateMeClicked() {
         val location = container.deviceLocation
         when {
-            !location.isPermitted() ->
-                requestLocationPermission.launch(DeviceLocation.PERMISSIONS)
+            !location.isPermitted() -> requestLocationPermission.launch(pressed = true)
 
             !location.isAvailable() -> showMessage(getString(R.string.map_location_unavailable))
 

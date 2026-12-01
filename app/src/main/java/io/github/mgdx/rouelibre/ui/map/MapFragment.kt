@@ -38,6 +38,7 @@ import io.github.mgdx.rouelibre.ui.address.AddressSearchFragment
 import io.github.mgdx.rouelibre.ui.backStackEntryNames
 import io.github.mgdx.rouelibre.ui.journey.JourneyEndpoint
 import io.github.mgdx.rouelibre.ui.journey.JourneySearchFragment
+import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.stations.SharedStationFilters
@@ -154,6 +155,7 @@ class MapFragment : Fragment() {
         map = { mapLibreMap },
         isReady = { styleLoaded },
         context = { requireContext() },
+        servedArea = { servedCity?.boundingBox },
         handedOver = ::handedOverFraming,
     )
 
@@ -161,7 +163,7 @@ class MapFragment : Fragment() {
     private val pickedPlace = PickedPlaceController(
         pill = { binding?.pickedPlace },
         cityNowServed = { servedCity?.network?.id },
-        bringIntoView = { camera.moveTo(it) },
+        bringIntoView = { camera.showPlace(it) },
     )
 
     /** The user's point, and the permission it takes. */
@@ -170,6 +172,7 @@ class MapFragment : Fragment() {
         display = { layers?.userPosition },
         locate = ::locateMe,
         onMessage = ::showMessage,
+        onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
     )
 
     /** What is said, and offered, to somebody standing outside the city. */
@@ -703,10 +706,9 @@ class MapFragment : Fragment() {
             }
             // The point shown, rather than the fix found: an older, wider
             // fix does not take the place of a better one already on the map.
-            val fix = userPosition.showLocated(located) ?: run {
-                showMessage(R.string.map_location_unavailable)
-                return@launch
-            }
+            // Nothing found is said by the call itself, location off and a
+            // roof each in their own words.
+            val fix = userPosition.showLocated(located) ?: return@launch
             val position = fix.coordinates
             // Outside the city served there is nothing to move to: the camera
             // is held inside that city's box, so it would stop at the edge

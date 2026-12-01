@@ -243,6 +243,7 @@
     <string name="map_locating">Nustatoma jūsų buvimo vieta…</string>
     <string name="map_location_denied">Be vietovės nustatymo pradžios tašką pasirinkite žemėlapyje arba pagal adresą.</string>
     <string name="map_location_unavailable">Buvimo vieta nepasiekiama. Patikrinkite, ar įjungta Vietovė, ir bandykite dar kartą.</string>
+    <string name="map_location_no_signal">Buvimo vieta dar nerasta: čia nėra signalo. Bandykite dar kartą atviroje vietoje.</string>
     <string name="map_outside_city_title">Esate kitur</string>
     <!-- %1$s is the network served and its main city, joined by city_label:
          it stays in the nominative, as the subject of "apima". -->
@@ -765,6 +766,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Artimiausia stotelė pirma</string>
     <string name="stations_location_denied">Be vietovės nustatymo stotelės lieka išrikiuotos abėcėlės tvarka.</string>
+    <string name="location_refused_for_good">Šiai programai vietovė neleidžiama. Galite ją leisti programos nustatymuose.</string>
+    <string name="location_open_settings">Nustatymai</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

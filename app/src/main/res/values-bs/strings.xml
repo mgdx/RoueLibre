@@ -231,6 +231,7 @@
     <string name="map_locating">Traženje vaše pozicije…</string>
     <string name="map_location_denied">Bez lokacije, odaberite polaznu tačku na karti ili preko adrese.</string>
     <string name="map_location_unavailable">Pozicija nije dostupna. Provjerite da li je lokacija uključena, pa pokušajte ponovo.</string>
+    <string name="map_location_no_signal">Pozicija još nije pronađena: ovdje nema signala. Pokušajte ponovo na otvorenom.</string>
     <string name="map_outside_city_title">Nalazite se drugdje</string>
     <string name="map_outside_city_message">Vaša pozicija je izvan područja koje pokriva %1$s, pa je ova karta ne može prikazati. Odaberite grad u kojem se nalazite da biste vidjeli njegove stanice.</string>
     <string name="map_outside_city_brief">Vaša pozicija je izvan područja koje pokriva %1$s.</string>
@@ -729,6 +730,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Najbliža stanica prva</string>
     <string name="stations_location_denied">Bez lokacije stanice ostaju poredane abecedno.</string>
+    <string name="location_refused_for_good">Lokacija nije dozvoljena za ovu aplikaciju. Možete je dozvoliti u postavkama aplikacije.</string>
+    <string name="location_open_settings">Postavke</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

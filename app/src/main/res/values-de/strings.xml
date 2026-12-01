@@ -210,6 +210,7 @@
     <string name="map_locating">Deine Position wird gesucht…</string>
     <string name="map_location_denied">Ohne Standort: Wähle deinen Startpunkt auf der Karte oder über eine Adresse.</string>
     <string name="map_location_unavailable">Position nicht verfügbar. Prüfe, ob der Standort eingeschaltet ist, und versuch es erneut.</string>
+    <string name="map_location_no_signal">Noch keine Position: Hier gibt es kein Signal. Versuch es im Freien erneut.</string>
     <string name="map_outside_city_title">Du bist woanders</string>
     <string name="map_outside_city_message">Deine Position liegt außerhalb des Gebiets, das %1$s abdeckt – diese Karte kann sie nicht zeigen. Wähle die Stadt, in der du bist, um ihre Stationen zu sehen.</string>
     <string name="map_outside_city_brief">Deine Position liegt außerhalb des Gebiets, das %1$s abdeckt.</string>
@@ -800,6 +801,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Nächste Station zuerst</string>
     <string name="stations_location_denied">Ohne Standort bleiben die Stationen alphabetisch sortiert.</string>
+    <string name="location_refused_for_good">Der Standort ist für diese App nicht erlaubt. Du kannst ihn in den App-Einstellungen erlauben.</string>
+    <string name="location_open_settings">Einstellungen</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

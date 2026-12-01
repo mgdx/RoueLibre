@@ -226,6 +226,7 @@
     <string name="map_locating">Εντοπισμός της θέσης σας…</string>
     <string name="map_location_denied">Χωρίς τοποθεσία, διαλέξτε την αφετηρία σας στον χάρτη ή με διεύθυνση.</string>
     <string name="map_location_unavailable">Η θέση δεν είναι διαθέσιμη. Ελέγξτε ότι η τοποθεσία είναι ενεργή και δοκιμάστε ξανά.</string>
+    <string name="map_location_no_signal">Η θέση δεν βρέθηκε ακόμη: δεν υπάρχει σήμα εδώ. Δοκιμάστε ξανά σε ανοιχτό χώρο.</string>
     <string name="map_outside_city_title">Βρίσκεστε αλλού</string>
     <!-- Greek: %1$s is the label of the network served, "network — city", and
          a foreign name takes the neuter article in Greek — «το nextbike». -->
@@ -751,6 +752,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Πρώτα ο πλησιέστερος σταθμός</string>
     <string name="stations_location_denied">Χωρίς τοποθεσία, οι σταθμοί μένουν σε αλφαβητική σειρά.</string>
+    <string name="location_refused_for_good">Η τοποθεσία δεν επιτρέπεται για αυτή την εφαρμογή. Μπορείτε να την επιτρέψετε στις ρυθμίσεις της εφαρμογής.</string>
+    <string name="location_open_settings">Ρυθμίσεις</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

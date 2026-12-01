@@ -215,6 +215,9 @@
     <string name="map_locating">Finding your position…</string>
     <string name="map_location_denied">Without location, pick your starting point on the map or by address.</string>
     <string name="map_location_unavailable">Position unavailable. Check that location is switched on, then try again.</string>
+    <!-- "Locate me" found nothing with location switched on: a roof, not a
+         setting, so the message speaks of the signal (SPEC 7.1). -->
+    <string name="map_location_no_signal">Position not found yet: no signal here. Try again outside.</string>
     <string name="map_outside_city_title">You are elsewhere</string>
     <string name="map_outside_city_message">Your position falls outside the area %1$s covers, so this map cannot show it. Pick the city you are in to see its stations.</string>
     <string name="map_outside_city_brief">Your position falls outside the area %1$s covers.</string>
@@ -780,6 +783,13 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Nearest station first</string>
     <string name="stations_location_denied">Without location, the stations stay in alphabetical order.</string>
+
+    <!-- What any press asking for location says when the system turns it
+         down without a dialog, after a "don't ask again", and the banner's
+         button opening the application's page in the Android settings
+         (SPEC 10). -->
+    <string name="location_refused_for_good">Location isn’t allowed for this app. You can allow it in its settings.</string>
+    <string name="location_open_settings">Settings</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->

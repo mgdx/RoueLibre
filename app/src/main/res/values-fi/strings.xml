@@ -208,6 +208,7 @@
     <string name="map_locating">Haetaan sijaintia…</string>
     <string name="map_location_denied">Ilman sijaintia valitse lähtöpiste kartalta tai osoitteella.</string>
     <string name="map_location_unavailable">Sijaintia ei saada. Tarkista, että sijainti on päällä, ja yritä uudelleen.</string>
+    <string name="map_location_no_signal">Sijaintia ei vielä löytynyt: täällä ei ole signaalia. Yritä uudelleen ulkona.</string>
     <string name="map_outside_city_title">Olet muualla</string>
     <string name="map_outside_city_message">Sijaintisi on sen alueen ulkopuolella, jota %1$s palvelee, joten tämä kartta ei voi näyttää sitä. Valitse kaupunki, jossa olet, niin näet sen asemat.</string>
     <string name="map_outside_city_brief">Sijaintisi on sen alueen ulkopuolella, jota %1$s palvelee.</string>
@@ -719,6 +720,8 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">Lähin asema ensin</string>
     <string name="stations_location_denied">Ilman sijaintia asemat pysyvät aakkosjärjestyksessä.</string>
+    <string name="location_refused_for_good">Sijainti ei ole sallittu tälle sovellukselle. Voit sallia sen sovelluksen asetuksista.</string>
+    <string name="location_open_settings">Asetukset</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
          else: the map itself carries no control and no badge (SPEC 7.1). -->
