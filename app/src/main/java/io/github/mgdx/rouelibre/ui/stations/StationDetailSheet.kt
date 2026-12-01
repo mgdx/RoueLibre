@@ -25,9 +25,10 @@ import io.github.mgdx.rouelibre.core.station.AvailabilityMode
 import io.github.mgdx.rouelibre.core.station.BikeCharge
 import io.github.mgdx.rouelibre.core.station.BikeSplit
 import io.github.mgdx.rouelibre.core.station.ServiceState
-import io.github.mgdx.rouelibre.core.station.Station
 import io.github.mgdx.rouelibre.core.station.StationBikesDetail
+import io.github.mgdx.rouelibre.core.station.StationWithAvailability
 import io.github.mgdx.rouelibre.core.station.VehicleKind
+import io.github.mgdx.rouelibre.core.station.capacityWorthShowing
 import io.github.mgdx.rouelibre.core.station.displayFor
 import io.github.mgdx.rouelibre.core.station.freshnessOf
 import io.github.mgdx.rouelibre.core.station.isBeyondCoveredArea
@@ -224,7 +225,7 @@ class StationDetailSheet : BottomSheetDialogFragment() {
         showAddress(state.address, state.distanceInMetres)
         showServiceState(state)
         showJourneyOffer(state)
-        showCapacityAndFreshness(entry.station, state.fetchedAt)
+        showCapacityAndFreshness(entry, state.fetchedAt)
         showFavourite(state.isFavourite)
     }
 
@@ -482,11 +483,12 @@ class StationDetailSheet : BottomSheetDialogFragment() {
         views.setAsDestination.isEnabled = reachable
     }
 
-    private fun showCapacityAndFreshness(station: Station, fetchedAt: Instant?) {
+    private fun showCapacityAndFreshness(entry: StationWithAvailability, fetchedAt: Instant?) {
         val views = binding ?: return
         val freshness = freshnessOf(fetchedAt, Instant.now())
         val age = freshness.toStatusLine(requireContext(), freshness.isStale)
-        views.capacity.text = station.capacity?.let { capacity ->
+        // No capacity that would contradict the counts above it (SPEC §7.2).
+        views.capacity.text = entry.capacityWorthShowing?.let { capacity ->
             getString(
                 R.string.station_capacity_and_age,
                 resources.getQuantityString(R.plurals.docks_total, capacity, capacity),
