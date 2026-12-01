@@ -333,6 +333,7 @@ writing one is a pull request against a single JSON file.
 |---|---|---|
 | The GBFS feed of each network served, named in its configuration | station availability | whatever the feed states — see below |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | base map, routing, landmarks | ODbL |
+| OpenStreetMap's [water polygons](https://osmdata.openstreetmap.de/data/water-polygons.html), from osmdata.openstreetmap.de | the sea on the base map | ODbL |
 | [Base Adresse Nationale](https://adresse.data.gouv.fr/) | house numbers, France | ODbL |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | house numbers, everywhere else | ODbL |
 | [Geofabrik's extract index](https://download.geofabrik.de/) | which extract covers a city's box | ODbL |

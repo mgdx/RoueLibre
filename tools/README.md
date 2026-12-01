@@ -334,6 +334,7 @@ the whole plane costs little and no place name can blank a map again.
 | Source | Use | Licence |
 |---|---|---|
 | [OpenStreetMap](https://www.openstreetmap.org) ([Geofabrik](https://download.geofabrik.de/) extracts) | base map, routing graph, landmarks | ODbL |
+| [Water polygons](https://osmdata.openstreetmap.de/data/water-polygons.html) of osmdata.openstreetmap.de, made from OpenStreetMap's coastlines | the sea on the base map | ODbL |
 | [Base Adresse Nationale](https://adresse.data.gouv.fr/) | house numbers | ODbL |
 | [BRouter](https://github.com/abrensch/brouter) 1.7.10 | routing graph generator | MIT |
 | [SRTM 1″](https://registry.opendata.aws/terrain-tiles/) through *terrain-tiles* | the graph's elevation data | public domain |
@@ -356,6 +357,22 @@ present" test takes for a complete download, every later run reusing it and
 failing three steps away. That host is also asked in HTTP/1.1, which it
 survives; Geofabrik served 164 extracts over HTTP/2 without one failure and is
 left alone.
+
+**The sea.** OpenStreetMap has no sea polygon: the sea exists there only as
+`natural=coastline` lines, and a regional extract holds them cut wherever the
+region ends, so no tag filter turns them into an area. Before, the map of a
+coastal city drew its sea in the colour of the land, the dotted municipal
+boundary alone marking the shore. The water polygons that
+osmdata.openstreetmap.de derives every day from those same coastlines close
+that gap: `generate_all.sh` fetches the split version in WGS 84 once, some
+900 MB, and unpacks it into `data/osm/water-polygons-split-4326/`, where it is
+reused like an extract; `build_tiles.py` cuts it to the box and adds what lies
+inside to the `water` layer, the one marked `includeSea` in
+`map_features.yaml`. The sea is therefore drawn exactly as a lake is, light and
+dark themes alike, and an inland box gets nothing from it — its tiles come out
+as they were. `python3 tools/sea_polygons.py --list-coastal` names the networks
+whose box reaches the sea, which are the ones to regenerate when that file is
+refreshed. A shapefile index (`.qix`) is written beside it on first use.
 
 **Which extracts a box is cut from.** The box is sampled every kilometre of
 ground and each sample takes the smallest extract holding it. Every kilometre
