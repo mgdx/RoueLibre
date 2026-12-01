@@ -1,6 +1,7 @@
 package io.github.mgdx.rouelibre.ui
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.fragment.app.DialogFragment
@@ -39,7 +40,9 @@ import io.github.mgdx.rouelibre.R
  * found again in a list that may have been read afresh meanwhile.
  *
  * Leaving without answering — the back gesture, a tap outside — sends nothing,
- * exactly as a builder's dialog did nothing when it was cancelled.
+ * exactly as a builder's dialog did nothing when it was cancelled. Unless the
+ * question was asked so that leaving it refuses it: where the refusal itself
+ * has something to say, leaving it silent says nothing at all.
  */
 class ConfirmationDialogFragment : DialogFragment() {
 
@@ -51,6 +54,11 @@ class ConfirmationDialogFragment : DialogFragment() {
             .setPositiveButton(asked.getInt(CONFIRM)) { _, _ -> answer(confirmed = true) }
             .setNegativeButton(asked.getInt(DISMISS)) { _, _ -> answer(confirmed = false) }
             .create()
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        if (requireArguments().getBoolean(LEAVING_REFUSES)) answer(confirmed = false)
     }
 
     private fun answer(confirmed: Boolean) {
@@ -68,6 +76,7 @@ class ConfirmationDialogFragment : DialogFragment() {
         private const val PAYLOAD = "payload"
         private const val REQUEST_KEY = "request-key"
         private const val CONFIRMED = "confirmed"
+        private const val LEAVING_REFUSES = "leaving-refuses"
 
         /**
          * Puts the question up, in [manager] so that [manager] can put it back.
@@ -86,6 +95,8 @@ class ConfirmationDialogFragment : DialogFragment() {
          *   the pieces it was made of.
          * @param payload what the caller will need in order to act on the
          *   answer, and may no longer have to hand by then.
+         * @param leavingRefuses whether the back gesture or a tap outside
+         *   answers as the refusal does, rather than sending nothing.
          */
         fun ask(
             manager: FragmentManager,
@@ -95,6 +106,7 @@ class ConfirmationDialogFragment : DialogFragment() {
             @StringRes confirm: Int,
             @StringRes dismiss: Int = R.string.action_cancel,
             payload: Bundle = Bundle(),
+            leavingRefuses: Boolean = false,
         ) {
             val question = ConfirmationDialogFragment().apply {
                 arguments = Bundle().apply {
@@ -104,12 +116,31 @@ class ConfirmationDialogFragment : DialogFragment() {
                     putInt(CONFIRM, confirm)
                     putInt(DISMISS, dismiss)
                     putBundle(PAYLOAD, payload)
+                    putBoolean(LEAVING_REFUSES, leavingRefuses)
                 }
             }
             manager.beginTransaction()
                 .setReorderingAllowed(true)
                 .add(question, requestKey)
                 .commitAllowingStateLoss()
+        }
+
+        /**
+         * Whether the question asked under [requestKey] is on screen now.
+         *
+         * Read off its window rather than off the manager: a question just
+         * withdrawn is still listed there until its removal has run, while
+         * its window is gone at once.
+         */
+        fun isAsking(manager: FragmentManager, requestKey: String): Boolean =
+            (manager.findFragmentByTag(requestKey) as? DialogFragment)?.dialog?.isShowing == true
+
+        /**
+         * Puts away the question asked under [requestKey], if it is up,
+         * sending no answer: what it asked about is no longer in question.
+         */
+        fun withdraw(manager: FragmentManager, requestKey: String) {
+            (manager.findFragmentByTag(requestKey) as? DialogFragment)?.dismissAllowingStateLoss()
         }
 
         /**
