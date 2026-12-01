@@ -28,8 +28,8 @@ import org.maplibre.android.maps.MapView
  * @param context the screen's context, for whether the device asks for
  *   reduced animations.
  * @param servedArea the box of the city the map serves, `null` when it
- *   declares none or none is known yet: a move beyond it is not made — see
- *   [cameraGoesTo].
+ *   declares none or none is known yet: a place beyond it is not framed — see
+ *   [showPlace].
  * @param handedOver the framing whoever opened this map asked it to open on,
  *   `null` when nobody did.
  */
@@ -107,8 +107,7 @@ internal class MainMapCamera(
     }
 
     /**
-     * Brings the map onto a point, unless it lies outside the served area —
-     * see [cameraGoesTo].
+     * Brings the map onto a point.
      *
      * The move is animated so one understands where one came from — unless the
      * device asks for reduced animations, in which case the map jumps straight
@@ -119,12 +118,12 @@ internal class MainMapCamera(
      * being measured a few milliseconds after it started. They are taken up
      * again on arrival, where they are measured on the framing that landed.
      *
-     * Asked again of a move that waited for the map: a place received from
-     * another application is laid down before the city is known, and the city
-     * is known by the time the map is ready.
+     * A raw move: the point may lie past the served area — a marker near its
+     * edge is aimed at from below, to clear the sheet — and the limits taken
+     * up again on arrival bring the camera back inside. To show a place, see
+     * [showPlace].
      */
     fun moveTo(target: LatLng, zoom: Double = PICKED_PLACE_ZOOM) {
-        if (!cameraGoesTo(target.toCoordinates(), servedArea())) return
         val map = map()
         if (map == null || !isReady()) {
             pendingFraming = Framing(target.toCoordinates(), zoom)
@@ -153,13 +152,36 @@ internal class MainMapCamera(
     }
 
     /**
+     * Brings the map onto a place, unless it lies outside the served area.
+     *
+     * The camera is penned inside the city's box, so sent beyond it, it stops
+     * at the edge nearest the place and frames that as the place: a place
+     * another application sent from Paris to a map of Lille was framed as
+     * fields at Wavrin, at the zoom of an address (SPEC §7.8). It is the
+     * reading "locate me" already refuses (SPEC §7.1), and the answer is the
+     * same: the map stays where it is, and the sentence saying the place lies
+     * outside carries the news on its own. Framing the whole area instead
+     * would still show everything but the place, and read as "it is somewhere
+     * in here".
+     */
+    fun showPlace(target: LatLng) {
+        if (liesOutside(target.toCoordinates(), servedArea())) return
+        moveTo(target)
+    }
+
+    /**
      * Reaches an address chosen, or a position found, while the map did not
      * exist, at the zoom it was sent at: once the style is ready is when it
      * can be reached.
+     *
+     * The check of [showPlace] is made again when a move that waited for the
+     * map is finally made: a received place is laid down before the city is
+     * known, and only then can it be found outside.
      */
     fun reachPendingTarget() {
         val pending = pendingFraming ?: return
         pendingFraming = null
+        if (liesOutside(pending.target, servedArea())) return
         moveTo(LatLng(pending.target.latitude, pending.target.longitude), pending.zoom)
     }
 

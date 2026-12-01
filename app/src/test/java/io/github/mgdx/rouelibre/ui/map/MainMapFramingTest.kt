@@ -141,23 +141,6 @@ class MainMapFramingTest {
     }
 
     @Test
-    fun `the camera goes to a place inside the city`() {
-        assertTrue(cameraGoesTo(IN_LILLE, LILLE))
-    }
-
-    /** A6: a place received from Paris was framed as fields at Wavrin. */
-    @Test
-    fun `the camera does not go to a place outside the city`() {
-        assertFalse(cameraGoesTo(IN_PARIS, LILLE))
-    }
-
-    /** No box, or none known yet: nothing pens the camera, so nothing is passed off. */
-    @Test
-    fun `without a box the camera goes anywhere`() {
-        assertTrue(cameraGoesTo(IN_PARIS, null))
-    }
-
-    @Test
     fun `a style built over the very file has nothing to do`() {
         assertEquals(
             MapRebuild.Nothing,

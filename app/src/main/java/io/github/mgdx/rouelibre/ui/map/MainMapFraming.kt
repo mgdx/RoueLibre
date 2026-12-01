@@ -84,24 +84,6 @@ internal fun framingOnFix(
 }
 
 /**
- * Whether the camera may be sent to [target] at all.
- *
- * Not outside the served area. The camera is penned inside the city's box, so
- * sent beyond it, it stops at the edge nearest the point and frames that as
- * the point: a place another application sent from Paris to a map of Lille
- * was framed as fields at Wavrin, at the zoom of an address (SPEC §7.8). It is
- * the reading "locate me" already refuses (SPEC §7.1), and the answer is the
- * same: the map stays where it is, and the sentence saying the place lies
- * outside carries the news on its own. Framing the whole area instead would
- * still show everything but the place, and read as "it is somewhere in here".
- *
- * @param servedArea the city's box, `null` when it declares none or none is
- *   known yet: nothing then pens the camera, and nothing is passed off.
- */
-internal fun cameraGoesTo(target: Coordinates, servedArea: BoundingBox?): Boolean =
-    !liesOutside(target, servedArea)
-
-/**
  * How the map is framed when nothing is remembered.
  *
  * On the user's position when it is already known, since that is what they
