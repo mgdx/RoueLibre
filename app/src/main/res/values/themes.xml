@@ -81,7 +81,7 @@
         <item name="materialButtonStyle">@style/Widget.RoueLibre.Button</item>
         <!-- Running text is justified, application-wide (SPEC §7). -->
         <item name="android:textViewStyle">@style/Widget.RoueLibre.Text</item>
-        <!-- …except a snackbar's message: see the style. -->
+        <!-- A snackbar's message too, held to six lines: see the style. -->
         <item name="snackbarTextViewStyle">@style/Widget.RoueLibre.Snackbar.TextView</item>
 
         <!-- A sheet is dressed by its own theme, and the line above does not
