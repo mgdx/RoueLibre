@@ -173,6 +173,18 @@ class MapFragment : Fragment() {
         locate = ::locateMe,
         onMessage = ::showMessage,
         onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
+        onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+        onWithdrawn = { reframing.onWithdrawn() },
+    )
+
+    /** The map backing off when the circle of uncertainty grows past it. */
+    private val reframing = UncertaintyReframingOnMap(
+        map = { mapLibreMap.takeIf { styleLoaded } },
+        mapView = { binding?.map },
+        held = {
+            mainMapHoldsFraming(isPicking()) { parentFragmentManager.findFragmentByTag(it) != null }
+        },
+        frame = camera::moveTo,
     )
 
     /** What is said, and offered, to somebody standing outside the city. */
@@ -357,6 +369,7 @@ class MapFragment : Fragment() {
 
     private fun onMapReady(map: MapLibreMap) {
         mapLibreMap = map
+        reframing.watch(map)
         loadTilesIfInstalled()
     }
 
@@ -533,6 +546,7 @@ class MapFragment : Fragment() {
             streetBikes.publish()
             savedPlaces.publish()
             userPosition.showLastKnown()
+            reframing.onStyleLoaded()
             publishStations()
             // An address chosen while the map did not exist: now is when it
             // can be reached.

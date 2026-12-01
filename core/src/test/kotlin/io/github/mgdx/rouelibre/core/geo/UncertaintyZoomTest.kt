@@ -106,6 +106,36 @@ class UncertaintyZoomTest {
         assertEquals(10.0, fix(1_000.0).zoom(usual = 10.0), 0.0)
     }
 
+    /**
+     * The circle fills the 360 dp of the Fairphone 3's shorter side at
+     * log2(78 271.52 · 0.6346 · 360 / 2 000) = 13.12 for a kilometre.
+     */
+    @Test
+    fun `a kilometre overflows past the zoom its circle fills the shorter side at`() {
+        assertEquals(false, fix(1_000.0).overflowsAt(13.1))
+        assertEquals(true, fix(1_000.0).overflowsAt(13.15))
+    }
+
+    @Test
+    fun `the circle framed by locate me does not overflow`() {
+        val framed = fix(800.0).zoom()
+        assertEquals(false, fix(800.0).overflowsAt(framed))
+    }
+
+    @Test
+    fun `a fix drawing no circle never overflows`() {
+        assertEquals(false, fix(25.0).overflowsAt(22.0))
+        assertEquals(false, fix(null).overflowsAt(22.0))
+    }
+
+    @Test
+    fun `a view not yet measured has nothing to overflow`() {
+        assertEquals(false, fix(1_000.0).uncertaintyOverflows(STREET, 0.0, 3.0))
+    }
+
+    private fun PositionFix.overflowsAt(zoom: Double) =
+        uncertaintyOverflows(zoom, viewportShortSidePixels = 1_080.0, pixelsPerDp = 3.0)
+
     private companion object {
         const val STREET = 16.0
     }

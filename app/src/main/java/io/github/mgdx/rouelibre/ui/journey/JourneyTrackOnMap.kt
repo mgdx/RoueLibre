@@ -10,6 +10,7 @@ import io.github.mgdx.rouelibre.data.OwnBikeKind
 import io.github.mgdx.rouelibre.databinding.FragmentJourneyResultBinding
 import io.github.mgdx.rouelibre.ui.BikeFleet
 import io.github.mgdx.rouelibre.ui.map.ServedAreaCamera
+import io.github.mgdx.rouelibre.ui.prefersReducedMotion
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -212,6 +213,34 @@ internal class JourneyTrackOnMap(
         // animation where it stands. They are taken up on arrival, however the
         // move ends — a gesture during it cancels the animation, and a camera
         // left unpenned is what lets the edge of the served area show.
+        map.animateCamera(
+            update,
+            object : MapLibreMap.CancelableCallback {
+                override fun onCancel() = limits?.holdAgain() ?: Unit
+                override fun onFinish() = limits?.holdAgain() ?: Unit
+            },
+        )
+    }
+
+    /**
+     * Brings the map onto a point at a zoom, as the main map's camera does.
+     *
+     * The limits over the served area stand down for the move and are taken up
+     * on arrival, however it ends: laid again mid-flight, they jump the camera
+     * inside the box and kill the animation — a move backing off, wider than
+     * the floor measured on the framing being left, died that way. Where the
+     * device asks for reduced animations the map jumps straight there (SPEC §7).
+     */
+    fun moveTo(target: LatLng, zoom: Double) {
+        val map = map() ?: return
+        val limits = servedArea
+        limits?.releaseForMove()
+        val update = CameraUpdateFactory.newLatLngZoom(target, zoom)
+        if (binding()?.root?.context?.prefersReducedMotion() != false) {
+            map.moveCamera(update)
+            limits?.holdAgain()
+            return
+        }
         map.animateCamera(
             update,
             object : MapLibreMap.CancelableCallback {

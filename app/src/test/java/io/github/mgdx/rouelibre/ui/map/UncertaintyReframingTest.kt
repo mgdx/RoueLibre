@@ -1,0 +1,241 @@
+package io.github.mgdx.rouelibre.ui.map
+
+import io.github.mgdx.rouelibre.core.geo.Coordinates
+import io.github.mgdx.rouelibre.core.geo.PositionFix
+import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
+import io.github.mgdx.rouelibre.data.location.LocationReading
+import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
+import io.github.mgdx.rouelibre.ui.stations.StreetBikeSheet
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The map backing off when the followed circle grows past the screen
+ * (SPEC §7.1, since 1 December 2026).
+ *
+ * The anomaly held shut, as seen on a Fairphone 3: a point precise to eight
+ * metres, framed at the street's zoom by "locate me", gave way half a minute
+ * later to a fix eight hundred metres wide, and the circle veiled the map from
+ * edge to edge while the framing stayed put.
+ */
+class UncertaintyReframingTest {
+
+    @Test
+    fun `a circle grown past the screen backs the map off as locate me would`() {
+        val zoom = zoomReframing(WIDE, PRECISE, camera(), NOW)
+
+        assertNotNull(zoom)
+        assertEquals(WIDE.zoomShowingUncertainty(STREET, SHORT_SIDE, DENSITY), zoom!!, 1e-9)
+        assertTrue(zoom < STREET)
+    }
+
+    @Test
+    fun `a first fix leaves the framing it finds alone`() {
+        // The screen just rebuilt, or the journey framed on its track: no
+        // circle was seen to fit, so none is seen to grow.
+        assertNull(zoomReframing(fix(400.0), previous = null, camera(), NOW))
+    }
+
+    @Test
+    fun `a first fix already overflowing leaves the framing alone`() {
+        assertNull(zoomReframing(WIDE, previous = null, camera(), NOW))
+    }
+
+    @Test
+    fun `nothing moves while a finger is moving the map`() {
+        assertNull(zoomReframing(WIDE, PRECISE, camera(moving = true), NOW))
+    }
+
+    @Test
+    fun `nothing moves while the screen holds its framing`() {
+        // A point being picked, or a station's sheet open.
+        assertNull(zoomReframing(WIDE, PRECISE, camera(held = true), NOW))
+    }
+
+    @Test
+    fun `nothing moves while the user's point is out of view`() {
+        assertNull(zoomReframing(WIDE, PRECISE, camera(inView = { false }), NOW))
+    }
+
+    @Test
+    fun `the point before the fix in view is enough`() {
+        val before = PRECISE.coordinates
+        assertNotNull(
+            zoomReframing(
+                WIDE.copy(coordinates = ELSEWHERE),
+                PRECISE,
+                camera(inView = {
+                    it ==
+                        before
+                }),
+                NOW,
+            ),
+        )
+    }
+
+    @Test
+    fun `a shrinking circle brings the map no closer`() {
+        assertNull(zoomReframing(PRECISE, WIDE, camera(), NOW))
+        assertNull(zoomReframing(fix(400.0), WIDE, camera(), NOW))
+    }
+
+    @Test
+    fun `a circle still within the screen leaves the framing alone`() {
+        assertNull(zoomReframing(fix(60.0), PRECISE, camera(), NOW))
+    }
+
+    /**
+     * On the equator, at zoom 14, a dp spans 2π · 6 378 137 / 512 / 2^14 m,
+     * and a radius of 180 dp makes the circle exactly the 360 dp of the
+     * Fairphone 3's shorter side.
+     */
+    @Test
+    fun `a circle exactly as wide as the shorter side does not overflow, wider does`() {
+        val radius = 2 * Math.PI * 6_378_137.0 / 512.0 * 180.0 / 16_384.0
+        val onEquator = Coordinates(0.0, 0.0)
+        val exact = fix(radius).copy(coordinates = onEquator)
+        val before = PRECISE.copy(coordinates = onEquator)
+
+        assertNull(zoomReframing(exact, before, camera(zoom = 14.0), NOW))
+        assertNotNull(zoomReframing(exact, before, camera(zoom = 14.001), NOW))
+    }
+
+    @Test
+    fun `a circle that overflowed already was left so by the user`() {
+        // Zoomed in on purpose past a 400 m circle: a wider one does not
+        // pull the map back at every fix.
+        assertNull(zoomReframing(WIDE, fix(400.0), camera(), NOW))
+    }
+
+    @Test
+    fun `a circle the previous fix no longer drew counts as fitting`() {
+        val greyed = fix(400.0, takenAt = NOW - 90_000L)
+        assertNotNull(zoomReframing(WIDE, greyed, camera(), NOW))
+    }
+
+    @Test
+    fun `a fix already grey on arrival draws no circle and moves nothing`() {
+        val greyed = fix(800.0, takenAt = NOW - 90_000L)
+        assertNull(zoomReframing(greyed, PRECISE, camera(), NOW))
+    }
+
+    @Test
+    fun `the reframed circle does not overflow, so the next fix leaves it`() {
+        val zoom = checkNotNull(zoomReframing(WIDE, PRECISE, camera(), NOW))
+        assertNull(zoomReframing(fix(800.0, takenAt = NOW), WIDE, camera(zoom = zoom), NOW))
+    }
+
+    @Test
+    fun `a reframe cut short by the map's floor is not tried again`() {
+        // Ten kilometres wants a zoom under 10; the map stops at 11, and the
+        // circle still overflows there.
+        val huge = fix(10_000.0)
+        val wanted = checkNotNull(zoomReframing(huge, PRECISE, camera(), NOW))
+        assertTrue(wanted < MIN_ZOOM)
+
+        val next = fix(10_000.0, takenAt = NOW)
+        assertNull(zoomReframing(next, huge, camera(zoom = MIN_ZOOM), NOW))
+    }
+
+    @Test
+    fun `a growth during a move is owed, and framed once the camera rests`() {
+        val reframing = UncertaintyReframing()
+        assertNull(reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW))
+
+        val framing = reframing.onSettled(camera(), NOW)
+
+        assertEquals(WIDE.coordinates, framing?.target)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a growth before the style is in place is owed until it is`() {
+        val reframing = UncertaintyReframing()
+        assertNull(reframing.onFollowed(PRECISE, WIDE, camera = null, NOW))
+        assertNotNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a fix arriving while one is owed is weighed against the fix seen fitting`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW)
+        val wider = fix(900.0, takenAt = NOW)
+
+        // Against WIDE it would read as a circle already overflowing.
+        val framing = reframing.onFollowed(WIDE, wider, camera(), NOW)
+
+        assertNotNull(framing)
+    }
+
+    @Test
+    fun `a gesture drops what is owed`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW)
+        reframing.drop()
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a point withdrawn while a reframe is owed leaves nothing to frame`() {
+        // Location switched off mid-gesture: ShownPoint draws null, which the
+        // screen passes on as a withdrawal.
+        val reframing = UncertaintyReframing()
+        val shown = ShownPoint { if (it == null) reframing.drop() }
+        shown.receive(LocationReading.Fix(PRECISE))
+        reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW)
+
+        shown.receive(LocationReading.LocationOff)
+
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `the sheet of a station or of a bike holds the main map's framing`() {
+        assertTrue(mainMapHoldsFraming(picking = false) { it == StationDetailSheet.TAG })
+        assertTrue(mainMapHoldsFraming(picking = false) { it == StreetBikeSheet.TAG })
+        assertTrue(mainMapHoldsFraming(picking = true) { false })
+        assertFalse(mainMapHoldsFraming(picking = false) { false })
+        assertFalse(mainMapHoldsFraming(picking = false) { it == "anything-else" })
+    }
+
+    @Test
+    fun `nothing is owed while the screen holds its framing`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(moving = true, held = true), NOW)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a settling camera with nothing owed moves nothing`() {
+        assertNull(UncertaintyReframing().onSettled(camera(), NOW))
+    }
+
+    private fun camera(
+        zoom: Double = STREET,
+        moving: Boolean = false,
+        held: Boolean = false,
+        inView: (Coordinates) -> Boolean = { true },
+    ) = CameraAtFix(zoom, SHORT_SIDE, DENSITY, moving, held, inView)
+
+    private companion object {
+        val LILLE = Coordinates(50.6371, 3.0630)
+        val ELSEWHERE = Coordinates(50.6450, 3.0700)
+        const val NOW = 1_000_000L
+        const val STREET = 16.0
+        const val MIN_ZOOM = 11.0
+
+        /** The Fairphone 3: 1 080 pixels across at a density of 3. */
+        const val SHORT_SIDE = 1_080.0
+        const val DENSITY = 3.0
+
+        fun fix(accuracy: Double, takenAt: Long = NOW - 1_000L) =
+            PositionFix(LILLE, accuracy, takenAt)
+
+        val PRECISE = fix(8.0)
+        val WIDE = fix(800.0)
+    }
+}

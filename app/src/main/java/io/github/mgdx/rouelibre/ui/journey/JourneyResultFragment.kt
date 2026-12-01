@@ -28,6 +28,7 @@ import io.github.mgdx.rouelibre.ui.BikeFleet
 import io.github.mgdx.rouelibre.ui.cityLabel
 import io.github.mgdx.rouelibre.ui.map.MapAttitudeController
 import io.github.mgdx.rouelibre.ui.map.MapStyleLoader
+import io.github.mgdx.rouelibre.ui.map.UncertaintyReframingOnMap
 import io.github.mgdx.rouelibre.ui.map.UserPositionDisplay
 import io.github.mgdx.rouelibre.ui.map.UserPositionMarker
 import io.github.mgdx.rouelibre.ui.map.UserPositionOnMap
@@ -42,7 +43,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.maplibre.android.MapLibre
-import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.Style
@@ -209,6 +209,16 @@ class JourneyResultFragment : Fragment() {
         locate = ::locateMe,
         onMessage = { showMessage(getString(it)) },
         onRefusedForGood = { binding?.root?.let(::offerLocationSettings) },
+        onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+        onWithdrawn = { reframing.onWithdrawn() },
+    )
+
+    /** The map backing off when the circle of uncertainty grows past it. */
+    private val reframing = UncertaintyReframingOnMap(
+        map = { mapLibreMap.takeIf { styleLoaded } },
+        mapView = { binding?.map },
+        held = { false },
+        frame = track::moveTo,
     )
 
     private val viewModel: JourneyViewModel by viewModels {
@@ -497,6 +507,7 @@ class JourneyResultFragment : Fragment() {
 
     private fun onMapReady(map: MapLibreMap) {
         mapLibreMap = map
+        reframing.watch(map)
         val tiles = container.datasetStore.fileOf(DatasetKind.Tiles)
         // Turned and tilted by hand, exactly as the main map is (SPEC §7.1,
         // §7.4): a map one learns to handle on one screen must answer the same
@@ -536,6 +547,7 @@ class JourneyResultFragment : Fragment() {
 
             styleLoaded = true
             track.draw(viewModel.state.value, origin.position, destination.position)
+            reframing.onStyleLoaded()
         }
     }
 
@@ -594,11 +606,11 @@ class JourneyResultFragment : Fragment() {
             }
             val map = mapLibreMap ?: return@launch
             val mapView = binding?.map ?: return@launch
-            map.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    LatLng(position.latitude, position.longitude),
-                    fix.zoomShowingUncertaintyIn(mapView, map.maxZoomLevel),
-                ),
+            // Through the track's camera, which stands the served area's limits
+            // down for the move and honours reduced animations.
+            track.moveTo(
+                LatLng(position.latitude, position.longitude),
+                fix.zoomShowingUncertaintyIn(mapView, map.maxZoomLevel),
             )
         }
     }

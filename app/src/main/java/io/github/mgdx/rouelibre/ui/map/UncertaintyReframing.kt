@@ -1,0 +1,192 @@
+package io.github.mgdx.rouelibre.ui.map
+
+import io.github.mgdx.rouelibre.core.geo.Coordinates
+import io.github.mgdx.rouelibre.core.geo.PositionFix
+import io.github.mgdx.rouelibre.core.geo.isStaleAt
+import io.github.mgdx.rouelibre.core.geo.uncertaintyOverflows
+import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
+import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
+import io.github.mgdx.rouelibre.ui.stations.StreetBikeSheet
+
+/**
+ * What the camera is doing as the decision of [zoomReframing] is taken:
+ * everything it reads off the map.
+ *
+ * @property zoom the camera's zoom.
+ * @property shortSidePixels the smaller of the map view's two dimensions, in
+ *   physical pixels.
+ * @property pixelsPerDp the screen density.
+ * @property moving whether the camera is moving: a gesture once it has moved
+ *   the map, a fling running on after it, or an animation of ours.
+ * @property held whether the screen holds its framing for a reason of its own:
+ *   a point being picked, whose target is the middle of the map, or the sheet
+ *   of a station or of a bike out of station open, its marker aimed at above
+ *   the sheet — see [mainMapHoldsFraming].
+ * @property inView whether a point lies inside the view.
+ */
+internal data class CameraAtFix(
+    val zoom: Double,
+    val shortSidePixels: Double,
+    val pixelsPerDp: Double,
+    val moving: Boolean,
+    val held: Boolean,
+    val inView: (Coordinates) -> Boolean,
+)
+
+/**
+ * Whether the main map holds its framing against a reframe — see
+ * [CameraAtFix.held].
+ *
+ * A point being picked is the middle of the map. A station's sheet, and a
+ * bike's out of station, each aim at their marker from above the sheet: a
+ * reframe would move what the user is looking at out from under them.
+ *
+ * @param picking whether the map is picking a point (SPEC §7.3).
+ * @param isOpen whether the sheet of this tag is open on the screen.
+ */
+internal fun mainMapHoldsFraming(picking: Boolean, isOpen: (tag: String) -> Boolean): Boolean =
+    picking || MARKER_SHEET_TAGS.any(isOpen)
+
+/** The sheets that aim the map at their marker. */
+private val MARKER_SHEET_TAGS = listOf(StationDetailSheet.TAG, StreetBikeSheet.TAG)
+
+/**
+ * The zoom to frame the map at, centred on [shown], when the following has
+ * just let its uncertainty circle grow past the screen — `null` to leave the
+ * framing alone (SPEC §7.1, since 1 December 2026).
+ *
+ * The point follows the device and the framing does not, as a rule: "locate
+ * me" is what brings the map back. The exception is a circle grown wider than
+ * the view — a precise fix giving way, half a minute on, to a wifi fix eight
+ * hundred metres wide — which veils the map from edge to edge with nothing to
+ * say what the veil is. The map then backs off as "locate me" would on a
+ * circle that size, the circle spanning three fifths of the shorter side.
+ *
+ * Each condition below keeps that exception from taking the map from under the
+ * user:
+ * - **Only while the camera is still and the screen does not hold it.** A move
+ *   in flight is a hand on the map, its fling, or a framing the screen was
+ *   asked for, and a reframe laid on top would cancel it. A point being picked
+ *   is the middle of the map, and a marker's sheet aims at its marker: moving
+ *   either would change what the user is looking at.
+ * - **Only while the user's point is in view.** A map panned off to another
+ *   neighbourhood is being read there, and recentring on the user is exactly
+ *   the move the rule refuses. The point before this fix counts as well as the
+ *   one after it: a wide fix lands somewhere else, often off the screen the
+ *   precise point was framed on.
+ * - **Only a circle seen to fit, and growing past the screen.** The circle
+ *   shown before must have been there, and still fit at this zoom. A first fix
+ *   has nothing before it — the screen just rebuilt, or the journey result just
+ *   framed on its track — and the framing it finds is one the user chose, or
+ *   the journey: neither is taken back for a circle nobody saw grow. A circle
+ *   that overflowed already was left so by the user, zooming in on purpose,
+ *   and pulling the map back at every fix would fight that hand every two
+ *   seconds. A fix drawing no circle — precise, announcing no accuracy, or
+ *   already grey on arrival — has nothing to fit.
+ * - **Never closer.** A shrinking circle brings nothing: only overflowing was
+ *   asked for, and zooming in at every sharper fix would make the map breathe
+ *   with the satellites.
+ *
+ * There is no to-and-fro: the reframe leaves the circle at three fifths of the
+ * view, and only a circle grown past the whole view sets off another, so the
+ * accuracy has to swing by more than half again before the map moves twice —
+ * and it only ever moves outwards. A reframe the map's own floor cuts short
+ * leaves the circle overflowing, and the next fix, finding it so, leaves it.
+ *
+ * @param shown the fix now on the map, whose circle is weighed.
+ * @param previous the fix shown before [shown], `null` when there was none.
+ * @param camera the camera as it stands.
+ * @param nowMillis the present instant, on the fixes' forward-only clock.
+ */
+internal fun zoomReframing(
+    shown: PositionFix,
+    previous: PositionFix?,
+    camera: CameraAtFix,
+    nowMillis: Long,
+): Double? {
+    if (previous == null || camera.moving || camera.held) return null
+    if (!camera.inView(previous.coordinates) && !camera.inView(shown.coordinates)) return null
+    if (!shown.overflowsIn(camera, nowMillis)) return null
+    if (previous.overflowsIn(camera, nowMillis)) return null
+    return shown.zoomShowingUncertainty(camera.zoom, camera.shortSidePixels, camera.pixelsPerDp)
+}
+
+/**
+ * [zoomReframing] over time: a circle that grows past the screen while the
+ * camera cannot be moved is owed a reframe, weighed again once it can.
+ *
+ * Without it the growth was lost for good: a fix landing mid-gesture, or before
+ * the style is in place, was turned down, and the next one — finding a circle
+ * that already overflowed — read the veil as the user's choice.
+ *
+ * A gesture starting drops what is owed: the hand on the map has the last
+ * word, and whatever zoom it leaves is its own.
+ */
+internal class UncertaintyReframing {
+
+    /** The fix last seen fitting, and the latest one, while a reframe waits. */
+    private var owed: Owed? = null
+
+    private data class Owed(val previous: PositionFix?, val shown: PositionFix)
+
+    /**
+     * Weighs a fix the following has just put on the map.
+     *
+     * @param camera the camera, `null` while the map or its style is not
+     *   there to be measured or moved.
+     * @return where to frame the map — on [shown] — or `null`.
+     */
+    fun onFollowed(
+        previous: PositionFix?,
+        shown: PositionFix,
+        camera: CameraAtFix?,
+        nowMillis: Long,
+    ): Framing? {
+        // While a reframe waits, the fix it was weighed against stays the one
+        // to compare with: the fixes in between were never framed either.
+        val waiting = owed
+        val before = if (waiting != null) waiting.previous else previous
+        owed = null
+        if (camera?.held == true) return null
+        if (camera == null || camera.moving) {
+            owed = Owed(before, shown)
+            return null
+        }
+        return framingOn(shown, before, camera, nowMillis)
+    }
+
+    /**
+     * Weighs again what is owed, the camera having come to rest or the style
+     * being in place.
+     *
+     * @return where to frame the map — on the owed fix — or `null`.
+     */
+    fun onSettled(camera: CameraAtFix, nowMillis: Long): Framing? {
+        val pending = owed ?: return null
+        if (camera.moving) return null
+        owed = null
+        return framingOn(pending.shown, pending.previous, camera, nowMillis)
+    }
+
+    private fun framingOn(
+        shown: PositionFix,
+        previous: PositionFix?,
+        camera: CameraAtFix,
+        nowMillis: Long,
+    ): Framing? = zoomReframing(shown, previous, camera, nowMillis)
+        ?.let { Framing(shown.coordinates, it) }
+
+    /**
+     * Drops what is owed: a hand has taken the map, the map was rebuilt — and
+     * the framing it comes back on is one nobody saw the circle grow over — or
+     * the point left the map, leaving nothing to frame on.
+     */
+    fun drop() {
+        owed = null
+    }
+}
+
+/** Whether this fix draws a circle, and the circle overflows the view at its zoom. */
+private fun PositionFix.overflowsIn(camera: CameraAtFix, nowMillis: Long): Boolean =
+    !isStaleAt(nowMillis) &&
+        uncertaintyOverflows(camera.zoom, camera.shortSidePixels, camera.pixelsPerDp)

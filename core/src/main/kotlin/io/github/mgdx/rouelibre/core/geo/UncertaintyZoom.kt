@@ -42,16 +42,57 @@ public fun PositionFix.zoomShowingUncertainty(
     viewportShortSidePixels: Double,
     pixelsPerDp: Double,
 ): Double {
-    val radiusMetres = accuracyMetres ?: return usualZoom
-    if (isPreciseEnough || viewportShortSidePixels <= 0.0 || pixelsPerDp <= 0.0) return usualZoom
-    val availableDp = viewportShortSidePixels / pixelsPerDp * CIRCLE_SHARE_OF_SHORT_SIDE
+    val fittingZoom = zoomFitting(CIRCLE_SHARE_OF_SHORT_SIDE, viewportShortSidePixels, pixelsPerDp)
+        ?: return usualZoom
+    return min(usualZoom, fittingZoom)
+}
+
+/**
+ * True when this fix's uncertainty circle, at [zoom], is wider than the map
+ * view's shorter side: it no longer fits on the screen, and past that it veils
+ * the map from edge to edge (SPEC §7.1).
+ *
+ * The shorter side rather than the diagonal: a circle wider than it already
+ * runs off two opposite edges, so its rim — the one part of it that says how
+ * wide the doubt is — is no longer seen whole.
+ *
+ * False for a fix that draws no circle — at or under [isPreciseEnough]'s
+ * threshold, or announcing no accuracy — and for a view not yet measured,
+ * there being no circle, or no screen, to overflow.
+ *
+ * @param zoom the camera's zoom.
+ * @param viewportShortSidePixels the smaller of the map view's two dimensions,
+ *   in physical pixels.
+ * @param pixelsPerDp the screen density.
+ */
+public fun PositionFix.uncertaintyOverflows(
+    zoom: Double,
+    viewportShortSidePixels: Double,
+    pixelsPerDp: Double,
+): Boolean {
+    val overflowingPast = zoomFitting(WHOLE_SHORT_SIDE, viewportShortSidePixels, pixelsPerDp)
+        ?: return false
+    return zoom > overflowingPast
+}
+
+/**
+ * The zoom at which this fix's uncertainty circle spans [share] of the view's
+ * shorter side, `null` when there is no circle, or no view, to measure.
+ */
+private fun PositionFix.zoomFitting(
+    share: Double,
+    viewportShortSidePixels: Double,
+    pixelsPerDp: Double,
+): Double? {
+    val radiusMetres = accuracyMetres ?: return null
+    if (isPreciseEnough || viewportShortSidePixels <= 0.0 || pixelsPerDp <= 0.0) return null
+    val availableDp = viewportShortSidePixels / pixelsPerDp * share
     // Web Mercator: at zoom z a dp spans the equator's length divided by the
     // world's width in dp, 512 · 2^z, shrunk by the cosine of the latitude.
     // Solving "diameter in dp ≤ room" for z gives the logarithm below.
     val metresPerDpAtZoomZero =
         EQUATOR_LENGTH_METRES / TILE_SIZE_DP * cos(Math.toRadians(coordinates.latitude))
-    val fittingZoom = log2(availableDp * metresPerDpAtZoomZero / (2 * radiusMetres))
-    return min(usualZoom, fittingZoom)
+    return log2(availableDp * metresPerDpAtZoomZero / (2 * radiusMetres))
 }
 
 /**
@@ -64,6 +105,9 @@ public fun PositionFix.zoomShowingUncertainty(
  * running past it.
  */
 private const val CIRCLE_SHARE_OF_SHORT_SIDE = 0.6
+
+/** The whole of the view's shorter side: past it, the circle overflows. */
+private const val WHOLE_SHORT_SIDE = 1.0
 
 /**
  * The length of the equator on the Web Mercator sphere, whose radius is the

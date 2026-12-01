@@ -7,6 +7,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.RoueLibreApplication
 import io.github.mgdx.rouelibre.core.geo.PositionFix
+import io.github.mgdx.rouelibre.data.location.LocationReading
 import io.github.mgdx.rouelibre.ui.LocationPermissionRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -35,6 +36,11 @@ import kotlinx.coroutines.launch
  * @param onMessage says what could not be done, given as a string resource.
  * @param onRefusedForGood says that the system turned a press down without a
  *   dialog, and offers the application's settings page (SPEC §10).
+ * @param onFollowed hears of each fix the following puts on the map, with the
+ *   one it replaces — for the map to back off when the circle grows past the
+ *   screen (see [zoomReframing]).
+ * @param onWithdrawn hears that the point left the map — location switched
+ *   off, the permission withdrawn — so that no reframe still waits on it.
  */
 internal class UserPositionOnMap(
     private val fragment: Fragment,
@@ -42,13 +48,18 @@ internal class UserPositionOnMap(
     private val locate: () -> Unit,
     private val onMessage: (Int) -> Unit,
     private val onRefusedForGood: () -> Unit,
+    private val onFollowed: (previous: PositionFix?, shown: PositionFix) -> Unit,
+    private val onWithdrawn: () -> Unit,
 ) {
 
     /**
      * The point shown, and the decisions about it — see [ShownPoint]. It lives
      * as long as the fragment, so it survives a rebuild of the view.
      */
-    private val point = ShownPoint { fix -> display()?.show(fix) }
+    private val point = ShownPoint { fix ->
+        display()?.show(fix)
+        if (fix == null) onWithdrawn()
+    }
 
     /**
      * Whether the point may follow the device: the permission as it stands.
@@ -125,7 +136,8 @@ internal class UserPositionOnMap(
      * **The point follows, the map does not.** Recentring at every fix would
      * take the map back from under the user each time they looked a street
      * further on; the framing stays theirs, and "locate me" is what brings it
-     * back to the point.
+     * back to the point. The one exception, a circle grown past the screen, is
+     * the screen's to weigh: each fix shown is handed to [onFollowed].
      *
      * Only if the permission is granted: opening a map asks for nothing it has
      * not been allowed to, and a user who has refused keeps a map without a
@@ -143,10 +155,16 @@ internal class UserPositionOnMap(
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 permitted.collectLatest { allowed ->
                     if (!allowed) return@collectLatest
-                    container.deviceLocation.positions().collect(point::receive)
+                    container.deviceLocation.positions().collect(::receive)
                 }
             }
         }
+    }
+
+    /** Applies what the following reported, and passes on a fix it put on the map. */
+    private fun receive(reading: LocationReading) {
+        val previous = point.fix
+        point.receive(reading)?.let { shown -> onFollowed(previous, shown) }
     }
 
     /**
