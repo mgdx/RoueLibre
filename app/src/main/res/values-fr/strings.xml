@@ -815,7 +815,7 @@
          down without a dialog, after a "don't ask again", and the banner's
          button opening the application's page in the Android settings
          (SPEC 10). -->
-    <string name="location_refused_for_good">La localisation n’est pas autorisée pour l’appli. Tu peux l’autoriser dans ses paramètres.</string>
+    <string name="location_refused_for_good">La localisation n’est pas autorisée pour cette application. Tu peux l’autoriser dans ses paramètres.</string>
     <string name="location_open_settings">Paramètres</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
