@@ -13,6 +13,7 @@ import io.github.mgdx.rouelibre.core.geo.distanceInMetresTo
 import io.github.mgdx.rouelibre.core.station.AvailabilityMode
 import io.github.mgdx.rouelibre.core.station.BikeKindFilter
 import io.github.mgdx.rouelibre.core.station.StationWithAvailability
+import io.github.mgdx.rouelibre.core.station.capacityWorthShowing
 import io.github.mgdx.rouelibre.core.station.displayFor
 import io.github.mgdx.rouelibre.core.station.isBeyondCoveredArea
 import io.github.mgdx.rouelibre.databinding.ItemStationBinding
@@ -148,7 +149,9 @@ class StationAdapter(private val onOpen: (StationWithAvailability) -> Unit) :
                 // through a number format, which would group "59260" into
                 // "59 260" (SPEC §9).
                 ?: context.inServedDigits(entry.station.postalCode.orEmpty())
-            val detail = entry.station.capacity
+            // No capacity that would contradict the counts beside it — "0
+            // docking points" under ten bikes (SPEC §7.2).
+            val detail = entry.capacityWorthShowing
                 ?.let {
                     // A network that publishes neither postcode nor position
                     // leaves nothing before the separator, and the row opened

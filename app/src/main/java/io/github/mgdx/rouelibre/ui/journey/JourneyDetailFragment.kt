@@ -31,6 +31,7 @@ import io.github.mgdx.rouelibre.core.routing.smoothedOver
 import io.github.mgdx.rouelibre.core.station.Station
 import io.github.mgdx.rouelibre.core.station.VehicleKind
 import io.github.mgdx.rouelibre.core.station.WantedBikeKind
+import io.github.mgdx.rouelibre.core.station.capacityWorthShowing
 import io.github.mgdx.rouelibre.data.OwnBikeKind
 import io.github.mgdx.rouelibre.databinding.FragmentJourneyDetailBinding
 import io.github.mgdx.rouelibre.databinding.ItemJourneyPlaceBinding
@@ -624,7 +625,7 @@ class JourneyDetailFragment : Fragment() {
                         option.bikesAtDeparture,
                         option.bikesAtDeparture,
                     ),
-                    station = departure.station,
+                    capacity = capacityWorthShowing(departure.station.capacity),
                 ),
             )
         }
@@ -656,7 +657,10 @@ class JourneyDetailFragment : Fragment() {
                     counted = option.docksAtArrival
                         ?.let { resources.getQuantityString(R.plurals.docks_available, it, it) }
                         ?: getString(R.string.docks_available_unlimited),
-                    station = option.arrivalStation,
+                    capacity = capacityWorthShowing(
+                        option.arrivalStation.capacity,
+                        docksCounted = option.docksAtArrival ?: 0,
+                    ),
                 )
             } else {
                 null
@@ -704,10 +708,11 @@ class JourneyDetailFragment : Fragment() {
      *
      * The capacity is only there when the feed publishes it: "8 bikes of 40
      * docks" places the count on a scale, and a bare count on a station whose
-     * size is unknown is still worth reading.
+     * size is unknown is still worth reading. A capacity contradicting the
+     * count is left out the same way ([capacityWorthShowing], SPEC §7.2).
      */
-    private fun availabilityOf(counted: String, station: Station): String {
-        val capacity = station.capacity ?: return counted
+    private fun availabilityOf(counted: String, capacity: Int?): String {
+        capacity ?: return counted
         return getString(
             R.string.address_detail,
             counted,
