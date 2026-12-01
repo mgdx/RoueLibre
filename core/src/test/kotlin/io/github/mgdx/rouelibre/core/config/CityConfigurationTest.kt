@@ -131,6 +131,42 @@ class CityConfigurationTest {
         assertEquals(null, (outcome as Outcome.Success).value.country)
     }
 
+    @Test
+    fun `every configuration names the source its addresses come from`() {
+        // The "about" screen credits that source (SPEC §4.5): a configuration
+        // the reader could not place would leave it guessing.
+        val configurations = publishedConfigurations().toMap()
+
+        configurations.forEach { (name, configuration) ->
+            assertTrue("no known address source in $name", configuration.addressSource != null)
+        }
+        assertEquals(
+            AddressSource.BASE_ADRESSE_NATIONALE,
+            configurations.getValue("lille.json").addressSource,
+        )
+        assertEquals(
+            AddressSource.OPENSTREETMAP,
+            configurations.getValue("roquetas-de-mar.json").addressSource,
+        )
+        assertEquals(
+            AddressSource.OPENSTREETMAP,
+            configurations.getValue("schleswig.json").addressSource,
+        )
+    }
+
+    @Test
+    fun `an address source the reader does not know is not guessed at`() {
+        val absent = CityConfigurationReader.read(MINIMAL_CONFIGURATION) as Outcome.Success
+        assertEquals(null, absent.value.addressSource)
+        val unknown = CityConfigurationReader.read(
+            MINIMAL_CONFIGURATION.replace(
+                "\"configVersion\": 1,",
+                "\"configVersion\": 1, \"dataSources\": { \"addressSource\": \"cadastre\" },",
+            ),
+        ) as Outcome.Success
+        assertEquals(null, unknown.value.addressSource)
+    }
+
     private fun publishedConfigurations(): List<Pair<String, CityConfiguration>> {
         val directory = checkNotNull(System.getProperty("rouelibre.cityConfigurations")) {
             "configuration directory not supplied by the build"
