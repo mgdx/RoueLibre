@@ -8,10 +8,15 @@ true — both are what these tests are for.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import add_city
 from add_city import keeping_distant_clusters
 from city_config import CityConfig
 
@@ -82,6 +87,42 @@ class RewrittenConfiguration(unittest.TestCase):
         self.assertIs(True, rebuilt[KEY])
         self.assertEqual(former["$comment"], rebuilt["$comment"])
         self.assertEqual(14, rebuilt["stationCount"])
+
+
+class RefreshedSources(unittest.TestCase):
+    """``add_city.py --refresh-sources`` reads the departments off the box."""
+
+    def refresh(self, survey_departments: list[str]) -> tuple[int, dict]:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "quimper.json"
+        document = json.loads((CITIES / "quimper.json").read_text(encoding="utf-8"))
+        path.write_text(json.dumps(document), encoding="utf-8")
+        configurations = {"breizhgo": {"path": path, "document": document}}
+        # The survey drew its box without the three far stations, so it names
+        # fewer departments than the box the configuration carries.
+        survey = {
+            "discoveryUrl": document["gbfs"]["discoveryUrl"],
+            "country": "FR",
+            "banDepartments": survey_departments,
+        }
+        extracts = mock.Mock()
+        extracts.for_box.return_value = document["dataSources"]["osmRegions"]
+        with mock.patch.object(
+            add_city, "departments_of_box",
+            return_value=list(document["dataSources"]["banDepartments"]),
+        ) as asked, contextlib.redirect_stdout(io.StringIO()):
+            changed = add_city.refresh_data_sources([survey], configurations, extracts)
+        asked.assert_called_once_with(document["boundingBox"])
+        return changed, json.loads(path.read_text(encoding="utf-8")) if changed else document
+
+    def test_a_survey_drawn_on_a_smaller_box_does_not_move_the_departments(self) -> None:
+        changed, document = self.refresh(["22", "29", "35", "44", "56"])
+        self.assertEqual(0, changed)
+        self.assertEqual(
+            ["22", "29", "35", "44", "49", "50", "53", "56"],
+            document["dataSources"]["banDepartments"],
+        )
 
 
 if __name__ == "__main__":
