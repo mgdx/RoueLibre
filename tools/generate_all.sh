@@ -23,8 +23,8 @@
 # there is no national base to download, and the configuration says so with
 # "addressSource": "openstreetmap".
 #
-# The source downloads (OSM extract, BAN extracts) are kept in data/ and
-# reused from one run to the next.
+# The source downloads (OSM extract, the planet's water polygons, BAN
+# extracts) are kept in data/ and reused from one run to the next.
 #
 # --addresses-only regenerates the address index and the manifest alone, for a
 # change to the index builder that leaves the map and the routing graph as they
@@ -259,6 +259,53 @@ align_snapshots() {
   done
 }
 
+# One file for every city, nine hundred megabytes, fetched once and kept like
+# the extracts. That is long enough for a connection to drop mid-body, so
+# unlike download_verified this resumes the partial file rather than starting
+# over, and an archive already whole is unpacked rather than fetched again. It
+# is unpacked under a temporary name, so that an interrupted unzip is never
+# taken for a complete one. It is NOT refreshed by itself: every run of
+# build_tiles.py prints the date of its data, and refreshing it is deleting
+# data/osm/water-polygons-split-4326/ before the next run.
+fetch_water_polygons() {
+  local directory="data/osm/water-polygons-split-4326"
+  local archive="data/osm/water-polygons-split-4326.zip"
+  local unpacking="data/osm/water-polygons.unpacking"
+  local url attempt
+  if [[ -f "$directory/water_polygons.shp" ]]; then
+    echo "Water polygons already present: $directory"
+    return 0
+  fi
+  command -v unzip >/dev/null || {
+    echo "Error: \"unzip\" is missing: sudo apt install unzip" >&2
+    exit 1
+  }
+  url="$("$PYTHON" tools/sea_polygons.py --url)"
+  if ! unzip -tq "$archive" >/dev/null 2>&1; then
+    rm -f "$archive"
+    echo "Downloading the water polygons (the sea, for the whole planet)…"
+    for attempt in 1 2 3 4 5; do
+      curl -fSL -C - --retry 5 --retry-all-errors --retry-delay 5 \
+        -o "${archive}.part" "$url" && break
+      echo "  water polygons: attempt $attempt stopped, resuming…" >&2
+      sleep $((attempt * 5))
+    done
+    if ! unzip -tq "${archive}.part" >/dev/null 2>&1; then
+      rm -f "${archive}.part"
+      echo "Error: could not download the water polygons from $url" >&2
+      exit 1
+    fi
+    mv "${archive}.part" "$archive"
+  fi
+  rm -rf "$unpacking"
+  unzip -q "$archive" -d "$unpacking"
+  # A directory left without its .shp — by a hand that deleted only that —
+  # would take the move into itself rather than be replaced by it.
+  rm -rf "$directory"
+  mv "$unpacking/water-polygons-split-4326" "$directory"
+  rm -rf "$unpacking" "$archive"
+}
+
 if [[ "$SKIP_DOWNLOAD" -eq 0 ]]; then
   echo
   echo "── Sources ──"
@@ -295,6 +342,12 @@ if [[ "$SKIP_DOWNLOAD" -eq 0 ]]; then
   else
     echo "OSM extract already present: $OSM_FILE"
   fi
+
+  # The sea is not in the extracts: OpenStreetMap holds it as coastlines only,
+  # and the base map takes it from the planet's water polygons instead (see
+  # tools/sea_polygons.py). The map alone needs it, so --addresses-only
+  # neither fetches it nor asks for unzip.
+  [[ "$ADDRESSES_ONLY" -eq 1 ]] || fetch_water_polygons
 
   IFS=',' read -ra DEPTS <<< "$DEPARTMENTS"
   [[ "$ADDRESS_SOURCE" == "ban" ]] || DEPTS=()

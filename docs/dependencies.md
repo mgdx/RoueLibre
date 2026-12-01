@@ -26,6 +26,8 @@ free of telemetry — the procedure for adding one is in
 
 The data generation tools are not shipped to anybody's phone, but they decide
 what the downloaded datasets contain, so they are pinned like the rest:
-`osmium-tool`, `tippecanoe`, `fontTools`, and the map creator from
+`osmium-tool`, `tippecanoe`, `fontTools`, `unzip` for the planet's water
+polygons — read without any geographic library, by `tools/sea_polygons.py`
+alone — and the map creator from
 [BRouter](https://github.com/abrensch/brouter) (MIT), whose version is pinned
 and whose archive is verified by SHA-256 digest.
