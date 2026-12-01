@@ -84,11 +84,25 @@
                 android:text="@string/about_attribution_osm"
                 android:textAppearance="@style/TextAppearance.RoueLibre.Body" />
 
+            <!-- The addresses come from the city served: the Base Adresse
+                 Nationale in France, OpenStreetMap everywhere else (SPEC §4.3).
+                 Both lines are shown until the city is known, and both stay
+                 when it cannot be: a credit owed is never dropped on a guess
+                 (see AddressCredits.kt). -->
             <TextView
+                android:id="@+id/addresses_ban"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_s"
                 android:text="@string/about_attribution_ban"
+                android:textAppearance="@style/TextAppearance.RoueLibre.Body" />
+
+            <TextView
+                android:id="@+id/addresses_openstreetmap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/about_attribution_addresses_osm"
                 android:textAppearance="@style/TextAppearance.RoueLibre.Body" />
 
             <TextView
