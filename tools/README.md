@@ -233,8 +233,9 @@ puts 14 % of its stations on the far side of Cyprus and keeps them. Where the
 rule would still cut a network's own towns off, its configuration can say so:
 `"keepDistantClusters": true` in the `boundingBox` block, written by hand and
 read by `compute_bbox.py` and `sample_stations.py`, keeps every cluster and
-logs it as kept. BreizhGo carries it, for its three stations in
-Ille-et-Vilaine.
+logs it as kept; `add_city.py --overwrite` draws the box the same way and
+writes the key back, its comment with it. BreizhGo carries it, for its three
+stations in Ille-et-Vilaine.
 
 **A box that shrinks takes its old files with it.** A city's output directory
 is never wiped between runs — `tiles.mbtiles` and `addresses.sqlite` cost hours

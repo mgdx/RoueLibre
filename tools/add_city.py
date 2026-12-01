@@ -327,6 +327,24 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def keeping_distant_clusters(box: dict, former: dict) -> dict:
+    """The box block of a rewritten configuration, its hand-set key put back.
+
+    The former block's comment comes back with it, since that is where the
+    decision is explained, and the key sits right after it as it did there:
+    a rewrite changes the figures and nothing else of the block.
+    """
+    rebuilt = {}
+    for key, value in box.items():
+        if key == "$comment":
+            rebuilt[key] = former.get("$comment", value)
+            rebuilt["keepDistantClusters"] = True
+        else:
+            rebuilt[key] = value
+    rebuilt.setdefault("keepDistantClusters", True)
+    return rebuilt
+
+
 def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
                          extracts: Extracts) -> int:
     """Bring the "dataSources" block of the served cities up to their box.
@@ -515,16 +533,21 @@ def main() -> int:
 
         # A configuration rewritten in place keeps the operators its city was
         # narrowed to: they are a decision about the feed, not a survey result,
-        # and the box must be drawn around those operators alone (§15).
-        provider_ids = (
+        # and the box must be drawn around those operators alone (§15). The
+        # same goes for the distant clusters it keeps (§4): the owner decided
+        # BreizhGo's three stations in Ille-et-Vilaine are its own, and a
+        # rewrite must neither drop them from the box nor forget the decision.
+        existing = (
             CityConfig(configurations[served_by]["path"], configurations[served_by]["document"])
-            .provider_ids
             if served_by
-            else frozenset()
+            else None
         )
+        provider_ids = existing.provider_ids if existing else frozenset()
+        keep_distant_clusters = existing.keeps_distant_clusters if existing else False
         try:
             surveyed = survey_stations(
-                kept_by_providers(load_stations(network["discoveryUrl"], None), provider_ids)
+                kept_by_providers(load_stations(network["discoveryUrl"], None), provider_ids),
+                keep_distant_clusters,
             )
             stations = surveyed.stations
             box = bounding_box_of_stations(stations).expanded_by_metres(
@@ -545,6 +568,10 @@ def main() -> int:
         )
         if provider_ids:
             document["gbfs"]["providerIds"] = sorted(provider_ids)
+        if keep_distant_clusters:
+            document["boundingBox"] = keeping_distant_clusters(
+                document["boundingBox"], existing.document["boundingBox"]
+            )
         path = arguments.cities_dir / f"{file_name}.json"
         with path.open("w", encoding="utf-8") as stream:
             json.dump(document, stream, ensure_ascii=False, indent=2)
