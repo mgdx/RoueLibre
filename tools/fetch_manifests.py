@@ -24,9 +24,12 @@ regenerated here and is the newer of the two by construction. Nor is anything
 written into a directory that holds data files without a manifest — a
 generation cut short — since its files and an online manifest would disagree.
 
-The published catalogue is read first. If it does not answer, the index itself
-is missing or the URL is wrong, and every city would look unpublished: the tool
-stops. A city answering 404 is reported as never published, unless the
+The published catalogue is read first. When *latest* serves none — a
+publication interrupted after deleting its index, or a release of heavy files
+made *latest* — the newest release holding a catalogue is found with ``gh``,
+read-only, and the manifests are taken from it. When no release holds one, the
+tool stops unless ``--first-publication`` says there is nothing to find yet:
+otherwise every city would look unpublished. A city answering 404 is reported as never published, unless the
 catalogue — the one in the repository or the one online — gives it a size, in
 which case its manifest has gone missing and that is an error. Any other
 failure to reach the host stops the tool, because carrying on would only report
@@ -36,6 +39,7 @@ Usage:
     python3 tools/fetch_manifests.py [--dry-run] [--refresh] [--network ID]...
                                      [--data-dir PATH] [--cities-dir PATH]
                                      [--catalogue PATH] [--repo OWNER/NAME]
+                                     [--first-publication]
 """
 
 from __future__ import annotations
@@ -45,11 +49,14 @@ import hashlib
 import http.client
 import json
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from build_manifest import is_generated_file
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -189,29 +196,111 @@ def download(url: str) -> bytes | None:
         raise FetchError(f"{url} could not be reached: {reason!r}") from None
 
 
-def online_catalogue(url: str) -> dict:
-    """The catalogue published in the index, which must answer.
+@dataclass(frozen=True)
+class ServedIndex:
+    """The catalogue an index release serves, and where its manifests are.
 
-    Raises:
-        FetchError: when it does not, or is not JSON.
+    ``release`` is None when *latest* answers, which is where the application
+    looks; otherwise it names the release the index was found in instead.
     """
-    payload = download(url)
-    if payload is None:
-        raise FetchError(
-            f"{url} answered 404: the index release is missing or the URL is "
-            f"wrong, and every city would look unpublished")
+
+    catalogue: dict
+    release: str | None
+
+    def manifest_url(self, city: City, repo: str) -> str:
+        if self.release is None:
+            return city.manifest_url
+        return release_url(repo, self.release, f"manifest-{city.identifier}.json")
+
+
+def release_url(repo: str, release: str, name: str) -> str:
+    return f"https://github.com/{repo}/releases/download/{release}/{name}"
+
+
+def catalogue_url_of(catalogue: dict, path: Path) -> str:
+    url = catalogue.get("catalogueUrl")
+    if not url:
+        raise FetchError(f"{path} has no catalogueUrl: run python3 "
+                         f"tools/build_catalogue.py")
+    return url
+
+
+def gh_read(arguments: list[str]) -> str:
+    """The output of a read-only gh command, FetchError if it fails."""
+    try:
+        result = subprocess.run(["gh", *arguments], capture_output=True, text=True)
+    except OSError as error:
+        raise FetchError(f"gh cannot be run: {error}") from None
+    if result.returncode != 0:
+        raise FetchError(f"gh {' '.join(arguments[:3])} failed: "
+                         f"{result.stderr.strip()[:300]}")
+    return result.stdout
+
+
+def newest_index_release(repo: str) -> str | None:
+    """The newest release of ``repo`` holding a catalogue, or None.
+
+    Read only. Needed when *latest* serves no catalogue: a run interrupted
+    between deleting the index and re-creating it, or a release of heavy files
+    that became *latest* on creation.
+    """
+    listing = json.loads(gh_read(["release", "list", "--repo", repo, "--limit",
+                                  "200", "--json", "tagName,createdAt,isDraft"]))
+    for release in sorted(listing, key=lambda entry: entry["createdAt"],
+                          reverse=True):
+        if release.get("isDraft"):
+            continue
+        names = gh_read(["release", "view", release["tagName"], "--repo", repo,
+                         "--json", "assets", "--jq", ".assets[].name"])
+        if "catalogue.json" in names.split():
+            return release["tagName"]
+    return None
+
+
+def parse_catalogue(payload: bytes, url: str) -> dict:
     try:
         return json.loads(payload)
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise FetchError(f"{url} is not JSON") from None
 
 
+def served_index(catalogue_url: str, repo: str) -> ServedIndex | None:
+    """The index being served: the one *latest* names, or failing that the
+    newest release holding a catalogue. None when there is none anywhere —
+    a first publication, or a run interrupted after deleting the only one.
+
+    Raises:
+        FetchError: when the host or gh cannot be reached, which is never
+            taken for an absent index.
+    """
+    payload = download(catalogue_url)
+    if payload is not None:
+        return ServedIndex(parse_catalogue(payload, catalogue_url), None)
+    release = newest_index_release(repo)
+    if release is None:
+        return None
+    url = release_url(repo, release, "catalogue.json")
+    payload = download(url)
+    if payload is None:
+        raise FetchError(f"{url} answered 404 although {release} lists it")
+    return ServedIndex(parse_catalogue(payload, url), release)
+
+
+NO_INDEX = ("no release of {repo} holds a catalogue: no index is online. On a "
+            "first publication, or to resume one interrupted after its index "
+            "was deleted, pass --first-publication; the catalogue in the "
+            "repository then guards alone")
+
+
 def write_fetched(path: Path, payload: bytes, replace: bool) -> None:
-    """Write ``payload`` at ``path``, then its marker.
+    """Write its marker, then ``payload`` at ``path``.
 
     Through a temporary name, so an interrupted run never leaves half a manifest
-    that the next one would then take for a regenerated city's. Without
-    ``replace``, something already at ``path`` raises FileExistsError.
+    that the next one would then take for a regenerated city's. The marker goes
+    first: interrupted between the two, a marker that matches no manifest marks
+    nothing, whereas a fetched manifest without its marker would pass for a
+    generated one. Without ``replace``, something already at ``path`` raises
+    FileExistsError.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_name(path.name + ".part")
@@ -219,24 +308,27 @@ def write_fetched(path: Path, payload: bytes, replace: bool) -> None:
     if path.exists() and not replace:
         partial.unlink()
         raise FileExistsError(path)
-    partial.replace(path)
     marker_of(path).write_text(hashlib.sha256(payload).hexdigest() + "\n",
                                encoding="utf-8")
+    partial.replace(path)
 
 
 def data_files_in(directory: Path) -> list[str]:
-    """What a generation left in ``directory``, the manifest and marker aside."""
+    """What a generation left in ``directory``, the manifest and marker aside,
+    and what no generation writes — hidden and partial files — aside too."""
     if not directory.is_dir():
         return []
     return sorted(path.name for path in directory.iterdir()
-                  if path.name not in ("manifest.json", "manifest.json.part",
-                                       MARKER_NAME))
+                  if path.name not in ("manifest.json", MARKER_NAME)
+                  and is_generated_file(path))
 
 
 def fetch(cities: list[City], data_dir: Path, dry_run: bool, published: set[str],
-          repo: str, refresh: bool = False) -> Report:
+          repo: str, refresh: bool = False,
+          index: ServedIndex | None = None) -> Report:
     """Bring back the manifest of every city of ``cities`` with none locally,
-    and with ``refresh`` the fetched ones again.
+    and with ``refresh`` the fetched ones again, from ``index`` when it is not
+    the one *latest* serves.
 
     Raises:
         FetchError: as soon as the host cannot be reached.
@@ -254,7 +346,8 @@ def fetch(cities: list[City], data_dir: Path, dry_run: bool, published: set[str]
                 f"{target.parent} holds {', '.join(leftovers[:3])} without a "
                 f"manifest of its own: finish its generation, or empty it")))
             continue
-        payload = download(city.manifest_url)
+        payload = download(index.manifest_url(city, repo) if index
+                           else city.manifest_url)
         if payload is None:
             if city.identifier in published:
                 report.errors.append((city.identifier,
@@ -309,6 +402,8 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
                              "names the published one")
     parser.add_argument("--repo", default=DEFAULT_REPO,
                         help="the repository the manifests' files must be in")
+    parser.add_argument("--first-publication", action="store_true",
+                        help="go on when no release holds an index at all")
     return parser.parse_args(argv)
 
 
@@ -324,9 +419,16 @@ def main(argv: list[str] | None = None) -> int:
             cities = [city for city in cities
                       if city.identifier in arguments.network]
         local = json.loads(arguments.catalogue.read_text(encoding="utf-8"))
-        published = published_ids(local, online_catalogue(local["catalogueUrl"]))
+        index = served_index(catalogue_url_of(local, arguments.catalogue),
+                             arguments.repo)
+        if index is None and not arguments.first_publication:
+            raise FetchError(NO_INDEX.format(repo=arguments.repo))
+        if index is not None and index.release is not None:
+            print(f"latest serves no catalogue: reading the index of "
+                  f"{index.release}")
+        published = published_ids(local, index.catalogue if index else None)
         report = fetch(cities, arguments.data_dir, arguments.dry_run, published,
-                       arguments.repo, arguments.refresh)
+                       arguments.repo, arguments.refresh, index)
     except FetchError as error:
         print(f"\nError: {error}", file=sys.stderr)
         return 1

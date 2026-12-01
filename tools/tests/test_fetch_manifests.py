@@ -105,6 +105,8 @@ class FetchManifests(unittest.TestCase):
         self.catalogue = root / "catalogue.json"
         self.write_catalogue({})
         self.online_catalogue: bytes | int = json.dumps(catalogue_of({})).encode()
+        # The newest release holding a catalogue, when latest serves none.
+        self.newest_index: str | None = None
 
     def tearDown(self) -> None:
         self.directory.cleanup()
@@ -116,12 +118,15 @@ class FetchManifests(unittest.TestCase):
         urlopen, asked = host({CATALOGUE_URL: self.online_catalogue, **pages})
         out = io.StringIO()
         with mock.patch.object(fetch_manifests.urllib.request, "urlopen", urlopen), \
+                mock.patch.object(fetch_manifests, "newest_index_release",
+                                  lambda repo: self.newest_index), \
                 contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(out):
             status = fetch_manifests.main(
                 ["--cities-dir", str(self.cities), "--data-dir", str(self.data),
                  "--catalogue", str(self.catalogue), "--repo", REPO, *arguments])
-        return status, out.getvalue(), [url for url in asked if url != CATALOGUE_URL]
+        return status, out.getvalue(), [url for url in asked
+                                        if not url.endswith("/catalogue.json")]
 
     def target(self, network: str) -> Path:
         return self.data / network / "manifest.json"
@@ -173,14 +178,56 @@ class FetchManifests(unittest.TestCase):
         self.assertEqual(1, status)
         self.assertIn("answers 404", out)
 
-    def test_a_missing_online_catalogue_stops_the_tool(self) -> None:
+    def test_no_index_anywhere_stops_the_tool(self) -> None:
         """Every city would otherwise look never published."""
         write_config(self.cities, "pony")
         self.online_catalogue = 404
         status, out, asked = self.run_tool({URL.format(id="pony"): self.body("pony")})
         self.assertEqual(1, status)
         self.assertEqual([], asked)
-        self.assertIn("index release is missing", out)
+        self.assertIn("--first-publication", out)
+
+    def test_a_first_publication_goes_on_when_said_so(self) -> None:
+        write_config(self.cities, "pony")
+        self.online_catalogue = 404
+        status, out, _ = self.run_tool({}, "--first-publication")
+        self.assertEqual(0, status, out)
+        self.assertIn("1 never published", out)
+
+    def test_the_newest_index_stands_in_for_latest(self) -> None:
+        """Latest serving no catalogue — a release of heavy files made latest,
+        or an index deleted mid-run — the manifests come from the newest
+        release holding one."""
+        write_config(self.cities, "pony")
+        self.write_catalogue({"pony": 4})
+        self.online_catalogue = 404
+        self.newest_index = "data-2026-05"
+        release = f"https://github.com/{REPO}/releases/download/data-2026-05/"
+        status, out, asked = self.run_tool({
+            release + "catalogue.json": json.dumps(catalogue_of({"pony": 4})).encode(),
+            release + "manifest-pony.json": self.body("pony"),
+        })
+        self.assertEqual(0, status, out)
+        self.assertEqual([release + "manifest-pony.json"], asked)
+        self.assertIn("data-2026-05", out)
+        self.assertTrue(self.target("pony").exists())
+
+    def test_a_catalogue_without_its_url_is_a_clear_error(self) -> None:
+        write_config(self.cities, "pony")
+        self.catalogue.write_text(json.dumps({"cities": []}))
+        status, out, _ = self.run_tool({})
+        self.assertEqual(1, status)
+        self.assertIn("no catalogueUrl", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_hidden_and_partial_files_are_no_leftovers(self) -> None:
+        write_config(self.cities, "pony")
+        (self.data / "pony").mkdir()
+        (self.data / "pony" / ".DS_Store").write_bytes(b"x")
+        (self.data / "pony" / "manifest.json.part").write_bytes(b"{")
+        status, out, _ = self.run_tool({URL.format(id="pony"): self.body("pony")})
+        self.assertEqual(0, status, out)
+        self.assertTrue(self.target("pony").exists())
 
     def test_a_manifest_of_another_network_is_refused(self) -> None:
         write_config(self.cities, "pony")
@@ -370,8 +417,10 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
                                    self.fetched_digest, 4)).encode(),
             replace=False)
         self.write_catalogue()
-        # The catalogue the index online serves, whatever this run's tag.
+        # The catalogue latest serves, whatever this run's tag, and the
+        # releases holding an index, by tag.
         self.served = json.loads(self.catalogue.read_text())
+        self.index_releases = {self.TAG: self.served}
 
         # What is online, kept up to date by the uploads the test lets through.
         self.online = {
@@ -411,12 +460,23 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
                 release[Path(argument).name] = sha256_of(Path(argument))
         elif words[:2] == ["release", "delete"]:
             self.online.pop(words[2], None)
+            self.index_releases.pop(words[2], None)
         return ""
 
-    def serve_catalogue(self, url: str) -> dict:
-        if isinstance(self.served, Exception):
-            raise self.served
-        return self.served
+    def download(self, url: str) -> bytes | None:
+        """The host as fetch_manifests sees it: the catalogue latest serves
+        (None for a 404), and those of the releases holding an index."""
+        if url == CATALOGUE_URL:
+            if isinstance(self.served, Exception):
+                raise self.served
+            return None if self.served is None else json.dumps(self.served).encode()
+        release, name = url.rsplit("/", 2)[-2:]
+        if name == "catalogue.json" and release in self.index_releases:
+            return json.dumps(self.index_releases[release]).encode()
+        return None
+
+    def newest_index_release(self, repo: str) -> str | None:
+        return max(self.index_releases, default=None)
 
     def publish(self, *arguments: str) -> tuple[int, str]:
         out = io.StringIO()
@@ -426,8 +486,9 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
                 mock.patch.object(publish_data, "run", self.run_command), \
                 mock.patch.object(publish_data, "online_digests",
                                   lambda tag, repo: self.online.get(tag)), \
-                mock.patch.object(publish_data, "online_catalogue",
-                                  self.serve_catalogue), \
+                mock.patch.object(fetch_manifests, "download", self.download), \
+                mock.patch.object(fetch_manifests, "newest_index_release",
+                                  self.newest_index_release), \
                 mock.patch.object(publish_data, "verify", return_value=True), \
                 mock.patch("sys.argv", ["publish_data.py", "--tag", self.TAG,
                                         *arguments]), \
@@ -510,6 +571,101 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         status, out = self.publish()
         self.assertEqual(0, status, out)
 
+    def created(self) -> dict[str, list[str]]:
+        """The releases created, with the options they were created with."""
+        return {gh_parts(command)[0][2]: command for command in self.commands
+                if command[0] == "gh"
+                and gh_parts(command)[0][:2] == ["release", "create"]}
+
+    def test_a_first_publication_is_refused_unless_said_so(self) -> None:
+        self.served = None
+        self.index_releases = {}
+        self.online = {}
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("--first-publication", out)
+        self.assertEqual([], self.uploaded())
+
+    def test_a_first_publication_goes_on_when_said_so(self) -> None:
+        self.served = None
+        self.index_releases = {}
+        self.online = {"data-2026-05-fr": self.online["data-2026-05-fr"]}
+        status, out = self.publish("--first-publication")
+        self.assertEqual(0, status, out)
+        self.assertIn("manifest-fetched.json", self.uploaded())
+
+    def test_a_first_publication_is_still_guarded_by_the_repository(self) -> None:
+        self.served = None
+        self.index_releases = {}
+        (self.data / "fetched" / "manifest.json").unlink()
+        status, out = self.publish("--first-publication")
+        self.assertEqual(1, status)
+        self.assertIn("would vanish from the index: fetched", out)
+
+    def test_a_country_release_made_latest_does_not_hide_the_index(self) -> None:
+        """Latest names a release of heavy files: the index beside it counts."""
+        self.served = None
+        status, out = self.publish()
+        self.assertEqual(0, status, out)
+        self.assertIn(f"comparing with the index of {self.TAG}", out)
+
+    def test_a_country_release_made_latest_still_guards(self) -> None:
+        self.served = None
+        (self.data / "fetched" / "manifest.json").unlink()
+        self.write_catalogue()
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("would vanish from the index: fetched", out)
+
+    def test_a_run_resumed_after_the_index_was_deleted(self) -> None:
+        """Interrupted between deleting the index and re-creating it: latest
+        serves nothing, and the previous index still says what was published."""
+        self.served = None
+        del self.index_releases[self.TAG]
+        del self.online[self.TAG]
+        self.index_releases["data-2026-05"] = json.loads(self.catalogue.read_text())
+        (self.data / "fetched" / "manifest.json").unlink()
+        self.write_catalogue()
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("would vanish from the index: fetched", out)
+
+    def test_a_run_resumed_after_the_only_index_was_deleted(self) -> None:
+        self.served = None
+        self.index_releases = {}
+        del self.online[self.TAG]
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("interrupted after its index was deleted", out)
+        status, out = self.publish("--first-publication")
+        self.assertEqual(0, status, out)
+
+    def test_only_the_index_is_created_latest(self) -> None:
+        del self.online[self.TAG]
+        status, out = self.publish()
+        self.assertEqual(0, status, out)
+        created = self.created()
+        self.assertIn("--latest=false", created[f"{self.TAG}-fr"])
+        self.assertNotIn("--latest", created[f"{self.TAG}-fr"])
+        self.assertIn("--latest", created[self.TAG])
+        self.assertNotIn("--latest=false", created[self.TAG])
+
+    def test_hidden_and_partial_files_do_not_unsettle_routing(self) -> None:
+        routing = self.data / "local" / "routing"
+        routing.mkdir()
+        segment = routing / "E0_N50.rd5"
+        segment.write_bytes(b"graph")
+        (routing / ".DS_Store").write_bytes(b"x")
+        (routing / "E5_N50.rd5.part").write_bytes(b"gr")
+        manifest = json.loads((self.data / "local" / "manifest.json").read_text())
+        manifest["datasets"].append({"id": "routing", "files": [{
+            "name": "E0_N50.rd5", "url": "https://x/data-2026-08-fr/local-E0_N50.rd5",
+            "sizeBytes": 5, "sha256": sha256_of(segment)}]})
+        self.write_manifest(manifest)
+        city = next(city for city in publish_data.read_cities()
+                    if city["id"] == "local")
+        self.assertTrue(publish_data.describes_its_files(city))
+
     def test_no_index_is_not_held_back(self) -> None:
         (self.data / "fetched" / "manifest.json").unlink()
         self.write_catalogue()
@@ -585,7 +741,88 @@ class OnlineDigests(unittest.TestCase):
                 self.ask(1, stderr)
 
 
+class LitterInTheRoutingFolder(unittest.TestCase):
+    """build_manifest.py describes every file of the routing folder, so a
+    .DS_Store or a partial download there would go out to every phone."""
+
+    def test_hidden_and_partial_files_are_not_described(self) -> None:
+        import build_manifest
+        routing = next(dataset for dataset in build_manifest.DATASETS
+                       if dataset.identifier == "routing")
+        with TemporaryDirectory() as directory:
+            folder = Path(directory) / "routing"
+            folder.mkdir()
+            (folder / "E0_N50.rd5").write_bytes(b"graph")
+            (folder / ".DS_Store").write_bytes(b"x")
+            (folder / "E5_N50.rd5.part").write_bytes(b"gr")
+            entry = build_manifest.describe(routing, Path(directory),
+                                            "https://x", "data-2026-08-fr", "pony")
+            self.assertEqual(["E0_N50.rd5"],
+                             [file["name"] for file in entry["files"]])
+
+    def test_a_folder_of_litter_alone_is_missing(self) -> None:
+        import build_manifest
+        routing = next(dataset for dataset in build_manifest.DATASETS
+                       if dataset.identifier == "routing")
+        with TemporaryDirectory() as directory:
+            folder = Path(directory) / "routing"
+            folder.mkdir()
+            (folder / ".DS_Store").write_bytes(b"x")
+            with self.assertRaises(build_manifest.ManifestError):
+                build_manifest.describe(routing, Path(directory),
+                                        "https://x", "data-2026-08-fr", "pony")
+
+
+class NewestIndexRelease(unittest.TestCase):
+    """Read with gh, never written: the newest release holding a catalogue."""
+
+    def answer(self, releases: list[dict], assets: dict[str, list[str]],
+               failing: bool = False):
+        def gh(command, capture_output=True, text=True):
+            if failing:
+                return subprocess.CompletedProcess(command, 1, "", "HTTP 503")
+            if command[1:3] == ["release", "list"]:
+                return subprocess.CompletedProcess(command, 0, json.dumps(releases), "")
+            return subprocess.CompletedProcess(
+                command, 0, "\n".join(assets.get(command[3], [])), "")
+        with mock.patch.object(fetch_manifests.subprocess, "run", gh):
+            return fetch_manifests.newest_index_release(REPO)
+
+    def test_the_newest_release_holding_a_catalogue_is_found(self) -> None:
+        releases = [
+            {"tagName": "data-2026-08-fr", "createdAt": "2026-08-20", "isDraft": False},
+            {"tagName": "data-2026-08", "createdAt": "2026-08-21", "isDraft": True},
+            {"tagName": "data-2026-05", "createdAt": "2026-05-02", "isDraft": False},
+            {"tagName": "data-2026-04", "createdAt": "2026-04-02", "isDraft": False},
+        ]
+        assets = {"data-2026-08-fr": ["pony-tiles.mbtiles"],
+                  "data-2026-08": ["catalogue.json"],
+                  "data-2026-05": ["manifest-pony.json", "catalogue.json"],
+                  "data-2026-04": ["catalogue.json"]}
+        self.assertEqual("data-2026-05", self.answer(releases, assets))
+
+    def test_none_when_no_release_holds_one(self) -> None:
+        releases = [{"tagName": "data-2026-08-fr", "createdAt": "2026-08-20"}]
+        self.assertIsNone(self.answer(releases, {}))
+
+    def test_a_failing_gh_is_never_taken_for_no_index(self) -> None:
+        with self.assertRaises(fetch_manifests.FetchError):
+            self.answer([], {}, failing=True)
+
+
 class Marker(unittest.TestCase):
+
+    def test_the_marker_is_written_before_the_manifest(self) -> None:
+        """Interrupted between the two, a fetched manifest must not be left
+        without its marker, where it would pass for a generated one."""
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "pony" / "manifest.json"
+            with mock.patch.object(Path, "replace", side_effect=OSError("cut")), \
+                    self.assertRaises(OSError):
+                fetch_manifests.write_fetched(target, b"{}", replace=False)
+            self.assertFalse(target.exists())
+            self.assertTrue(fetch_manifests.marker_of(target).exists())
+            self.assertFalse(fetch_manifests.is_fetched(target))
 
     def test_the_marker_holds_the_digest_of_the_manifest(self) -> None:
         with TemporaryDirectory() as directory:

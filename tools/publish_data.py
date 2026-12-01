@@ -31,6 +31,7 @@ Usage:
     python3 tools/publish_data.py [--dry-run] [--tag data-2026-08]
                                   [--repo mgdx/RoueLibre-data]
                                   [--network ID]... [--no-index]
+                                  [--first-publication]
 
 Re-runnable: an asset already online under the digest its manifest announces is
 left alone, so an interrupted upload is finished by running the command again.
@@ -47,8 +48,9 @@ from collections import defaultdict
 from pathlib import Path
 
 from build_manifest import sha256_of
-from fetch_manifests import (DEFAULT_REPO, FetchError, is_fetched,
-                             online_catalogue, published_ids)
+from build_manifest import is_generated_file
+from fetch_manifests import (DEFAULT_REPO, NO_INDEX, FetchError, catalogue_url_of,
+                             is_fetched, published_ids, served_index)
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -170,7 +172,8 @@ def configured_ids() -> set[str]:
             for path in CITIES_DIR.glob("*.json")}
 
 
-def check_index_complete(cities: list[dict]) -> None:
+def check_index_complete(cities: list[dict], repo: str,
+                         first_publication: bool) -> None:
     """Refuse to re-create an index that would leave a published city out.
 
     The index release is deleted and re-created from the manifests in data/out,
@@ -186,13 +189,25 @@ def check_index_complete(cities: list[dict]) -> None:
     says the missing cities were never generated. It must answer: a guard that
     passes when the index cannot be read guards nothing. A withdrawn city has
     no configuration and is let go.
+
+    When *latest* serves no catalogue — a run interrupted after deleting the
+    index, or a release of heavy files made *latest* — the newest release
+    holding one stands in for it. When none does anywhere, only
+    ``first_publication`` lets the run go on, guarded by the repository's
+    catalogue alone.
     """
     catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     try:
-        online = online_catalogue(catalogue["catalogueUrl"])
+        index = served_index(catalogue_url_of(catalogue, CATALOGUE), repo)
     except FetchError as error:
         raise PublishError(f"the published index cannot be read: {error}") from None
-    published = published_ids(catalogue, online) & configured_ids()
+    if index is None and not first_publication:
+        raise PublishError(NO_INDEX.format(repo=repo))
+    if index is not None and index.release is not None:
+        print(f"  latest serves no catalogue: comparing with the index of "
+              f"{index.release}")
+    published = published_ids(catalogue, index.catalogue if index else None) \
+        & configured_ids()
     missing = sorted(published - {city["id"] for city in cities})
     if not missing:
         print(f"  every published city has its manifest in {DATA_DIR}")
@@ -221,7 +236,8 @@ def describes_its_files(city: dict) -> bool:
         # build_manifest.py describes every file of the routing folder: a
         # segment added since is a change the manifest does not know of.
         if routing and {path.name for path in folder.iterdir()
-                        if path.is_file()} != set(described):
+                        if path.is_file() and is_generated_file(path)} \
+                != set(described):
             return False
         for name, entry in described.items():
             source = folder / name
@@ -340,12 +356,20 @@ def check_catalogue(cities: list[dict], stamped: set[str], dry_run: bool) -> Non
 
 
 def upload(tag: str, repo: str, title: str, notes: str,
-           files: list[tuple[Path, str]], staging: Path, dry_run: bool) -> int:
-    """Create the release if needed and upload what is not already there."""
+           files: list[tuple[Path, str]], staging: Path, dry_run: bool,
+           *, latest: bool) -> int:
+    """Create the release if needed and upload what is not already there.
+
+    ``latest`` is said out loud either way. gh marks a new release *latest* by
+    default, and a release of heavy files holding that place leaves
+    ``latest/download/manifest-<network>.json`` answering 404 to every phone:
+    only the index may take it.
+    """
     online = online_digests(tag, repo)
     if online is None:
         print(f"  creating release {tag}")
         run(["gh", "release", "create", tag, "--repo", repo,
+             "--latest" if latest else "--latest=false",
              "--title", title, "--notes", notes], dry_run)
         online = {}
 
@@ -489,6 +513,10 @@ def main() -> int:
                         help="publish the heavy files of these networks only, "
                              "by identifier; repeatable. The index release "
                              "still carries every generated city")
+    parser.add_argument("--first-publication", action="store_true",
+                        help="go on when no release holds an index at all: a "
+                             "first publication, or one interrupted after its "
+                             "index was deleted")
     parser.add_argument("--no-index", action="store_true",
                         help="leave the index release alone. The catalogue is "
                              "what makes a city visible to every installation, "
@@ -537,7 +565,8 @@ def main() -> int:
         # Before a single byte goes out, and only when the index is re-created.
         if not arguments.no_index:
             print("── Index completeness ──")
-            check_index_complete(cities)
+            check_index_complete(cities, arguments.repo,
+                                 arguments.first_publication)
             print()
 
         print("── Manifests ──")
@@ -564,7 +593,7 @@ def main() -> int:
                    f"Base maps, routing graphs and address indexes of "
                    f"{len(group)} conurbations. The manifests describing them "
                    f"are in the {arguments.tag} release.",
-                   files, staging, arguments.dry_run)
+                   files, staging, arguments.dry_run, latest=False)
 
         # Last, and re-created rather than updated: a release becomes "latest"
         # by being the newest, and the application's manifest URLs depend on
@@ -594,7 +623,7 @@ def main() -> int:
                "conurbations, and one manifest per city naming the files to "
                "download and their digests. The files themselves are in the "
                "per-country releases beside this one.",
-               index, staging, arguments.dry_run)
+               index, staging, arguments.dry_run, latest=True)
 
         if arguments.dry_run:
             print("\nDry run: nothing was sent.")

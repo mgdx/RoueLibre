@@ -73,7 +73,7 @@ def what_goes_up(city: dict, online: dict[str, str]) -> list[str]:
                 contextlib.redirect_stdout(io.StringIO()):
             publish_data.upload("data-2026-08-fr", "repo/data", "title", "notes",
                                 publish_data.heavy_files(city), Path(staging),
-                                dry_run=False)
+                                dry_run=False, latest=False)
     return sorted(sent)
 
 
