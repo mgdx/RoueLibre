@@ -18,36 +18,24 @@ also records what has no visible effect.
   Donkey Republic in the Schlei region — 21 stations from Schleswig to
   Kappeln over 981 km², 103 bikes all mechanical, 19.9 MB; and BreizhGo,
   the Ecovelo network of the Brittany region, set aside on 27 October and
-  served now on request — 11 stations at railway stations from Quimper to
-  Redon and Lannion, 136 electric bikes, 155 km by 126, 343 MB, the base
-  map alone 302 MB. Its three stations around Rennes, Vitré and Fougères
-  stand over 100 km from the rest and were set aside (§4), until the box was
-  widened to them the next day (see Changed below); the city list
-  says Quimper, the largest town in its box, and the map opens on Lorient,
-  its most populous cluster. The survey names Roquebike's operator after
-  its postal address and Schleswig's network after its district; both take
-  the operator's name, nextbike GmbH and Donkey Republic, as their sibling
-  cities do. The catalogue holds 365 networks; the README figures and the
-  catalogue are derived again.
-
-### Changed
-
-- **BreizhGo covers its fourteen stations.** The three in Ille-et-Vilaine —
-  Vitré, Fougères and Ker Lann — were shown in the list as beyond the data,
-  each a lone station 122 to 169 km from Lorient's cluster and so set aside
-  by the outlying rule of `SPEC.md` §4. The owner decided to serve the
-  network whole: `boundingBox.keepDistantClusters`, written by hand in its
-  configuration, makes `compute_bbox.py` and `sample_stations.py` keep every
-  cluster and name it in the log as kept. The box now runs east to Fougères,
-  221 km by 126 instead of 155 by 126, its data cut from the Basse-Normandie
-  extract as well and its addresses from departments 49, 50 and 53 as well;
-  Vitré and Ker Lann are among its eight sampled positions, so the network
-  is proposed to someone standing there (§15.1). It weighs
-  514 MB instead of 343 — 451 MB of base map instead of 302, 18.7 of routing
-  instead of 12.6, 44.0 of addresses instead of 28.5 — Rennes lying inside
-  the box now. The map still opens on Lorient, the only town with two
-  stations; the city list still says Quimper. The catalogue entry, the
-  normalisation reference cases and the README figures are derived again.
+  served now on request — 14 stations at railway stations from Quimper to
+  Lannion, Redon, Vitré and Fougères, 136 electric bikes, 221 km by 126,
+  514 MB, the base map alone 451 MB. Its three stations in Ille-et-Vilaine —
+  Vitré, Fougères and Ker Lann — each stand alone over 100 km from Lorient's
+  cluster, and the outlying rule of `SPEC.md` §4 would set them aside: the
+  owner decided to serve the network whole, so its configuration carries
+  `boundingBox.keepDistantClusters`, written by hand, which `compute_bbox.py`,
+  `sample_stations.py` and `add_city.py` honour, naming in the log each
+  cluster kept; a value that is not a JSON boolean is refused.
+  `add_city.py --refresh-sources` now reads a French box's departments off
+  the box the configuration carries, as `compute_bbox.py` does, rather than
+  off the survey's. The city list says Quimper, the largest town of the box
+  the survey drew, and the map opens on Lorient, its most populous cluster
+  and the only town with two stations. The survey names Roquebike's operator
+  after its postal address and Schleswig's network after its district; both
+  take the operator's name, nextbike GmbH and Donkey Republic, as their
+  sibling cities do. The catalogue holds 365 networks; the README figures and
+  the catalogue are derived again.
 
 ## [1.6.0]
 
