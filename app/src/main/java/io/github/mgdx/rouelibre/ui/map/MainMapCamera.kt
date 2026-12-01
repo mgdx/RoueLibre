@@ -93,29 +93,31 @@ internal class MainMapCamera(
         configuration: CityConfiguration,
         framingOnPosition: () -> Framing?,
     ) {
-        val remembered = lastCamera?.takeIf {
-            rememberedFramingSuits(it.target?.toCoordinates(), configuration.boundingBox)
-        }
-        val opening: Framing?
-        if (remembered != null) {
-            opening = null
-            map.cameraPosition = remembered
-        } else {
-            opening =
-                framingToOpenOn(
-                    handedOver(),
-                    configuration.boundingBox,
-                    configuration.map,
-                    framingOnPosition,
-                )
-            map.cameraPosition = opening.toCameraPosition()
-        }
-        // The configured centring alone is held where it is by coming closer:
-        // it was chosen for the stations under it (SPEC §4). A fix keeps the
-        // zoom that shows its uncertainty whole, and a framing remembered or
-        // handed over was already held inside the area when it was left.
-        val onConfiguredCentring = opening == openingFraming(onPosition = null, configuration.map)
-        holdOverServedArea(view, map, configuration, keepingTarget = onConfiguredCentring)
+        val choice = choiceToOpenOn(
+            remembered = lastFraming(),
+            handedOver = handedOver(),
+            servedArea = configuration.boundingBox,
+            defaults = configuration.map,
+            onPosition = framingOnPosition,
+        )
+        // A remembered framing is laid down whole, bearing and tilt included.
+        map.cameraPosition = lastCamera.takeIf { choice.source == FramingSource.Remembered }
+            ?: choice.framing.toCameraPosition()
+        // Only the configured centring is brought closer, once, at the first
+        // layout, on the shape the view has then. A turn of the phone rebuilds
+        // the screen on the framing it saved — a remembered one, never brought
+        // closer — and two edge cases follow, accepted: turned before that
+        // first layout, the map keeps the configured zoom, whose centre the
+        // limits then move as they used to; turned after it, the map keeps the
+        // zoom measured on the first shape — closer than needed on a phone
+        // turned sideways, and on one turned upright perhaps not close enough,
+        // the limits then moving the centre.
+        holdOverServedArea(
+            view,
+            map,
+            configuration,
+            keepingTarget = choice.source == FramingSource.Configured,
+        )
     }
 
     /**

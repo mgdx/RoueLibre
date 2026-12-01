@@ -118,8 +118,53 @@ internal fun framingToOpenOn(
     servedArea: BoundingBox?,
     defaults: MapDefaults,
     onPosition: () -> Framing?,
-): Framing = handedOver?.takeIf { rememberedFramingSuits(it.target, servedArea) }
-    ?: openingFraming(onPosition(), defaults)
+): Framing = choiceToOpenOn(remembered = null, handedOver, servedArea, defaults, onPosition).framing
+
+/** Where the framing a map opens on comes from. */
+internal enum class FramingSource {
+    /** The map's own last framing, from before its view was rebuilt. */
+    Remembered,
+
+    /** The framing whoever opened the map passed to it. */
+    HandedOver,
+
+    /** The position the system already holds, inside the city. */
+    Position,
+
+    /** The city's configured centre and zoom. */
+    Configured,
+}
+
+/** The framing a map opens on, and where it comes from. */
+internal data class OpeningChoice(val framing: Framing, val source: FramingSource)
+
+/**
+ * Chooses the framing a map opens on, and says where it came from.
+ *
+ * The source matters past the choice: the configured centring alone is held
+ * where it is by coming closer when the served area cannot hold it at its
+ * zoom (SPEC §7.1), being chosen for the stations under it (SPEC §4). A fix
+ * keeps the zoom that shows its uncertainty whole, and a framing remembered or
+ * handed over was already held inside the area when it was left.
+ *
+ * @param remembered the map's own last framing, `null` when it has none; it
+ *   holds on the same terms as one handed over — see [rememberedFramingSuits].
+ * @param onPosition asked for only when neither framing holds.
+ */
+internal fun choiceToOpenOn(
+    remembered: Framing?,
+    handedOver: Framing?,
+    servedArea: BoundingBox?,
+    defaults: MapDefaults,
+    onPosition: () -> Framing?,
+): OpeningChoice {
+    remembered?.takeIf { rememberedFramingSuits(it.target, servedArea) }
+        ?.let { return OpeningChoice(it, FramingSource.Remembered) }
+    handedOver?.takeIf { rememberedFramingSuits(it.target, servedArea) }
+        ?.let { return OpeningChoice(it, FramingSource.HandedOver) }
+    onPosition()?.let { return OpeningChoice(it, FramingSource.Position) }
+    return OpeningChoice(openingFraming(onPosition = null, defaults), FramingSource.Configured)
+}
 
 /** How much of the main map a city reaching the screen rebuilds. */
 internal enum class MapRebuild {
