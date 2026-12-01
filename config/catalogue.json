@@ -1,7 +1,7 @@
 {
   "catalogueVersion": 1,
   "catalogueUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/catalogue.json",
-  "generatedAt": "2026-10-27T21:50:41Z",
+  "generatedAt": "2026-12-01T00:57:13Z",
   "cities": [
     {
       "id": "aar-bike",
@@ -3244,6 +3244,60 @@
       "releaseTag": "data-2026-08-de"
     },
     {
+      "id": "breizhgo",
+      "displayName": "BreizhGo",
+      "operator": "Ecovelo",
+      "mainCity": "Quimper",
+      "country": "FR",
+      "stationCount": 11,
+      "stationSamples": [
+        [
+          48.46615,
+          -2.51142
+        ],
+        [
+          47.75464,
+          -3.36635
+        ],
+        [
+          48.57773,
+          -3.83331
+        ],
+        [
+          47.74212,
+          -3.35231
+        ],
+        [
+          48.06211,
+          -2.96596
+        ],
+        [
+          48.2781,
+          -3.56228
+        ],
+        [
+          47.66484,
+          -2.75229
+        ],
+        [
+          47.86997,
+          -3.55295
+        ]
+      ],
+      "boundingBox": {
+        "south": 47.625222,
+        "west": -4.133026,
+        "north": 48.754498,
+        "east": -2.04814
+      },
+      "centreLatitude": 47.75464,
+      "centreLongitude": -3.366349,
+      "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/breizhgo/gbfs.json",
+      "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-breizhgo.json",
+      "dataSizeBytes": 343282116,
+      "releaseTag": "data-2026-08-fr"
+    },
+    {
       "id": "brennus-a-velo",
       "displayName": "Brennus à Vélo",
       "operator": "Mobil'éco / Communauté d'Agglomération du Grand Sénonais INTERCOM",
@@ -5996,6 +6050,60 @@
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-riihimaki.json",
       "dataSizeBytes": 4203589,
       "releaseTag": "data-2026-08-fi"
+    },
+    {
+      "id": "donkey-republic-schleswig",
+      "displayName": "Donkey Republic",
+      "operator": "Donkey Republic",
+      "mainCity": "Schleswig",
+      "country": "DE",
+      "stationCount": 21,
+      "stationSamples": [
+        [
+          54.68666,
+          9.99248
+        ],
+        [
+          54.65585,
+          9.76854
+        ],
+        [
+          54.63713,
+          9.77128
+        ],
+        [
+          54.52209,
+          9.56314
+        ],
+        [
+          54.51176,
+          9.57117
+        ],
+        [
+          54.50009,
+          9.53639
+        ],
+        [
+          54.52329,
+          9.56973
+        ],
+        [
+          54.52567,
+          9.55598
+        ]
+      ],
+      "boundingBox": {
+        "south": 54.469561,
+        "west": 9.479148,
+        "north": 54.713609,
+        "east": 10.038992
+      },
+      "centreLatitude": 54.521309,
+      "centreLongitude": 9.562377,
+      "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_schleswig/gbfs.json",
+      "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-schleswig.json",
+      "dataSizeBytes": 19872438,
+      "releaseTag": "data-2026-08-de"
     },
     {
       "id": "donkey-republic-the-hague",
@@ -10856,6 +10964,60 @@
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-reddy-bikeshare.json",
       "dataSizeBytes": 33609373,
       "releaseTag": "data-2026-08-us"
+    },
+    {
+      "id": "roquebike",
+      "displayName": "Roquebike",
+      "operator": "nextbike GmbH",
+      "mainCity": "Roquetas de Mar",
+      "country": "ES",
+      "stationCount": 19,
+      "stationSamples": [
+        [
+          36.72284,
+          -2.62614
+        ],
+        [
+          36.758,
+          -2.65014
+        ],
+        [
+          36.80802,
+          -2.59532
+        ],
+        [
+          36.81509,
+          -2.57008
+        ],
+        [
+          36.71734,
+          -2.63298
+        ],
+        [
+          36.7385,
+          -2.61324
+        ],
+        [
+          36.75367,
+          -2.60691
+        ],
+        [
+          36.77213,
+          -2.60217
+        ]
+      ],
+      "boundingBox": {
+        "south": 36.690391,
+        "west": -2.683778,
+        "north": 36.842037,
+        "east": -2.536443
+      },
+      "centreLatitude": 36.764372,
+      "centreLongitude": -2.60691,
+      "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ra/gbfs.json",
+      "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-roquebike.json",
+      "dataSizeBytes": 3770499,
+      "releaseTag": "data-2026-08-es"
     },
     {
       "id": "rubis-velo",

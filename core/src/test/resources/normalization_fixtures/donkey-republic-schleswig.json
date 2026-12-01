@@ -1,0 +1,797 @@
+{
+  "language": "de",
+  "cases": [
+    {
+      "input": "Bahnhofstraße",
+      "normalized": "bahnhofstrasse",
+      "type": null,
+      "name": "bahnhofstrasse"
+    },
+    {
+      "input": "Bahnhofstrasse",
+      "normalized": "bahnhofstrasse",
+      "type": null,
+      "name": "bahnhofstrasse"
+    },
+    {
+      "input": "Marienplatz",
+      "normalized": "marienplatz",
+      "type": null,
+      "name": "marienplatz"
+    },
+    {
+      "input": "Unter den Linden",
+      "normalized": "unter den linden",
+      "type": null,
+      "name": "unter den linden"
+    },
+    {
+      "input": "Kurfürstendamm",
+      "normalized": "kurfurstendamm",
+      "type": null,
+      "name": "kurfurstendamm"
+    },
+    {
+      "input": "Große Freiheit",
+      "normalized": "grosse freiheit",
+      "type": null,
+      "name": "grosse freiheit"
+    },
+    {
+      "input": "St.-Pauli-Landungsbrücken",
+      "normalized": "sankt pauli landungsbrucken",
+      "type": null,
+      "name": "sankt pauli landungsbrucken"
+    },
+    {
+      "input": "Am Hauptbahnhof",
+      "normalized": "am hauptbahnhof",
+      "type": null,
+      "name": "am hauptbahnhof"
+    },
+    {
+      "input": "Prinzregentenstraße",
+      "normalized": "prinzregentenstrasse",
+      "type": null,
+      "name": "prinzregentenstrasse"
+    },
+    {
+      "input": "Karl-Marx-Allee",
+      "normalized": "karl marx allee",
+      "type": null,
+      "name": "karl marx allee"
+    },
+    {
+      "input": "Schloßplatz",
+      "normalized": "schlossplatz",
+      "type": null,
+      "name": "schlossplatz"
+    },
+    {
+      "input": "Gr. Bleichen",
+      "normalized": "gross bleichen",
+      "type": null,
+      "name": "gross bleichen"
+    },
+    {
+      "input": "Dorfstraße",
+      "normalized": "dorfstrasse",
+      "type": null,
+      "name": "dorfstrasse"
+    },
+    {
+      "input": "Hatteshuus",
+      "normalized": "hatteshuus",
+      "type": null,
+      "name": "hatteshuus"
+    },
+    {
+      "input": "Ringstraße",
+      "normalized": "ringstrasse",
+      "type": null,
+      "name": "ringstrasse"
+    },
+    {
+      "input": "Nachtigallenweg",
+      "normalized": "nachtigallenweg",
+      "type": null,
+      "name": "nachtigallenweg"
+    },
+    {
+      "input": "Böelulegraff",
+      "normalized": "boelulegraff",
+      "type": null,
+      "name": "boelulegraff"
+    },
+    {
+      "input": "An der Schmiede",
+      "normalized": "an der schmiede",
+      "type": null,
+      "name": "an der schmiede"
+    },
+    {
+      "input": "Meiereistraße",
+      "normalized": "meiereistrasse",
+      "type": null,
+      "name": "meiereistrasse"
+    },
+    {
+      "input": "Alte Schule",
+      "normalized": "alte schule",
+      "type": null,
+      "name": "alte schule"
+    },
+    {
+      "input": "Ketelsby",
+      "normalized": "ketelsby",
+      "type": null,
+      "name": "ketelsby"
+    },
+    {
+      "input": "Schulstraße",
+      "normalized": "schulstrasse",
+      "type": null,
+      "name": "schulstrasse"
+    },
+    {
+      "input": "Baumhof",
+      "normalized": "baumhof",
+      "type": null,
+      "name": "baumhof"
+    },
+    {
+      "input": "Norderfeld",
+      "normalized": "norderfeld",
+      "type": null,
+      "name": "norderfeld"
+    },
+    {
+      "input": "Günter-Remien-Ring",
+      "normalized": "gunter remien ring",
+      "type": null,
+      "name": "gunter remien ring"
+    },
+    {
+      "input": "Am Hang",
+      "normalized": "am hang",
+      "type": null,
+      "name": "am hang"
+    },
+    {
+      "input": "Skartheweg",
+      "normalized": "skartheweg",
+      "type": null,
+      "name": "skartheweg"
+    },
+    {
+      "input": "Barfußparcours",
+      "normalized": "barfussparcours",
+      "type": null,
+      "name": "barfussparcours"
+    },
+    {
+      "input": "Pommerbyer Weg",
+      "normalized": "pommerbyer weg",
+      "type": null,
+      "name": "pommerbyer weg"
+    },
+    {
+      "input": "Brummkoppel",
+      "normalized": "brummkoppel",
+      "type": null,
+      "name": "brummkoppel"
+    },
+    {
+      "input": "Syvekier",
+      "normalized": "syvekier",
+      "type": null,
+      "name": "syvekier"
+    },
+    {
+      "input": "An de Dang",
+      "normalized": "an de dang",
+      "type": null,
+      "name": "an de dang"
+    },
+    {
+      "input": "Flensburger Straße",
+      "normalized": "flensburger strasse",
+      "type": null,
+      "name": "flensburger strasse"
+    },
+    {
+      "input": "Hauptstraße",
+      "normalized": "hauptstrasse",
+      "type": null,
+      "name": "hauptstrasse"
+    },
+    {
+      "input": "Lerchenweg",
+      "normalized": "lerchenweg",
+      "type": null,
+      "name": "lerchenweg"
+    },
+    {
+      "input": "Pastorengang",
+      "normalized": "pastorengang",
+      "type": null,
+      "name": "pastorengang"
+    },
+    {
+      "input": "Sonderburger Straße",
+      "normalized": "sonderburger strasse",
+      "type": null,
+      "name": "sonderburger strasse"
+    },
+    {
+      "input": "Weidenweg",
+      "normalized": "weidenweg",
+      "type": null,
+      "name": "weidenweg"
+    },
+    {
+      "input": "Plönort",
+      "normalized": "plonort",
+      "type": null,
+      "name": "plonort"
+    },
+    {
+      "input": "Mittelacker",
+      "normalized": "mittelacker",
+      "type": null,
+      "name": "mittelacker"
+    },
+    {
+      "input": "Am Holm",
+      "normalized": "am holm",
+      "type": null,
+      "name": "am holm"
+    },
+    {
+      "input": "Louisenlunder Weg",
+      "normalized": "louisenlunder weg",
+      "type": null,
+      "name": "louisenlunder weg"
+    },
+    {
+      "input": "Schmiedekoppel",
+      "normalized": "schmiedekoppel",
+      "type": null,
+      "name": "schmiedekoppel"
+    },
+    {
+      "input": "Unkenweg",
+      "normalized": "unkenweg",
+      "type": null,
+      "name": "unkenweg"
+    },
+    {
+      "input": "Birkenweg",
+      "normalized": "birkenweg",
+      "type": null,
+      "name": "birkenweg"
+    },
+    {
+      "input": "Neue Straße",
+      "normalized": "neue strasse",
+      "type": null,
+      "name": "neue strasse"
+    },
+    {
+      "input": "Kateblöck",
+      "normalized": "kateblock",
+      "type": null,
+      "name": "kateblock"
+    },
+    {
+      "input": "Kieholmhof",
+      "normalized": "kieholmhof",
+      "type": null,
+      "name": "kieholmhof"
+    },
+    {
+      "input": "Kolkweg",
+      "normalized": "kolkweg",
+      "type": null,
+      "name": "kolkweg"
+    },
+    {
+      "input": "Rehbergstraße",
+      "normalized": "rehbergstrasse",
+      "type": null,
+      "name": "rehbergstrasse"
+    },
+    {
+      "input": "Krakery",
+      "normalized": "krakery",
+      "type": null,
+      "name": "krakery"
+    },
+    {
+      "input": "Lindenweg",
+      "normalized": "lindenweg",
+      "type": null,
+      "name": "lindenweg"
+    },
+    {
+      "input": "Lassensgang",
+      "normalized": "lassensgang",
+      "type": null,
+      "name": "lassensgang"
+    },
+    {
+      "input": "Munkweg",
+      "normalized": "munkweg",
+      "type": null,
+      "name": "munkweg"
+    },
+    {
+      "input": "Amselweg",
+      "normalized": "amselweg",
+      "type": null,
+      "name": "amselweg"
+    },
+    {
+      "input": "Erlenweg",
+      "normalized": "erlenweg",
+      "type": null,
+      "name": "erlenweg"
+    },
+    {
+      "input": "Grüne Straße",
+      "normalized": "grune strasse",
+      "type": null,
+      "name": "grune strasse"
+    },
+    {
+      "input": "Kiekut",
+      "normalized": "kiekut",
+      "type": null,
+      "name": "kiekut"
+    },
+    {
+      "input": "Memeler Straße",
+      "normalized": "memeler strasse",
+      "type": null,
+      "name": "memeler strasse"
+    },
+    {
+      "input": "Roest",
+      "normalized": "roest",
+      "type": null,
+      "name": "roest"
+    },
+    {
+      "input": "Stutebüll",
+      "normalized": "stutebull",
+      "type": null,
+      "name": "stutebull"
+    },
+    {
+      "input": "Ziegeleiweg",
+      "normalized": "ziegeleiweg",
+      "type": null,
+      "name": "ziegeleiweg"
+    },
+    {
+      "input": "Schleidörfer Straße",
+      "normalized": "schleidorfer strasse",
+      "type": null,
+      "name": "schleidorfer strasse"
+    },
+    {
+      "input": "Zum Hof",
+      "normalized": "zum hof",
+      "type": null,
+      "name": "zum hof"
+    },
+    {
+      "input": "Nelkenweg",
+      "normalized": "nelkenweg",
+      "type": null,
+      "name": "nelkenweg"
+    },
+    {
+      "input": "Mittelweg",
+      "normalized": "mittelweg",
+      "type": null,
+      "name": "mittelweg"
+    },
+    {
+      "input": "Neu-Möhlhorst",
+      "normalized": "neu mohlhorst",
+      "type": null,
+      "name": "neu mohlhorst"
+    },
+    {
+      "input": "Nagelbergschlag",
+      "normalized": "nagelbergschlag",
+      "type": null,
+      "name": "nagelbergschlag"
+    },
+    {
+      "input": "Gut Krieseby",
+      "normalized": "gut krieseby",
+      "type": null,
+      "name": "gut krieseby"
+    },
+    {
+      "input": "Magdalenenruh",
+      "normalized": "magdalenenruh",
+      "type": null,
+      "name": "magdalenenruh"
+    },
+    {
+      "input": "Zur Lade",
+      "normalized": "zur lade",
+      "type": null,
+      "name": "zur lade"
+    },
+    {
+      "input": "Am Ochsenweg",
+      "normalized": "am ochsenweg",
+      "type": null,
+      "name": "am ochsenweg"
+    },
+    {
+      "input": "Voßkuhl",
+      "normalized": "vosskuhl",
+      "type": null,
+      "name": "vosskuhl"
+    },
+    {
+      "input": "Noorweg",
+      "normalized": "noorweg",
+      "type": null,
+      "name": "noorweg"
+    },
+    {
+      "input": "Alt Rehberg",
+      "normalized": "alt rehberg",
+      "type": null,
+      "name": "alt rehberg"
+    },
+    {
+      "input": "Dorfstraße",
+      "normalized": "dorfstrasse",
+      "type": null,
+      "name": "dorfstrasse"
+    },
+    {
+      "input": "Knopperbrück",
+      "normalized": "knopperbruck",
+      "type": null,
+      "name": "knopperbruck"
+    },
+    {
+      "input": "Rehbergstraße",
+      "normalized": "rehbergstrasse",
+      "type": null,
+      "name": "rehbergstrasse"
+    },
+    {
+      "input": "Hemmelmark",
+      "normalized": "hemmelmark",
+      "type": null,
+      "name": "hemmelmark"
+    },
+    {
+      "input": "Mohrkirchen",
+      "normalized": "mohrkirchen",
+      "type": null,
+      "name": "mohrkirchen"
+    },
+    {
+      "input": "Mühlenholzer Weg",
+      "normalized": "muhlenholzer weg",
+      "type": null,
+      "name": "muhlenholzer weg"
+    },
+    {
+      "input": "Teichstraße",
+      "normalized": "teichstrasse",
+      "type": null,
+      "name": "teichstrasse"
+    },
+    {
+      "input": "Lerchenfeld",
+      "normalized": "lerchenfeld",
+      "type": null,
+      "name": "lerchenfeld"
+    },
+    {
+      "input": "Breklingfünfzehn",
+      "normalized": "breklingfunfzehn",
+      "type": null,
+      "name": "breklingfunfzehn"
+    },
+    {
+      "input": "Voßberg",
+      "normalized": "vossberg",
+      "type": null,
+      "name": "vossberg"
+    },
+    {
+      "input": "Süderbrarup",
+      "normalized": "suderbrarup",
+      "type": null,
+      "name": "suderbrarup"
+    },
+    {
+      "input": "Rathaus",
+      "normalized": "rathaus",
+      "type": null,
+      "name": "rathaus"
+    },
+    {
+      "input": "Hoffeld",
+      "normalized": "hoffeld",
+      "type": null,
+      "name": "hoffeld"
+    },
+    {
+      "input": "Westerstraße",
+      "normalized": "westerstrasse",
+      "type": null,
+      "name": "westerstrasse"
+    },
+    {
+      "input": "Gut Büchenau",
+      "normalized": "gut buchenau",
+      "type": null,
+      "name": "gut buchenau"
+    },
+    {
+      "input": "Petriweg",
+      "normalized": "petriweg",
+      "type": null,
+      "name": "petriweg"
+    },
+    {
+      "input": "Fraulund",
+      "normalized": "fraulund",
+      "type": null,
+      "name": "fraulund"
+    },
+    {
+      "input": "Kirchenholzer Weg",
+      "normalized": "kirchenholzer weg",
+      "type": null,
+      "name": "kirchenholzer weg"
+    },
+    {
+      "input": "Mühlenstraße",
+      "normalized": "muhlenstrasse",
+      "type": null,
+      "name": "muhlenstrasse"
+    },
+    {
+      "input": "Osterberg",
+      "normalized": "osterberg",
+      "type": null,
+      "name": "osterberg"
+    },
+    {
+      "input": "Am Südhang",
+      "normalized": "am sudhang",
+      "type": null,
+      "name": "am sudhang"
+    },
+    {
+      "input": "Bleichergang",
+      "normalized": "bleichergang",
+      "type": null,
+      "name": "bleichergang"
+    },
+    {
+      "input": "Eisteich",
+      "normalized": "eisteich",
+      "type": null,
+      "name": "eisteich"
+    },
+    {
+      "input": "Gartenstraße",
+      "normalized": "gartenstrasse",
+      "type": null,
+      "name": "gartenstrasse"
+    },
+    {
+      "input": "Heisterweg",
+      "normalized": "heisterweg",
+      "type": null,
+      "name": "heisterweg"
+    },
+    {
+      "input": "Kastanienallee",
+      "normalized": "kastanienallee",
+      "type": null,
+      "name": "kastanienallee"
+    },
+    {
+      "input": "Lindenweg",
+      "normalized": "lindenweg",
+      "type": null,
+      "name": "lindenweg"
+    },
+    {
+      "input": "Mozartstraße",
+      "normalized": "mozartstrasse",
+      "type": null,
+      "name": "mozartstrasse"
+    },
+    {
+      "input": "Rehwinkel",
+      "normalized": "rehwinkel",
+      "type": null,
+      "name": "rehwinkel"
+    },
+    {
+      "input": "Seminarweg",
+      "normalized": "seminarweg",
+      "type": null,
+      "name": "seminarweg"
+    },
+    {
+      "input": "Ulmenweg",
+      "normalized": "ulmenweg",
+      "type": null,
+      "name": "ulmenweg"
+    },
+    {
+      "input": "An der Mühle",
+      "normalized": "an der muhle",
+      "type": null,
+      "name": "an der muhle"
+    },
+    {
+      "input": "Doktorberg",
+      "normalized": "doktorberg",
+      "type": null,
+      "name": "doktorberg"
+    },
+    {
+      "input": "Frauenhof",
+      "normalized": "frauenhof",
+      "type": null,
+      "name": "frauenhof"
+    },
+    {
+      "input": "Thorsweg",
+      "normalized": "thorsweg",
+      "type": null,
+      "name": "thorsweg"
+    },
+    {
+      "input": "Am Königshügel",
+      "normalized": "am konigshugel",
+      "type": null,
+      "name": "am konigshugel"
+    },
+    {
+      "input": "Budwedt",
+      "normalized": "budwedt",
+      "type": null,
+      "name": "budwedt"
+    },
+    {
+      "input": "Seeblick",
+      "normalized": "seeblick",
+      "type": null,
+      "name": "seeblick"
+    },
+    {
+      "input": "Moorstraße",
+      "normalized": "moorstrasse",
+      "type": null,
+      "name": "moorstrasse"
+    },
+    {
+      "input": "Husumer Straße",
+      "normalized": "husumer strasse",
+      "type": null,
+      "name": "husumer strasse"
+    },
+    {
+      "input": "Grüner Weg",
+      "normalized": "gruner weg",
+      "type": null,
+      "name": "gruner weg"
+    },
+    {
+      "input": "Graukjer",
+      "normalized": "graukjer",
+      "type": null,
+      "name": "graukjer"
+    },
+    {
+      "input": "Wittkielhof",
+      "normalized": "wittkielhof",
+      "type": null,
+      "name": "wittkielhof"
+    },
+    {
+      "input": "Gammellück",
+      "normalized": "gammelluck",
+      "type": null,
+      "name": "gammelluck"
+    },
+    {
+      "input": "Buchenweg",
+      "normalized": "buchenweg",
+      "type": null,
+      "name": "buchenweg"
+    },
+    {
+      "input": "Königstraße",
+      "normalized": "konigstrasse",
+      "type": null,
+      "name": "konigstrasse"
+    },
+    {
+      "input": "Schwalbenweg",
+      "normalized": "schwalbenweg",
+      "type": null,
+      "name": "schwalbenweg"
+    },
+    {
+      "input": "Lindenstraße",
+      "normalized": "lindenstrasse",
+      "type": null,
+      "name": "lindenstrasse"
+    },
+    {
+      "input": "Schaalbyer Straße",
+      "normalized": "schaalbyer strasse",
+      "type": null,
+      "name": "schaalbyer strasse"
+    },
+    {
+      "input": "Scharmatt",
+      "normalized": "scharmatt",
+      "type": null,
+      "name": "scharmatt"
+    },
+    {
+      "input": "Lobacker",
+      "normalized": "lobacker",
+      "type": null,
+      "name": "lobacker"
+    },
+    {
+      "input": "Boholzau",
+      "normalized": "boholzau",
+      "type": null,
+      "name": "boholzau"
+    },
+    {
+      "input": "Jordberg",
+      "normalized": "jordberg",
+      "type": null,
+      "name": "jordberg"
+    },
+    {
+      "input": "Nordschau",
+      "normalized": "nordschau",
+      "type": null,
+      "name": "nordschau"
+    },
+    {
+      "input": "Bökenredder",
+      "normalized": "bokenredder",
+      "type": null,
+      "name": "bokenredder"
+    },
+    {
+      "input": "Neuschlag",
+      "normalized": "neuschlag",
+      "type": null,
+      "name": "neuschlag"
+    },
+    {
+      "input": "Kälberstraße",
+      "normalized": "kalberstrasse",
+      "type": null,
+      "name": "kalberstrasse"
+    }
+  ]
+}

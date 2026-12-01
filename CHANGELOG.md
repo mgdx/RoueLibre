@@ -9,6 +9,26 @@ also records what has no visible effect.
 
 ## [Unreleased]
 
+### Added
+
+- **Roquetas de Mar, Schleswig and Brittany are served.** The survey of
+  30 November 2026 admits Roquebike, the nextbike network of Roquetas de
+  Mar — 19 stations over 222 km², from Aguadulce to the town's beaches,
+  a mixed fleet of 74 mechanical and 40 electric bikes, 3.8 MB of data;
+  Donkey Republic in the Schlei region — 21 stations from Schleswig to
+  Kappeln over 981 km², 103 bikes all mechanical, 19.9 MB; and BreizhGo,
+  the Ecovelo network of the Brittany region, set aside on 27 October and
+  served now on request — 11 stations at railway stations from Quimper to
+  Redon and Lannion, 136 electric bikes, 155 km by 126, 343 MB, the base
+  map alone 302 MB. Its three stations around Rennes, Vitré and Fougères
+  stand over 100 km from the rest and are set aside (§4); the city list
+  says Quimper, the largest town in its box, and the map opens on Lorient,
+  its most populous cluster. The survey names Roquebike's operator after
+  its postal address and Schleswig's network after its district; both take
+  the operator's name, nextbike GmbH and Donkey Republic, as their sibling
+  cities do. The catalogue holds 365 networks; the README figures and the
+  catalogue are derived again.
+
 ## [1.6.0]
 
 The release of networks without docks. Wherever a network takes bikes back

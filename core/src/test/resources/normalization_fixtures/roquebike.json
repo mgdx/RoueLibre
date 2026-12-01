@@ -1,0 +1,809 @@
+{
+  "language": "es",
+  "cases": [
+    {
+      "input": "Calle Mayor",
+      "normalized": "calle mayor",
+      "type": "calle",
+      "name": "mayor"
+    },
+    {
+      "input": "Avenida de la Constitución",
+      "normalized": "avenida de la constitucion",
+      "type": "avenida",
+      "name": "de la constitucion"
+    },
+    {
+      "input": "Plaza del Sol",
+      "normalized": "plaza del sol",
+      "type": "plaza",
+      "name": "del sol"
+    },
+    {
+      "input": "Paseo de Gracia",
+      "normalized": "paseo de gracia",
+      "type": "paseo",
+      "name": "de gracia"
+    },
+    {
+      "input": "C/ Alcalá",
+      "normalized": "calle alcala",
+      "type": "calle",
+      "name": "alcala"
+    },
+    {
+      "input": "Avda. de América",
+      "normalized": "avenida de america",
+      "type": "avenida",
+      "name": "de america"
+    },
+    {
+      "input": "Gran Vía",
+      "normalized": "gran via",
+      "type": null,
+      "name": "gran via"
+    },
+    {
+      "input": "Camino Viejo del Puerto",
+      "normalized": "camino viejo del puerto",
+      "type": "camino",
+      "name": "viejo del puerto"
+    },
+    {
+      "input": "Callejón de la Cruz",
+      "normalized": "callejon de la cruz",
+      "type": "callejon",
+      "name": "de la cruz"
+    },
+    {
+      "input": "Ronda de Toledo",
+      "normalized": "ronda de toledo",
+      "type": "ronda",
+      "name": "de toledo"
+    },
+    {
+      "input": "Calzada de Tlalpan",
+      "normalized": "calzada de tlalpan",
+      "type": "calzada",
+      "name": "de tlalpan"
+    },
+    {
+      "input": "Pasaje Peatonal Norte",
+      "normalized": "pasaje peatonal norte",
+      "type": "pasaje",
+      "name": "peatonal norte"
+    },
+    {
+      "input": "Travesía de Santa Ana",
+      "normalized": "travesia de santa ana",
+      "type": "travesia",
+      "name": "de santa ana"
+    },
+    {
+      "input": "Cañada Real",
+      "normalized": "canada real",
+      "type": null,
+      "name": "canada real"
+    },
+    {
+      "input": "Avenida de Carlos III",
+      "normalized": "avenida de carlos iii",
+      "type": "avenida",
+      "name": "de carlos iii"
+    },
+    {
+      "input": "Calle de Alaska",
+      "normalized": "calle de alaska",
+      "type": "calle",
+      "name": "de alaska"
+    },
+    {
+      "input": "Calle de Lourdes del Polvorín",
+      "normalized": "calle de lourdes del polvorin",
+      "type": "calle",
+      "name": "de lourdes del polvorin"
+    },
+    {
+      "input": "Calle del Álamo",
+      "normalized": "calle del alamo",
+      "type": "calle",
+      "name": "del alamo"
+    },
+    {
+      "input": "Calle Detroit",
+      "normalized": "calle detroit",
+      "type": "calle",
+      "name": "detroit"
+    },
+    {
+      "input": "Calle Isla de Arosa",
+      "normalized": "calle isla de arosa",
+      "type": "calle",
+      "name": "isla de arosa"
+    },
+    {
+      "input": "Calle Lago de la Encina",
+      "normalized": "calle lago de la encina",
+      "type": "calle",
+      "name": "lago de la encina"
+    },
+    {
+      "input": "Calle Moncalvo",
+      "normalized": "calle moncalvo",
+      "type": "calle",
+      "name": "moncalvo"
+    },
+    {
+      "input": "Calle Puerto de Pajares",
+      "normalized": "calle puerto de pajares",
+      "type": "calle",
+      "name": "puerto de pajares"
+    },
+    {
+      "input": "Calle Toronto",
+      "normalized": "calle toronto",
+      "type": "calle",
+      "name": "toronto"
+    },
+    {
+      "input": "Paseo de las Acacias",
+      "normalized": "paseo de las acacias",
+      "type": "paseo",
+      "name": "de las acacias"
+    },
+    {
+      "input": "Plaza de las Yucas",
+      "normalized": "plaza de las yucas",
+      "type": "plaza",
+      "name": "de las yucas"
+    },
+    {
+      "input": "Calle Fragata",
+      "normalized": "calle fragata",
+      "type": "calle",
+      "name": "fragata"
+    },
+    {
+      "input": "AVENIDA CARLOS III (AS)",
+      "normalized": "avenida carlos iii as",
+      "type": "avenida",
+      "name": "carlos iii as"
+    },
+    {
+      "input": "Calle Alcaicería",
+      "normalized": "calle alcaiceria",
+      "type": "calle",
+      "name": "alcaiceria"
+    },
+    {
+      "input": "Calle Belfast",
+      "normalized": "calle belfast",
+      "type": "calle",
+      "name": "belfast"
+    },
+    {
+      "input": "Calle Ciruelo",
+      "normalized": "calle ciruelo",
+      "type": "calle",
+      "name": "ciruelo"
+    },
+    {
+      "input": "Calle de los Galos",
+      "normalized": "calle de los galos",
+      "type": "calle",
+      "name": "de los galos"
+    },
+    {
+      "input": "Calle Eneldo",
+      "normalized": "calle eneldo",
+      "type": "calle",
+      "name": "eneldo"
+    },
+    {
+      "input": "Calle Generalife",
+      "normalized": "calle generalife",
+      "type": "calle",
+      "name": "generalife"
+    },
+    {
+      "input": "Calle Joaquín Turina",
+      "normalized": "calle joaquin turina",
+      "type": "calle",
+      "name": "joaquin turina"
+    },
+    {
+      "input": "Calle las Palmerillas",
+      "normalized": "calle las palmerillas",
+      "type": "calle",
+      "name": "las palmerillas"
+    },
+    {
+      "input": "Calle Marqués de los Vélez",
+      "normalized": "calle marques de los velez",
+      "type": "calle",
+      "name": "marques de los velez"
+    },
+    {
+      "input": "Calle Níger",
+      "normalized": "calle niger",
+      "type": "calle",
+      "name": "niger"
+    },
+    {
+      "input": "Calle Puerto del Rosario",
+      "normalized": "calle puerto del rosario",
+      "type": "calle",
+      "name": "puerto del rosario"
+    },
+    {
+      "input": "Calle Romero",
+      "normalized": "calle romero",
+      "type": "calle",
+      "name": "romero"
+    },
+    {
+      "input": "Calle Turiniana",
+      "normalized": "calle turiniana",
+      "type": "calle",
+      "name": "turiniana"
+    },
+    {
+      "input": "Pasaje Zaidín",
+      "normalized": "pasaje zaidin",
+      "type": "pasaje",
+      "name": "zaidin"
+    },
+    {
+      "input": "Bulevar de la Unión Europea",
+      "normalized": "bulevar de la union europea",
+      "type": "bulevar",
+      "name": "de la union europea"
+    },
+    {
+      "input": "Calle Encofradores",
+      "normalized": "calle encofradores",
+      "type": "calle",
+      "name": "encofradores"
+    },
+    {
+      "input": "Calle Pintores",
+      "normalized": "calle pintores",
+      "type": "calle",
+      "name": "pintores"
+    },
+    {
+      "input": "Carretera de Vícar",
+      "normalized": "carretera de vicar",
+      "type": "carretera",
+      "name": "de vicar"
+    },
+    {
+      "input": "Calle Cieza",
+      "normalized": "calle cieza",
+      "type": "calle",
+      "name": "cieza"
+    },
+    {
+      "input": "Calle Covadonga",
+      "normalized": "calle covadonga",
+      "type": "calle",
+      "name": "covadonga"
+    },
+    {
+      "input": "Calle Julio Gómez Relampaguito",
+      "normalized": "calle julio gomez relampaguito",
+      "type": "calle",
+      "name": "julio gomez relampaguito"
+    },
+    {
+      "input": "Calle Teresa de Ávila",
+      "normalized": "calle teresa de avila",
+      "type": "calle",
+      "name": "teresa de avila"
+    },
+    {
+      "input": "Carretera de la Yegua Verde",
+      "normalized": "carretera de la yegua verde",
+      "type": "carretera",
+      "name": "de la yegua verde"
+    },
+    {
+      "input": "Calle Carmen Conde",
+      "normalized": "calle carmen conde",
+      "type": "calle",
+      "name": "carmen conde"
+    },
+    {
+      "input": "Calle Galatea",
+      "normalized": "calle galatea",
+      "type": "calle",
+      "name": "galatea"
+    },
+    {
+      "input": "Calle Manolo Sanlúcar",
+      "normalized": "calle manolo sanlucar",
+      "type": "calle",
+      "name": "manolo sanlucar"
+    },
+    {
+      "input": "Calle San Miguel",
+      "normalized": "calle san miguel",
+      "type": "calle",
+      "name": "san miguel"
+    },
+    {
+      "input": "Calle Sierra de Segura",
+      "normalized": "calle sierra de segura",
+      "type": "calle",
+      "name": "sierra de segura"
+    },
+    {
+      "input": "Calle Cabo de Gata",
+      "normalized": "calle cabo de gata",
+      "type": "calle",
+      "name": "cabo de gata"
+    },
+    {
+      "input": "Calle Salzillo",
+      "normalized": "calle salzillo",
+      "type": "calle",
+      "name": "salzillo"
+    },
+    {
+      "input": "Calle Loja",
+      "normalized": "calle loja",
+      "type": "calle",
+      "name": "loja"
+    },
+    {
+      "input": "Calle Manolo Caracol",
+      "normalized": "calle manolo caracol",
+      "type": "calle",
+      "name": "manolo caracol"
+    },
+    {
+      "input": "Calle Encinas",
+      "normalized": "calle encinas",
+      "type": "calle",
+      "name": "encinas"
+    },
+    {
+      "input": "Avenida del Guadalquivir",
+      "normalized": "avenida del guadalquivir",
+      "type": "avenida",
+      "name": "del guadalquivir"
+    },
+    {
+      "input": "Calle Azucena",
+      "normalized": "calle azucena",
+      "type": "calle",
+      "name": "azucena"
+    },
+    {
+      "input": "Calle Las Meninas",
+      "normalized": "calle las meninas",
+      "type": "calle",
+      "name": "las meninas"
+    },
+    {
+      "input": "Calle Picasso",
+      "normalized": "calle picasso",
+      "type": "calle",
+      "name": "picasso"
+    },
+    {
+      "input": "Calle Río Miño",
+      "normalized": "calle rio mino",
+      "type": "calle",
+      "name": "rio mino"
+    },
+    {
+      "input": "Calle San José",
+      "normalized": "calle san jose",
+      "type": "calle",
+      "name": "san jose"
+    },
+    {
+      "input": "Calle Sierra de Cazorla",
+      "normalized": "calle sierra de cazorla",
+      "type": "calle",
+      "name": "sierra de cazorla"
+    },
+    {
+      "input": "Calle Zurbarán",
+      "normalized": "calle zurbaran",
+      "type": "calle",
+      "name": "zurbaran"
+    },
+    {
+      "input": "Avenida de Federico García Lorca",
+      "normalized": "avenida de federico garcia lorca",
+      "type": "avenida",
+      "name": "de federico garcia lorca"
+    },
+    {
+      "input": "Calle América",
+      "normalized": "calle america",
+      "type": "calle",
+      "name": "america"
+    },
+    {
+      "input": "Calle Ebanistas",
+      "normalized": "calle ebanistas",
+      "type": "calle",
+      "name": "ebanistas"
+    },
+    {
+      "input": "Calle Isla del Aire",
+      "normalized": "calle isla del aire",
+      "type": "calle",
+      "name": "isla del aire"
+    },
+    {
+      "input": "Calle Menorca",
+      "normalized": "calle menorca",
+      "type": "calle",
+      "name": "menorca"
+    },
+    {
+      "input": "Calle San Benito",
+      "normalized": "calle san benito",
+      "type": "calle",
+      "name": "san benito"
+    },
+    {
+      "input": "Placeta de Federico García Lorca",
+      "normalized": "placeta de federico garcia lorca",
+      "type": null,
+      "name": "placeta de federico garcia lorca"
+    },
+    {
+      "input": "Calle Alhambra",
+      "normalized": "calle alhambra",
+      "type": "calle",
+      "name": "alhambra"
+    },
+    {
+      "input": "Calle Cuarta",
+      "normalized": "calle cuarta",
+      "type": "calle",
+      "name": "cuarta"
+    },
+    {
+      "input": "Calle Juan Carlos",
+      "normalized": "calle juan carlos",
+      "type": "calle",
+      "name": "juan carlos"
+    },
+    {
+      "input": "Calle Los Abetos",
+      "normalized": "calle los abetos",
+      "type": "calle",
+      "name": "los abetos"
+    },
+    {
+      "input": "Calle Mar Caspio",
+      "normalized": "calle mar caspio",
+      "type": "calle",
+      "name": "mar caspio"
+    },
+    {
+      "input": "Calle Murillo",
+      "normalized": "calle murillo",
+      "type": "calle",
+      "name": "murillo"
+    },
+    {
+      "input": "Calle San Isidoro",
+      "normalized": "calle san isidoro",
+      "type": "calle",
+      "name": "san isidoro"
+    },
+    {
+      "input": "Calle Teatro",
+      "normalized": "calle teatro",
+      "type": "calle",
+      "name": "teatro"
+    },
+    {
+      "input": "Carretera del Corsario",
+      "normalized": "carretera del corsario",
+      "type": "carretera",
+      "name": "del corsario"
+    },
+    {
+      "input": "Calle Alboloduy",
+      "normalized": "calle alboloduy",
+      "type": "calle",
+      "name": "alboloduy"
+    },
+    {
+      "input": "Calle Brasil",
+      "normalized": "calle brasil",
+      "type": "calle",
+      "name": "brasil"
+    },
+    {
+      "input": "Calle Dante",
+      "normalized": "calle dante",
+      "type": "calle",
+      "name": "dante"
+    },
+    {
+      "input": "Calle General San Martín",
+      "normalized": "calle general san martin",
+      "type": "calle",
+      "name": "general san martin"
+    },
+    {
+      "input": "Calle la Granja",
+      "normalized": "calle la granja",
+      "type": "calle",
+      "name": "la granja"
+    },
+    {
+      "input": "Calle Mecina Bombarón",
+      "normalized": "calle mecina bombaron",
+      "type": "calle",
+      "name": "mecina bombaron"
+    },
+    {
+      "input": "Calle Pío Baroja",
+      "normalized": "calle pio baroja",
+      "type": "calle",
+      "name": "pio baroja"
+    },
+    {
+      "input": "Calle San Julián",
+      "normalized": "calle san julian",
+      "type": "calle",
+      "name": "san julian"
+    },
+    {
+      "input": "Calle Ugíjar",
+      "normalized": "calle ugijar",
+      "type": "calle",
+      "name": "ugijar"
+    },
+    {
+      "input": "Plaza de las Alpujarras",
+      "normalized": "plaza de las alpujarras",
+      "type": "plaza",
+      "name": "de las alpujarras"
+    },
+    {
+      "input": "Avenida de las Marinas",
+      "normalized": "avenida de las marinas",
+      "type": "avenida",
+      "name": "de las marinas"
+    },
+    {
+      "input": "Calle Coimbra",
+      "normalized": "calle coimbra",
+      "type": "calle",
+      "name": "coimbra"
+    },
+    {
+      "input": "Calle José de Mazarredo",
+      "normalized": "calle jose de mazarredo",
+      "type": "calle",
+      "name": "jose de mazarredo"
+    },
+    {
+      "input": "Calle Serafín Baeza",
+      "normalized": "calle serafin baeza",
+      "type": "calle",
+      "name": "serafin baeza"
+    },
+    {
+      "input": "Travesía Playa Serena",
+      "normalized": "travesia playa serena",
+      "type": "travesia",
+      "name": "playa serena"
+    },
+    {
+      "input": "Calle Bacares",
+      "normalized": "calle bacares",
+      "type": "calle",
+      "name": "bacares"
+    },
+    {
+      "input": "Calle Esturión",
+      "normalized": "calle esturion",
+      "type": "calle",
+      "name": "esturion"
+    },
+    {
+      "input": "Calle Miguel de Unamuno",
+      "normalized": "calle miguel de unamuno",
+      "type": "calle",
+      "name": "miguel de unamuno"
+    },
+    {
+      "input": "Avenida Asturias",
+      "normalized": "avenida asturias",
+      "type": "avenida",
+      "name": "asturias"
+    },
+    {
+      "input": "Avenida del Sabinar",
+      "normalized": "avenida del sabinar",
+      "type": "avenida",
+      "name": "del sabinar"
+    },
+    {
+      "input": "Calle Aguja",
+      "normalized": "calle aguja",
+      "type": "calle",
+      "name": "aguja"
+    },
+    {
+      "input": "Calle Amnistía Internacional",
+      "normalized": "calle amnistia internacional",
+      "type": "calle",
+      "name": "amnistia internacional"
+    },
+    {
+      "input": "Calle Arquímedes",
+      "normalized": "calle arquimedes",
+      "type": "calle",
+      "name": "arquimedes"
+    },
+    {
+      "input": "Calle Betanzos",
+      "normalized": "calle betanzos",
+      "type": "calle",
+      "name": "betanzos"
+    },
+    {
+      "input": "Calle Casablanca",
+      "normalized": "calle casablanca",
+      "type": "calle",
+      "name": "casablanca"
+    },
+    {
+      "input": "Calle Colón",
+      "normalized": "calle colon",
+      "type": "calle",
+      "name": "colon"
+    },
+    {
+      "input": "Calle del Mar",
+      "normalized": "calle del mar",
+      "type": "calle",
+      "name": "del mar"
+    },
+    {
+      "input": "Calle Doctro Puigvert",
+      "normalized": "calle doctro puigvert",
+      "type": "calle",
+      "name": "doctro puigvert"
+    },
+    {
+      "input": "Calle Fernando Rojas",
+      "normalized": "calle fernando rojas",
+      "type": "calle",
+      "name": "fernando rojas"
+    },
+    {
+      "input": "Calle Gavia",
+      "normalized": "calle gavia",
+      "type": "calle",
+      "name": "gavia"
+    },
+    {
+      "input": "Calle Infanta Elena",
+      "normalized": "calle infanta elena",
+      "type": "calle",
+      "name": "infanta elena"
+    },
+    {
+      "input": "Calle José Luis Ozores",
+      "normalized": "calle jose luis ozores",
+      "type": "calle",
+      "name": "jose luis ozores"
+    },
+    {
+      "input": "Calle Laroles",
+      "normalized": "calle laroles",
+      "type": "calle",
+      "name": "laroles"
+    },
+    {
+      "input": "Calle Los Molinos",
+      "normalized": "calle los molinos",
+      "type": "calle",
+      "name": "los molinos"
+    },
+    {
+      "input": "Calle Mariano Haro",
+      "normalized": "calle mariano haro",
+      "type": "calle",
+      "name": "mariano haro"
+    },
+    {
+      "input": "Calle Molinero",
+      "normalized": "calle molinero",
+      "type": "calle",
+      "name": "molinero"
+    },
+    {
+      "input": "Calle Nicolás Salmerón",
+      "normalized": "calle nicolas salmeron",
+      "type": "calle",
+      "name": "nicolas salmeron"
+    },
+    {
+      "input": "Calle Palanque",
+      "normalized": "calle palanque",
+      "type": "calle",
+      "name": "palanque"
+    },
+    {
+      "input": "Calle Pintor Rosales",
+      "normalized": "calle pintor rosales",
+      "type": "calle",
+      "name": "pintor rosales"
+    },
+    {
+      "input": "Calle Rafael Alberti",
+      "normalized": "calle rafael alberti",
+      "type": "calle",
+      "name": "rafael alberti"
+    },
+    {
+      "input": "Calle Romanila",
+      "normalized": "calle romanila",
+      "type": "calle",
+      "name": "romanila"
+    },
+    {
+      "input": "Calle San Leopoldo",
+      "normalized": "calle san leopoldo",
+      "type": "calle",
+      "name": "san leopoldo"
+    },
+    {
+      "input": "Calle Santo Domingo de la Calzada",
+      "normalized": "calle santo domingo de la calzada",
+      "type": "calle",
+      "name": "santo domingo de la calzada"
+    },
+    {
+      "input": "Calle Trigo",
+      "normalized": "calle trigo",
+      "type": "calle",
+      "name": "trigo"
+    },
+    {
+      "input": "Calle Vitoria",
+      "normalized": "calle vitoria",
+      "type": "calle",
+      "name": "vitoria"
+    },
+    {
+      "input": "Paraje Lomilla del Puerto",
+      "normalized": "paraje lomilla del puerto",
+      "type": null,
+      "name": "paraje lomilla del puerto"
+    },
+    {
+      "input": "Placeta de San Cayetano",
+      "normalized": "placeta de san cayetano",
+      "type": null,
+      "name": "placeta de san cayetano"
+    },
+    {
+      "input": "Plaza del Párroco Don Ginés García Sánchez",
+      "normalized": "plaza del parroco don gines garcia sanchez",
+      "type": "plaza",
+      "name": "del parroco don gines garcia sanchez"
+    },
+    {
+      "input": "Avenida de Sudamérica",
+      "normalized": "avenida de sudamerica",
+      "type": "avenida",
+      "name": "de sudamerica"
+    }
+  ]
+}
