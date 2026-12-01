@@ -53,8 +53,14 @@ class CityExtractsTest(unittest.TestCase):
             if box.get("south") is None:
                 continue
             with self.subTest(city=path.stem):
-                named = set(document.get("dataSources", {}).get("osmRegions", []))
-                reached = set(self.extracts.for_box(box))
+                # Compared by identity, not by spelling: a configuration
+                # written before Geofabrik gave every extract a directory of
+                # its own names the same file under its former path.
+                named = {
+                    Extracts.identity(region)
+                    for region in document.get("dataSources", {}).get("osmRegions", [])
+                }
+                reached = {Extracts.identity(region) for region in self.extracts.for_box(box)}
                 # Named and not reached is waste, not a hole: a box that has
                 # shrunk leaves its old extracts behind, and they cost a
                 # download rather than a blank map. Only the missing ones fail.
@@ -63,6 +69,88 @@ class CityExtractsTest(unittest.TestCase):
                     f"the box reaches {sorted(reached - named)}, which "
                     f"{path.name} does not name — re-run "
                     f"python3 tools/add_city.py --refresh-sources",
+                )
+
+
+def square_extract(path: str, west: float, south: float, side: float) -> dict:
+    """One feature of Geofabrik's index, as the index writes it."""
+    ring = [
+        [west, south], [west + side, south], [west + side, south + side],
+        [west, south + side], [west, south],
+    ]
+    return {
+        "properties": {
+            "name": path.rsplit("/", 1)[-1],
+            "urls": {"pbf": f"https://download.geofabrik.de/{path}-latest.osm.pbf"},
+        },
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+    }
+
+
+class GeofabrikLayoutTest(unittest.TestCase):
+    """Geofabrik gave every extract a directory of its own, in late 2026.
+
+    `europe/france/bretagne-latest.osm.pbf` became
+    `europe/france/bretagne/bretagne-latest.osm.pbf`, the old address
+    redirecting to the new. The configurations named the old form, the index
+    began answering with the new one, and the guard rail above took every
+    city for one missing all its extracts — 362 of them at once.
+    """
+
+    # A country, and one region of it small enough not to make it a bundle.
+    COUNTRY = (0.0, 0.0, 10.0)
+    REGION = (0.0, 0.0, 1.0)
+    # Straddling the region's eastern edge: half of it in the region, half in
+    # the country alone.
+    BOX = {"south": 0.25, "west": 0.5, "north": 0.75, "east": 1.5}
+
+    def extracts(self, country: str, region: str) -> Extracts:
+        return Extracts([
+            square_extract(country, *self.COUNTRY),
+            square_extract(region, *self.REGION),
+        ])
+
+    def test_both_layouts_name_the_same_extract(self) -> None:
+        self.assertEqual(
+            Extracts.identity("europe/france/bretagne"),
+            Extracts.identity("europe/france/bretagne/bretagne"),
+        )
+        self.assertEqual(
+            Extracts.identity("europe/germany/baden-wuerttemberg/freiburg-regbez"),
+            Extracts.identity(
+                "europe/germany/baden-wuerttemberg/freiburg-regbez/freiburg-regbez"
+            ),
+        )
+        self.assertEqual(Extracts.identity("europe"), Extracts.identity("europe/europe"))
+
+    def test_distinct_extracts_keep_distinct_identities(self) -> None:
+        self.assertNotEqual(
+            Extracts.identity("europe/france/france"),
+            Extracts.identity("europe/france/bretagne/bretagne"),
+        )
+        self.assertNotEqual(
+            Extracts.identity("north-america/us/illinois/illinois"),
+            Extracts.identity("north-america/us/indiana/indiana"),
+        )
+
+    def test_a_configuration_in_the_old_layout_names_what_the_new_index_reaches(self) -> None:
+        reached = self.extracts("europe/neverland/neverland", "europe/neverland/north/north")
+        named = {"europe/neverland/north"}
+        self.assertEqual(
+            set(),
+            {Extracts.identity(path) for path in reached.for_box(self.BOX)}
+            - {Extracts.identity(path) for path in named},
+        )
+
+    def test_the_ancestor_of_a_chosen_extract_is_left_out_in_either_layout(self) -> None:
+        """The United States beside Illinois: ten gigabytes for Chicago."""
+        for country, region in (
+            ("europe/neverland", "europe/neverland/north"),
+            ("europe/neverland/neverland", "europe/neverland/north/north"),
+        ):
+            with self.subTest(layout=region):
+                self.assertEqual(
+                    [region], self.extracts(country, region).for_box(self.BOX)
                 )
 
 
