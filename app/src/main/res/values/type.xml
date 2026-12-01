@@ -315,10 +315,28 @@
         Hyphenation goes with it: the theme turns it on only to keep a
         justified column from opening rivers of white, and a ragged message
         has no such column to protect.
+
+        Six lines rather than Material's two. Material sets that limit here
+        and only here, through `design_snackbar_text_max_lines` in its text
+        style, with no code behind it: this item is all it takes for every
+        snackbar of the application. Two lines were not enough twice over. A
+        message beside an action button has the button's width less to run
+        in, and "Tu peux l'autoriser da…" is where the French refusal of
+        location stopped on a 1080-wide screen. The storage screen's messages
+        carry a dataset's name in front of them, and measured 188 px of a full
+        two lines at sixty-four characters on the same screen.
+
+        Four lines hold every translation of that refusal at the usual text
+        size; six are what the longest of them, Greek at a hundred and seven
+        characters, needs at twice that size, where the button drops below the
+        message and leaves it about twenty characters a line. Not more: past
+        that a snackbar stops being a remark in passing and becomes a wall
+        over the screen it comments on.
     -->
     <style name="Widget.RoueLibre.Snackbar.TextView" parent="Widget.Material3.Snackbar.TextView">
         <item name="android:justificationMode">none</item>
         <item name="android:hyphenationFrequency">none</item>
+        <item name="android:maxLines">6</item>
     </style>
 
     <!--

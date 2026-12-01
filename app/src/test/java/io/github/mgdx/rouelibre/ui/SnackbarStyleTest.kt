@@ -50,6 +50,24 @@ class SnackbarStyleTest {
         )
     }
 
+    /**
+     * Material holds a message to two lines, and an action button beside it
+     * takes its width out of them: the French refusal of location, with its
+     * "Settings", stopped at "Tu peux l'autoriser da…". Set on the style, so
+     * that every snackbar of the application has the room, whoever raises it.
+     */
+    @Test
+    fun `the snackbar style lets a message run to six lines`() {
+        val style = checkNotNull(styles("values/type.xml")[SNACKBAR_STYLE]) {
+            "No $SNACKBAR_STYLE in values/type.xml."
+        }
+        assertEquals(
+            "the snackbar's message is not let run to $MESSAGE_LINES lines.",
+            MESSAGE_LINES.toString(),
+            style.item("android:maxLines"),
+        )
+    }
+
     private fun styles(path: String): Map<String, Element> = root(resource(path)).children()
         .filter { it.tagName == "style" }
         .associateBy { it.getAttribute("name") }
@@ -77,6 +95,9 @@ class SnackbarStyleTest {
 
     private companion object {
         const val SNACKBAR_STYLE = "Widget.RoueLibre.Snackbar.TextView"
+
+        /** As `SnackbarAlignmentTest` asserts it on a telephone. */
+        const val MESSAGE_LINES = 6
 
         /** The two declarations of the application's theme. */
         val THEMES = listOf("values/themes.xml", "values-night/themes.xml")
