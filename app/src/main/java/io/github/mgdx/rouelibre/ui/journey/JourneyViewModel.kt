@@ -13,6 +13,7 @@ import io.github.mgdx.rouelibre.core.journey.JourneySettings
 import io.github.mgdx.rouelibre.core.journey.Router
 import io.github.mgdx.rouelibre.core.journey.WalkingPace
 import io.github.mgdx.rouelibre.core.station.BikeKindFilter
+import io.github.mgdx.rouelibre.core.station.StationWithAvailability
 import io.github.mgdx.rouelibre.core.station.WantedBikeKind
 import io.github.mgdx.rouelibre.data.OwnBikeKind
 import io.github.mgdx.rouelibre.data.StationRepository
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The state of the journey result screen.
@@ -182,7 +184,7 @@ class JourneyViewModel(
             // one of them.
             val bike = streetBike
             if (bike != null) {
-                val stations = repository.observeStations().first().stations
+                val stations = stationsToPlanWith()
                 if (stations.isEmpty()) {
                     mutableState.update {
                         it.copy(isComputing = false, hasStations = false, plan = null)
@@ -219,7 +221,7 @@ class JourneyViewModel(
                 }
                 return@launch
             }
-            val stations = repository.observeStations().first().stations
+            val stations = stationsToPlanWith()
             if (stations.isEmpty()) {
                 mutableState.update {
                     it.copy(isComputing = false, hasStations = false, plan = null)
@@ -241,6 +243,15 @@ class JourneyViewModel(
             }
         }
     }
+
+    /**
+     * The stations of the city in service, fetched first when none is known —
+     * see [stationsOnceKnown].
+     */
+    private suspend fun stationsToPlanWith(): List<StationWithAvailability> = stationsOnceKnown(
+        known = { repository.observeStations().first().stations },
+        fetch = { repository.refresh() },
+    )
 
     /**
      * The kind asked for, as the algorithm can use it, or `null` for no filter.
@@ -299,3 +310,49 @@ class JourneyViewModel(
         }
     }
 }
+
+/**
+ * The stations a journey is planned with, fetched first when none is known.
+ *
+ * **A journey asked right after a change of city found none**: changing city
+ * empties the station cache (the old network's stations have no business on
+ * the new one's journeys), and a link that put another city into service
+ * opened its journey before anything had fetched the new network's — the
+ * screen said no station was known, and said it until the journey was asked
+ * again (SPEC §7.8). The cache emptied is the sign: it is then filled from the
+ * network, once, and read again. The old city's stations cannot come back in
+ * the meantime: the cache is emptied under the same lock the refreshes take,
+ * and every refresh after it reads the new city's feed.
+ *
+ * **A cache already holding stations is used as it is**, with no request: the
+ * ordinary opening of a journey waits for nothing, availability being kept
+ * fresh by the screens that show it (SPEC §4.1).
+ *
+ * The wait is bounded by [STATIONS_FETCH_TIMEOUT_MILLIS], and offline it ends
+ * as soon as the request fails: an empty answer then says, as before, that no
+ * station is known and that the list wants refreshing.
+ *
+ * @param known the stations the cache holds now.
+ * @param fetch asks the network for them; what it answers is read through
+ *   [known] afterwards, a failure included.
+ */
+internal suspend fun <T> stationsOnceKnown(
+    known: suspend () -> List<T>,
+    fetch: suspend () -> Unit,
+    timeoutMillis: Long = STATIONS_FETCH_TIMEOUT_MILLIS,
+): List<T> {
+    val cached = known()
+    if (cached.isNotEmpty()) return cached
+    withTimeoutOrNull(timeoutMillis) { fetch() }
+    return known()
+}
+
+/**
+ * How long a journey waits for the stations of a city whose cache is empty.
+ *
+ * Fifteen seconds: the largest networks served — Paris's 1,519 stations —
+ * arrive in a few seconds on a mobile connection, and the screen shows that a
+ * computation is under way for all of it. Past that, the connection is not
+ * one a journey can wait on, and saying so beats a wait with no end.
+ */
+internal const val STATIONS_FETCH_TIMEOUT_MILLIS = 15_000L
