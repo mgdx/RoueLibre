@@ -4,6 +4,8 @@ import io.github.mgdx.rouelibre.core.data.DatasetKind
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -185,6 +187,21 @@ class PlaceCoverageTest {
         catalogue(LILLE, PARIS).coverageOf(IN_LILLE, IN_LILLE_SERVICE) {
             error("the disk was asked about $it")
         }
+    }
+
+    @Test
+    fun `a link into the city being installed keeps the install`() {
+        assertTrue(keepsTheInstall(IN_PARIS, PARIS))
+    }
+
+    @Test
+    fun `a link elsewhere drops the install`() {
+        assertFalse(keepsTheInstall(IN_LILLE, PARIS))
+    }
+
+    @Test
+    fun `a city the catalogue no longer names keeps nothing`() {
+        assertFalse(keepsTheInstall(IN_PARIS, installing = null))
     }
 
     private companion object {
