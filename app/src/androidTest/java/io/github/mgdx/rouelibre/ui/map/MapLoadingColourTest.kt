@@ -43,6 +43,10 @@ class MapLoadingColourTest {
         assertLoadsOnTheLand(R.layout.fragment_journey_result, NIGHT)
 
     @Test
+    fun journeyMapLoadsOnTheLandInTheLight() =
+        assertLoadsOnTheLand(R.layout.fragment_journey_result, DAY)
+
+    @Test
     fun journeyMapLoadsOnTheLandInTheDarkInLandscape() = assertLoadsOnTheLand(
         R.layout.fragment_journey_result,
         NIGHT,

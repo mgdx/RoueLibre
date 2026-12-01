@@ -20,6 +20,10 @@
         a flash of light at night on the screen most often opened. It is given
         the land of our own style instead, the colour the map's background
         layer paints a moment later, so the hand-over shows nothing.
+
+        `map_land` must stay a plain colour in both themes. MapLibre reads this
+        attribute with `TypedArray.getInt`, which a colour state list does not
+        answer: turned into a selector, the token would break the map's start.
     -->
     <io.github.mgdx.rouelibre.ui.map.DescribedMapView
         android:id="@+id/map"
