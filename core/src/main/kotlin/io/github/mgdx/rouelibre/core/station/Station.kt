@@ -460,10 +460,11 @@ public fun settleTakingBikesPastCapacity(
  * Katowice 583 of 943, Berlin's nextbike 83 of 1,074.
  *
  * **Only a nought counts.** A station holding more bikes than its capacity and
- * still reading free docks is a capacity lagging behind its rack, or a figure
- * written rather than counted, and neither says a bike was returned beside a
- * full rack: Vélib' had three such stations that evening, 49 bikes and 8 free
- * docks at a station declaring 42; Beryl writes four free docks at its bays
+ * still reading free docks has bikes in an overflow the feed does not tell
+ * from a capacity lagging behind its rack, or a figure written rather than
+ * counted, and none of them says a bike was returned beside a full rack:
+ * Vélib' had three such stations that evening, 49 bikes and 8 free docks at a
+ * station declaring 42; Beryl writes four free docks at its bays
  * whatever stands there, and the case of a figure written from the capacity
  * is [writesDocksFromCapacity]'s.
  *

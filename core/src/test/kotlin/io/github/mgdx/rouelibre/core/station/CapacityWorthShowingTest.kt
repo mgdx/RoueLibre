@@ -4,6 +4,7 @@ import io.github.mgdx.rouelibre.core.geo.Coordinates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -16,6 +17,8 @@ class CapacityWorthShowingTest {
         bikes: Int,
         docks: Int?,
         writtenFromCapacity: Boolean = false,
+        takesBikesPastCapacity: Boolean = false,
+        answer: FullStationAnswer = FullStationAnswer.Automatic,
     ) = joinStationsWithAvailability(
         listOf(Station("s", "s", Coordinates(47.75, -3.37), capacity, null)),
         listOf(
@@ -30,6 +33,8 @@ class CapacityWorthShowingTest {
             ),
         ),
         writesDocksFromCapacitySettled = writtenFromCapacity,
+        takesBikesPastCapacitySettled = takesBikesPastCapacity,
+        fullStationAnswer = answer,
     ).single()
 
     @Test
@@ -47,16 +52,35 @@ class CapacityWorthShowingTest {
     }
 
     @Test
-    fun `a capacity holding the bikes and free docks is shown`() {
+    fun `a capacity of nought is never shown, even at an empty station`() {
+        assertNull(station(capacity = 0, bikes = 0, docks = 0).capacityWorthShowing)
+    }
+
+    @Test
+    fun `a capacity holding the free docks is shown`() {
         assertEquals(20, station(capacity = 20, bikes = 10, docks = 10).capacityWorthShowing)
         assertEquals(20, station(capacity = 20, bikes = 3, docks = 12).capacityWorthShowing)
     }
 
     @Test
-    fun `a capacity below the bikes plus the free docks is not`() {
-        // Vélib', 49 bikes and 8 free docks at a declared 42.
-        assertNull(station(capacity = 42, bikes = 49, docks = 8).capacityWorthShowing)
-        assertNull(station(capacity = 10, bikes = 6, docks = 5).capacityWorthShowing)
+    fun `a capacity below the free docks counted is not`() {
+        // A feed that counts: five docks cannot have six of them free.
+        assertNull(station(capacity = 5, bikes = 0, docks = 6).capacityWorthShowing)
+    }
+
+    @Test
+    fun `bikes past the capacity at Frelo leave the capacity shown`() {
+        // Freiburg, 23 October 2026: 15 bikes beside a full six-dock rack, in a
+        // feed taking bikes back past its capacities (§4.1, fourth case).
+        val frelo = station(capacity = 6, bikes = 15, docks = 0, takesBikesPastCapacity = true)
+        assertTrue(frelo.availability!!.hasUnlimitedDocks)
+        assertEquals(6, frelo.capacityWorthShowing)
+    }
+
+    @Test
+    fun `bikes past the capacity at Vélib' leave the capacity shown`() {
+        // 49 bikes and 8 free docks at a station declaring 42.
+        assertEquals(42, station(capacity = 42, bikes = 49, docks = 8).capacityWorthShowing)
     }
 
     @Test
@@ -69,6 +93,20 @@ class CapacityWorthShowingTest {
                 .capacityWorthShowing,
         )
         assertEquals(15, station(capacity = 15, bikes = 4, docks = null).capacityWorthShowing)
+    }
+
+    @Test
+    fun `a rider answering always leaves the free docks out of the comparison`() {
+        // Every station then takes any bike, and its count limits nothing.
+        assertEquals(
+            5,
+            station(capacity = 5, bikes = 0, docks = 6, answer = FullStationAnswer.Always)
+                .capacityWorthShowing,
+        )
+        assertNull(
+            station(capacity = 0, bikes = 3, docks = 0, answer = FullStationAnswer.Always)
+                .capacityWorthShowing,
+        )
     }
 
     @Test
@@ -89,10 +127,10 @@ class CapacityWorthShowingTest {
     }
 
     @Test
-    fun `the journey's single count is checked on its own`() {
-        assertNull(capacityWorthShowing(0, bikesCounted = 10))
+    fun `the journey's counts are checked the same way`() {
+        assertNull(capacityWorthShowing(0))
         assertNull(capacityWorthShowing(5, docksCounted = 6))
-        assertEquals(12, capacityWorthShowing(12, bikesCounted = 4))
+        assertEquals(12, capacityWorthShowing(12, docksCounted = 4))
         assertEquals(12, capacityWorthShowing(12))
     }
 }

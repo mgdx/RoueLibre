@@ -625,10 +625,7 @@ class JourneyDetailFragment : Fragment() {
                         option.bikesAtDeparture,
                         option.bikesAtDeparture,
                     ),
-                    capacity = capacityWorthShowing(
-                        departure.station.capacity,
-                        bikesCounted = option.bikesAtDeparture,
-                    ),
+                    capacity = capacityWorthShowing(departure.station.capacity),
                 ),
             )
         }
