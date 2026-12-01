@@ -155,7 +155,7 @@ class DeviceLocation(private val context: Context) {
         step.emitted?.let { emit(it) }
 
         fixes(manager, providers, FOLLOW_INTERVAL).collect { event ->
-            step = step.state.next(event, isLocationOn(manager))
+            step = step.state.next(event, isLocationOn(manager), SystemClock.elapsedRealtime())
             step.emitted?.let { emit(it) }
         }
     }
