@@ -43,12 +43,19 @@ class AboutAttributionsTest {
         // The credit only ever came from the active city's feed settings:
         // reading them here again is how the duplicate would come back. The
         // city itself is read, since 1 December 2026, for the source of its
-        // addresses alone (see AddressCreditsTest).
-        val fragment = source("ui/about/AboutFragment.kt")
-        assertFalse(
-            "The about screen reads the network's credit again.",
-            fragment.contains("gbfs") || fragment.contains(".network"),
-        )
+        // addresses alone (see AddressCreditsTest). Every file of the screen's
+        // package is held to it, the sources page excepted, since writing the
+        // credits is that page's whole job.
+        val readers = File(sources, "ui/about").listFiles().orEmpty()
+            .filter { it.extension == "kt" && it.name != "DataSourcesFragment.kt" }
+        assertTrue("No source file read in ui/about.", readers.isNotEmpty())
+        readers.forEach { file ->
+            val text = file.readText()
+            assertFalse(
+                "${file.name} reads the network's credit again.",
+                text.contains("gbfs") || text.contains(".attribution"),
+            )
+        }
     }
 
     @Test

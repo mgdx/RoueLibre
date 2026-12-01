@@ -70,7 +70,7 @@ public enum class AddressSource {
          * null for a name this version does not know — a credit is never
          * given to a producer guessed at.
          */
-        public fun ofWireName(name: String?): AddressSource? = when (name?.trim()) {
+        public fun ofWireName(name: String?): AddressSource? = when (name) {
             "ban" -> BASE_ADRESSE_NATIONALE
             "openstreetmap" -> OPENSTREETMAP
             else -> null

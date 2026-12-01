@@ -5,6 +5,7 @@ import io.github.mgdx.rouelibre.core.config.ActiveCity
 import io.github.mgdx.rouelibre.core.config.AddressSource
 import io.github.mgdx.rouelibre.core.config.CityConfiguration
 import io.github.mgdx.rouelibre.core.config.CityConfigurationReader
+import io.github.mgdx.rouelibre.core.config.WithdrawnCity
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -39,9 +40,21 @@ class AddressCreditsTest {
     }
 
     @Test
-    fun `a city no longer served credits both sources`() {
-        // Its index may still be on the device, its configuration is not.
-        val withdrawn = ActiveCity.NoLongerServed(id = "gone", withdrawal = null)
+    fun `a city absent from this version credits both sources`() {
+        // Its index may still be on the device; no configuration names its source.
+        val absent = ActiveCity.NoLongerServed(id = "gone", withdrawal = null)
+
+        assertEquals(AddressSource.entries.toSet(), addressCredits(absent))
+    }
+
+    @Test
+    fun `a city withdrawn from the catalogue credits both sources`() {
+        // Withdrawn even while this build still carries its configuration
+        // (HeldCatalogues.resolve): the source is not read from it.
+        val withdrawn = ActiveCity.NoLongerServed(
+            id = "gone",
+            withdrawal = WithdrawnCity(id = "gone", displayName = "Gone", mainCity = "Nowhere"),
+        )
 
         assertEquals(AddressSource.entries.toSet(), addressCredits(withdrawn))
     }
