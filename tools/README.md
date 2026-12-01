@@ -96,6 +96,43 @@ A city's files are found from its country, which its configuration already
 declares. Nothing records where a file went, so a partial upload never leaves a
 registry to reconcile: run it again and it resumes.
 
+### Publishing after a partial regeneration
+
+The index is re-created from `data/out`, and a city whose manifest is not
+there vanishes from it: every phone then gets a 404 for that city's manifest,
+and the city can no longer be downloaded. Nobody keeps every city on one disk,
+so after regenerating a few of them, bring the manifests of the others back
+before publishing:
+
+```bash
+tools/generate_all.sh --city config/cities/<city>.json   # each city to regenerate
+python3 tools/fetch_manifests.py --dry-run   # what it would fetch
+python3 tools/fetch_manifests.py             # the published manifest of every other city
+python3 tools/build_catalogue.py             # sizes read from the complete data/out
+python3 tools/publish_data.py --dry-run --network <city> --network …
+python3 tools/publish_data.py --network <city> --network …
+```
+
+`fetch_manifests.py` downloads, for each configured city with no
+`data/out/<id>/manifest.json`, the manifest its configuration's
+`dataRelease.manifestUrl` points to, and checks that it is a manifest of that
+network before writing it. **It never overwrites a local manifest**: that one
+belongs to a city regenerated here. A city never published (404) is listed and
+skipped; an unreachable host stops the tool. `--network` narrows it to some
+cities, `--data-dir` points it elsewhere.
+
+`publish_data.py` recognises a manifest without its files: it neither restamps
+nor uploads anything for that city, which goes back into the index unchanged,
+its files staying in the release its URLs already name. Naming such a city in
+`--network` is refused. `--network` is optional here — without it every city
+holding its files is compared with what is online, and only what differs goes
+up — but naming the regenerated cities keeps the run to them.
+
+Before re-creating the index, `publish_data.py` refuses to go on if a city the
+catalogue gives a size to, or whose manifest is in the index online, has no
+manifest in `data/out`, and names those cities. `--no-index` leaves the index
+alone and skips that check.
+
 ## Keeping the figures honest
 
 ```bash
@@ -148,6 +185,7 @@ machine, most of which is downloading the sources.
 | `build_manifest.py` | Describes the release: sizes, SHA-256 digests, URLs |
 | `build_catalogue.py` | Derives the catalogue of served cities from their configurations, and lists the withdrawn ones from `config/withdrawn-cities.json` |
 | `refresh_normalization_fixtures.py` | Recomputes the normalisation reference cases after the shared rules change |
+| `fetch_manifests.py` | Downloads the published manifest of every configured city not generated locally, so the index can be re-created whole |
 | `publish_data.py` | Uploads the generated sets to the `RoueLibre-data` releases, at the addresses the manifests name |
 | `update_readme_figures.py` | Copies the counts, the median dataset size and the APK sizes into `README.md` and `docs/offline-data.md` |
 | `expand_changelogs.py` | Copies each release's fastlane notes to the per-architecture version codes F-Droid reads them under |
