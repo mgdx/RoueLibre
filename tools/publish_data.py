@@ -11,8 +11,8 @@ That last one exists for a precise reason: the application asks for
 release of the repository, the newest unless told otherwise. Every manifest
 must therefore sit in one release, and that release must be *latest* — so it is
 updated after the others, never deleted, and marked *latest* at the end of every
-run, while the country releases are created ``--latest=false``. A manifest it
-holds for no city of data/out is a withdrawn city's and is removed. The heavy
+run, every release being created ``--latest=false``. A manifest it
+holds for a city with no configuration left is removed. The heavy
 files it points to live wherever their manifest says, at a fixed tag that no
 later release can steal.
 
@@ -30,7 +30,7 @@ in data/out, since that city would vanish from every phone. ``--no-index`` is
 exempt.
 
 Usage:
-    python3 tools/publish_data.py [--dry-run] [--tag data-2026-08]
+    python3 tools/publish_data.py --tag data-YYYY-MM [--dry-run]
                                   [--repo mgdx/RoueLibre-data]
                                   [--network ID]... [--no-index]
                                   [--first-publication]
@@ -409,29 +409,41 @@ def update_index(cities: list[dict], tag: str, repo: str, staging: Path,
     Updated in place, never deleted: a run interrupted while the index was gone
     left every phone without a manifest, and the next run without an index to
     judge it by. Every manifest whose digest differs goes up, the catalogue
-    last; a manifest online that names no city of data/out is a withdrawn
-    city's — the guard has already stopped the run for any other — and is
-    removed. The *latest* mark is set at the end, whether the release was just
-    created or not: it is what ``releases/latest/download/`` follows.
+    last. A manifest online that names no city of data/out is removed only if
+    its city has no configuration left — a withdrawn city's; any other is
+    refused before the index is touched, whatever the guard concluded.
+
+    A release created here is created without the *latest* mark, which it
+    must not hold while incomplete; the mark is set at the end, created or
+    not: it is what ``releases/latest/download/`` follows.
     """
     index = [(city["manifest_path"], f"manifest-{city['id']}.json")
              for city in cities]
     index.append((CATALOGUE, "catalogue.json"))
+    kept = {name for _, name in index}
+    configured = configured_ids()
+    stale = sorted(name for name in online_digests(tag, repo) or {}
+                   if name.startswith("manifest-") and name not in kept)
+    unexplained = [name for name in stale
+                   if name.removeprefix("manifest-").removesuffix(".json")
+                   in configured]
+    if unexplained:
+        raise PublishError(
+            f"{tag} holds {', '.join(unexplained[:10])} for configured cities "
+            f"with no manifest in {DATA_DIR}: refusing to remove them")
+
     upload(tag, repo,
            f"Catalogue and manifests of {len(cities)} conurbations",
            "The index the application reads: the catalogue of served "
            "conurbations, and one manifest per city naming the files to "
            "download and their digests. The files themselves are in the "
            "per-country releases beside this one.",
-           index, staging, dry_run, latest=True)
+           index, staging, dry_run, latest=False)
 
-    kept = {name for _, name in index}
-    online = online_digests(tag, repo) or {}
-    for name in sorted(online):
-        if name.startswith("manifest-") and name not in kept:
-            print(f"  removing {name}: no such city in {DATA_DIR}")
-            run(["gh", "release", "delete-asset", tag, name, "--repo", repo,
-                 "--yes"], dry_run)
+    for name in stale:
+        print(f"  removing {name}: its city is withdrawn")
+        run(["gh", "release", "delete-asset", tag, name, "--repo", repo,
+             "--yes"], dry_run)
     run(["gh", "release", "edit", tag, "--repo", repo, "--latest"], dry_run)
 
 
@@ -541,7 +553,9 @@ def verify(cities: list[dict], repo: str) -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=DEFAULT_REPO)
-    parser.add_argument("--tag", default="data-2026-08")
+    parser.add_argument("--tag", required=True,
+                        help="tag of the index release, data-YYYY-MM; the "
+                             "country releases take it with -<country>")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--network", action="append", default=[],
                         help="publish the heavy files of these networks only, "

@@ -686,30 +686,59 @@ class PublishingAfterAPartialRegeneration(unittest.TestCase):
         self.assertIn("--latest", last)
 
     def test_a_run_resumed_after_an_interrupted_index_upload(self) -> None:
-        """Half the index went up, then the run stopped before marking it
-        latest: the next run finishes it and marks it, deleting nothing."""
-        self.served = None
+        """This month's index half uploaded, then the run stopped: latest
+        stayed on the previous month's index, which keeps serving and
+        guarding, and the next run finishes this one and only then marks it."""
+        previous = json.loads(self.catalogue.read_text())
+        self.served = previous
+        self.index_releases = {"data-2026-07": previous}
         local = self.data / "local" / "manifest.json"
-        self.online[self.TAG] = {"manifest-local.json": sha256_of(local),
-                                 "manifest-fetched.json": "x"}
+        self.online[self.TAG] = {"manifest-local.json": sha256_of(local)}
         status, out = self.publish()
         self.assertEqual(0, status, out)
-        self.assertIn(f"comparing with the index of {self.TAG}", out)
-        self.assertEqual(["catalogue.json", "local-addresses.sqlite",
-                          "manifest-fetched.json"], self.uploaded())
+        self.assertNotIn(self.TAG, self.created())
+        self.assertIn("manifest-fetched.json", self.uploaded())
+        self.assertIn("catalogue.json", self.uploaded())
+        self.assertNotIn("manifest-local.json", self.uploaded())
         self.assertEqual([], self.gh_commands("delete"))
         self.assertEqual([], self.gh_commands("delete-asset"))
-        self.assertEqual(1, len(self.gh_commands("edit")))
+        edits = self.gh_commands("edit")
+        self.assertEqual(1, len(edits))
+        self.assertEqual(self.TAG, gh_parts(edits[0])[0][2])
+        last = [command for command in self.commands if command[0] == "gh"][-1]
+        self.assertIs(edits[0], last)
 
-    def test_only_the_index_is_created_latest(self) -> None:
+    def test_a_configured_city_missing_from_the_index_is_never_removed(self) -> None:
+        """Its manifest is online, the catalogues no longer say so: removing it
+        would take a city away; the index is left untouched."""
+        (self.data / "fetched" / "manifest.json").unlink()
+        self.write_catalogue()
+        self.served = json.loads(self.catalogue.read_text())
+        status, out = self.publish()
+        self.assertEqual(1, status)
+        self.assertIn("refusing to remove", out)
+        self.assertEqual([], self.gh_commands("delete-asset"))
+        self.assertEqual([], self.gh_commands("edit"))
+        self.assertNotIn("catalogue.json", self.uploaded())
+
+    def test_the_tag_must_be_given(self) -> None:
+        with mock.patch("sys.argv", ["publish_data.py"]), \
+                contextlib.redirect_stderr(io.StringIO()), \
+                self.assertRaises(SystemExit):
+            publish_data.main()
+
+    def test_no_release_is_created_latest(self) -> None:
         del self.online[self.TAG]
         status, out = self.publish()
         self.assertEqual(0, status, out)
         created = self.created()
-        self.assertIn("--latest=false", created[f"{self.TAG}-fr"])
-        self.assertNotIn("--latest", created[f"{self.TAG}-fr"])
-        self.assertIn("--latest", created[self.TAG])
-        self.assertNotIn("--latest=false", created[self.TAG])
+        for tag in (f"{self.TAG}-fr", self.TAG):
+            self.assertIn("--latest=false", created[tag])
+            self.assertNotIn("--latest", created[tag])
+        # The index is marked only by the edit that ends the run.
+        edits = self.gh_commands("edit")
+        self.assertEqual([self.TAG], [gh_parts(edit)[0][2] for edit in edits])
+        self.assertIn("--latest", edits[0])
 
     def test_hidden_and_partial_files_do_not_unsettle_routing(self) -> None:
         routing = self.data / "local" / "routing"

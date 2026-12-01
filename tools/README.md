@@ -69,9 +69,16 @@ directory a city's data lives in on the device. Run
 ## Publishing what was generated
 
 ```bash
-python3 tools/publish_data.py --dry-run   # what it would do
-python3 tools/publish_data.py             # does it
+python3 tools/publish_data.py --tag data-YYYY-MM --dry-run   # what it would do
+python3 tools/publish_data.py --tag data-YYYY-MM             # does it
 ```
+
+`--tag` is required: it names the index release, and the country releases take
+it with `-<country>`. Publishing to an existing tag updates it; a new month's
+tag creates a new index beside the old one, which keeps serving until the new
+one is marked *latest*. The `--release-tag` given to `generate_all.sh` does not
+have to match: a manifest whose tag is not `<tag>-<country>` is stamped again
+before anything is sent.
 
 Needs `gh` and a `gh auth login`. Re-runnable: an asset already online is left
 alone, so an interrupted upload is finished by running it again.
@@ -92,13 +99,15 @@ script enforces:
 
 - **The index is updated after everything else, and never deleted.** Every
   manifest whose digest differs goes up over the old one (`--clobber`), the
-  catalogue last. A `manifest-*.json` online that names no city of `data/out`
-  is a withdrawn city's and is removed; the guard below has already stopped
-  the run for any other.
-- **Only the index is *latest*.** It is created `--latest`, and marked again
-  with `gh release edit <tag> --latest` at the end of every run. Every country
-  release is created `--latest=false`, since gh would otherwise make each new
-  one *latest*.
+  catalogue last.
+- **Only the index is *latest*, and only once complete.** Every release is
+  created `--latest=false`, since gh would otherwise make each new one
+  *latest*; the index is marked with `gh release edit <tag> --latest` at the
+  end of every run, after its last manifest went up. Until then the previous
+  index keeps serving.
+- **Only a withdrawn city's manifest is removed** — one whose city has no
+  configuration left. A manifest online for a configured city missing from
+  `data/out` stops the run before the index is touched.
 
 Publish data any other way and the manifests become unreachable without a
 single URL changing. Since the index is never deleted, a run interrupted
@@ -132,8 +141,8 @@ tools/generate_all.sh --city config/cities/<city>.json   # each city to regenera
 python3 tools/fetch_manifests.py --dry-run   # what it would fetch
 python3 tools/fetch_manifests.py             # the published manifest of every other city
 python3 tools/build_catalogue.py             # sizes read from the complete data/out
-python3 tools/publish_data.py --dry-run --network <city> --network …
-python3 tools/publish_data.py --network <city> --network …
+python3 tools/publish_data.py --tag data-YYYY-MM --dry-run --network <city> --network …
+python3 tools/publish_data.py --tag data-YYYY-MM --network <city> --network …
 ```
 
 `fetch_manifests.py` first reads the published catalogue — the `catalogueUrl`
