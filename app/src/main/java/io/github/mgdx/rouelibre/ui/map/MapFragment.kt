@@ -173,6 +173,14 @@ class MapFragment : Fragment() {
         locate = ::locateMe,
         onMessage = ::showMessage,
         onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
+        onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+    )
+
+    /** The map backing off when the circle of uncertainty grows past it. */
+    private val reframing = UncertaintyReframingOnMap(
+        map = { mapLibreMap.takeIf { styleLoaded } },
+        mapView = { binding?.map },
+        frame = camera::moveTo,
     )
 
     /** What is said, and offered, to somebody standing outside the city. */
@@ -357,6 +365,7 @@ class MapFragment : Fragment() {
 
     private fun onMapReady(map: MapLibreMap) {
         mapLibreMap = map
+        reframing.watch(map)
         loadTilesIfInstalled()
     }
 

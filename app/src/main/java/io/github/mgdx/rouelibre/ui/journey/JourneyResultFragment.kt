@@ -28,6 +28,7 @@ import io.github.mgdx.rouelibre.ui.BikeFleet
 import io.github.mgdx.rouelibre.ui.cityLabel
 import io.github.mgdx.rouelibre.ui.map.MapAttitudeController
 import io.github.mgdx.rouelibre.ui.map.MapStyleLoader
+import io.github.mgdx.rouelibre.ui.map.UncertaintyReframingOnMap
 import io.github.mgdx.rouelibre.ui.map.UserPositionDisplay
 import io.github.mgdx.rouelibre.ui.map.UserPositionMarker
 import io.github.mgdx.rouelibre.ui.map.UserPositionOnMap
@@ -209,6 +210,16 @@ class JourneyResultFragment : Fragment() {
         locate = ::locateMe,
         onMessage = { showMessage(getString(it)) },
         onRefusedForGood = { binding?.root?.let(::offerLocationSettings) },
+        onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+    )
+
+    /** The map backing off when the circle of uncertainty grows past it. */
+    private val reframing = UncertaintyReframingOnMap(
+        map = { mapLibreMap },
+        mapView = { binding?.map },
+        frame = { target, zoom ->
+            mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(target, zoom))
+        },
     )
 
     private val viewModel: JourneyViewModel by viewModels {
@@ -497,6 +508,7 @@ class JourneyResultFragment : Fragment() {
 
     private fun onMapReady(map: MapLibreMap) {
         mapLibreMap = map
+        reframing.watch(map)
         val tiles = container.datasetStore.fileOf(DatasetKind.Tiles)
         // Turned and tilted by hand, exactly as the main map is (SPEC §7.1,
         // §7.4): a map one learns to handle on one screen must answer the same
