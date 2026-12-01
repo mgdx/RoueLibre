@@ -1,5 +1,7 @@
 package io.github.mgdx.rouelibre.ui.map
 
+import io.github.mgdx.rouelibre.core.geo.BoundingBox
+
 /**
  * Where the main map was last looking, for the map that picks a point to
  * open on (SPEC §7.3), and for a main map built again or coming back (§7.8).
@@ -63,3 +65,24 @@ internal object LastMainMapFraming {
  */
 internal fun ownFramingIsStale(ownLeftAt: Long?, lastLeftAt: Long): Boolean =
     ownLeftAt != null && ownLeftAt != lastLeftAt
+
+/**
+ * Whether a main map coming back opens on the framing the main map was last
+ * left on rather than on its own (SPEC §7.8).
+ *
+ * Only when its own is outdated — see [ownFramingIsStale] — **and the last one
+ * suits the city it opens for**: a last framing of another city would be
+ * turned down when the map opens, and its own, forgotten for it, would leave
+ * the map on the user's position instead of where it was.
+ *
+ * @param last the framing the main map was last left on, `null` when none.
+ * @param servedArea the box of the city the map opens for.
+ */
+internal fun takesUpTheLastFraming(
+    ownLeftAt: Long?,
+    lastLeftAt: Long,
+    last: Framing?,
+    servedArea: BoundingBox?,
+): Boolean = ownFramingIsStale(ownLeftAt, lastLeftAt) &&
+    last != null &&
+    rememberedFramingSuits(last.target, servedArea)
