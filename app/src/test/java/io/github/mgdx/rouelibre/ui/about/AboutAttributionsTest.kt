@@ -40,13 +40,22 @@ class AboutAttributionsTest {
             "The about screen still declares a view for the network's credit.",
             layout("fragment_about").contains("network_attribution"),
         )
-        // The credit only ever came from the active city's configuration:
-        // reading one here again is how the duplicate would come back.
-        val fragment = source("ui/about/AboutFragment.kt")
-        assertFalse(
-            "The about screen reads a city configuration again.",
-            fragment.contains("activeCity") || fragment.contains("gbfs"),
-        )
+        // The credit only ever came from the active city's feed settings:
+        // reading them here again is how the duplicate would come back. The
+        // city itself is read, since 1 December 2026, for the source of its
+        // addresses alone (see AddressCreditsTest). Every file of the screen's
+        // package is held to it, the sources page excepted, since writing the
+        // credits is that page's whole job.
+        val readers = File(sources, "ui/about").listFiles().orEmpty()
+            .filter { it.extension == "kt" && it.name != "DataSourcesFragment.kt" }
+        assertTrue("No source file read in ui/about.", readers.isNotEmpty())
+        readers.forEach { file ->
+            val text = file.readText()
+            assertFalse(
+                "${file.name} reads the network's credit again.",
+                text.contains("gbfs") || text.contains(".attribution"),
+            )
+        }
     }
 
     @Test

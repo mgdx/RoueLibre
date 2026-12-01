@@ -43,7 +43,40 @@ public data class CityConfiguration(
     public val boundingBox: BoundingBox?,
     public val map: MapDefaults,
     public val dataRelease: DataReleaseSettings,
+    /**
+     * Where the city's address index was built from, or null when the
+     * configuration names no source this version knows.
+     *
+     * Read for the credit it owes and nothing else: the "about" screen names
+     * the producer of the addresses searched (SPEC §4.5), and France's
+     * Base Adresse Nationale is not the OpenStreetMap extract every other
+     * country's addresses come from (SPEC §4.3).
+     */
+    public val addressSource: AddressSource? = null,
 )
+
+/** The producers an address index can be built from (SPEC §4.3). */
+public enum class AddressSource {
+    /** France's Base Adresse Nationale, published department by department. */
+    BASE_ADRESSE_NATIONALE,
+
+    /** The OpenStreetMap extract the map and the routing graph are cut from. */
+    OPENSTREETMAP,
+    ;
+
+    public companion object {
+        /**
+         * The source a configuration's `dataSources.addressSource` names, or
+         * null for a name this version does not know — a credit is never
+         * given to a producer guessed at.
+         */
+        public fun ofWireName(name: String?): AddressSource? = when (name) {
+            "ban" -> BASE_ADRESSE_NATIONALE
+            "openstreetmap" -> OPENSTREETMAP
+            else -> null
+        }
+    }
+}
 
 /** The identity of the network served. */
 public data class NetworkDescription(
@@ -213,6 +246,9 @@ private data class CityConfigurationDocument(
     val boundingBox: BoundingBoxDocument = BoundingBoxDocument(),
     val map: MapDocument,
     val dataRelease: DataReleaseDocument,
+    // Absent from a configuration written before the addresses had more than
+    // one source: the application then cannot say which, and says so.
+    val dataSources: DataSourcesDocument = DataSourcesDocument(),
 ) {
     fun toDomain(): CityConfiguration = CityConfiguration(
         configVersion = configVersion,
@@ -251,6 +287,7 @@ private data class CityConfigurationDocument(
             manifestUrl = dataRelease.manifestUrl,
             formatVersion = dataRelease.formatVersion,
         ),
+        addressSource = AddressSource.ofWireName(dataSources.addressSource),
     )
 }
 
@@ -312,3 +349,6 @@ private data class MapDocument(
 
 @Serializable
 private data class DataReleaseDocument(val manifestUrl: String, val formatVersion: Int = 1)
+
+@Serializable
+private data class DataSourcesDocument(val addressSource: String? = null)
