@@ -96,14 +96,26 @@ internal class MainMapCamera(
         val remembered = lastCamera?.takeIf {
             rememberedFramingSuits(it.target?.toCoordinates(), configuration.boundingBox)
         }
-        map.cameraPosition = remembered
-            ?: framingToOpenOn(
-                handedOver(),
-                configuration.boundingBox,
-                configuration.map,
-                framingOnPosition,
-            ).toCameraPosition()
-        holdOverServedArea(view, map, configuration)
+        val opening: Framing?
+        if (remembered != null) {
+            opening = null
+            map.cameraPosition = remembered
+        } else {
+            opening =
+                framingToOpenOn(
+                    handedOver(),
+                    configuration.boundingBox,
+                    configuration.map,
+                    framingOnPosition,
+                )
+            map.cameraPosition = opening.toCameraPosition()
+        }
+        // The configured centring alone is held where it is by coming closer:
+        // it was chosen for the stations under it (SPEC §4). A fix keeps the
+        // zoom that shows its uncertainty whole, and a framing remembered or
+        // handed over was already held inside the area when it was left.
+        val onConfiguredCentring = opening == openingFraming(onPosition = null, configuration.map)
+        holdOverServedArea(view, map, configuration, keepingTarget = onConfiguredCentring)
     }
 
     /**
@@ -249,11 +261,16 @@ internal class MainMapCamera(
      * The limits are read off the visible region, which the map only has once
      * it has been measured — hence the wait for the layout pass rather than an
      * application on the spot.
+     *
+     * @param keepingTarget whether the framing just laid down is to be brought
+     *   closer rather than moved, should the area not hold its target — see
+     *   [ServedAreaCamera.hold].
      */
     private fun holdOverServedArea(
         view: MapView,
         map: MapLibreMap,
         configuration: CityConfiguration,
+        keepingTarget: Boolean,
     ) {
         val area = configuration.boundingBox?.takeIf { it.isUsable } ?: return
         val camera = ServedAreaCamera(
@@ -268,7 +285,7 @@ internal class MainMapCamera(
         // search has just returned — must be able to stand these limits down
         // before they are laid on top of it.
         servedAreaCamera = camera
-        view.doOnLayout { camera.hold() }
+        view.doOnLayout { camera.hold(keepingTarget) }
     }
 
     /**

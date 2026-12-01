@@ -1,8 +1,11 @@
 package io.github.mgdx.rouelibre.ui.map
 
 import io.github.mgdx.rouelibre.core.geo.BoundingBox
+import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.centresKeepingViewportInside
+import io.github.mgdx.rouelibre.core.geo.zoomHoldingTarget
 import io.github.mgdx.rouelibre.core.geo.zoomKeepingViewportInside
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -100,8 +103,20 @@ class ServedAreaCamera(
      */
     private var moving = false
 
-    /** Applies the limits, and keeps them true for as long as the map lives. */
-    fun hold() {
+    /**
+     * Applies the limits, and keeps them true for as long as the map lives.
+     *
+     * @param keepingTarget whether the framing in place is one the screen chose
+     *   to open on, whose target is the point of it. The limits keep the edge
+     *   hidden by moving the target away from it, and an opening centre moved
+     *   is no longer on the stations it was chosen for: Schleswig's town was
+     *   pushed to the bottom quarter of the screen. Such a framing is brought
+     *   closer instead, as far as needed for its target to stay in the middle
+     *   (SPEC §4) — a framing the user reached by hand is the one left to the
+     *   limits as it is.
+     */
+    fun hold(keepingTarget: Boolean = false) {
+        if (keepingTarget) zoomInOnTarget()
         confine()
         view.addOnCameraIsChangingListener(this)
         view.addOnCameraDidChangeListener(this)
@@ -160,6 +175,28 @@ class ServedAreaCamera(
         } finally {
             confining = false
         }
+    }
+
+    /**
+     * Brings the camera close enough for the area to hold its target where it
+     * is, no closer than that and never past [closestZoom].
+     */
+    private fun zoomInOnTarget() {
+        if (moving) return
+        val visible = visibleRegion() ?: return
+        val camera = map.cameraPosition
+        val target = camera.target ?: return
+        val zoom = area
+            .zoomHoldingTarget(
+                target = Coordinates(target.latitude, target.longitude),
+                zoom = camera.zoom,
+                northwardReach = (visible.latitudeNorth - target.latitude).coerceAtLeast(0.0),
+                southwardReach = (target.latitude - visible.latitudeSouth).coerceAtLeast(0.0),
+                eastwardReach = (visible.longitudeEast - target.longitude).coerceAtLeast(0.0),
+                westwardReach = (target.longitude - visible.longitudeWest).coerceAtLeast(0.0),
+            )
+            .coerceAtMost(closestZoom)
+        if (zoom - camera.zoom > ZOOM_TOLERANCE) map.moveCamera(CameraUpdateFactory.zoomTo(zoom))
     }
 
     /**

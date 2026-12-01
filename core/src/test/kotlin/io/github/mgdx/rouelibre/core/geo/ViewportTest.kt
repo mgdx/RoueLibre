@@ -1,6 +1,7 @@
 package io.github.mgdx.rouelibre.core.geo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -107,5 +108,57 @@ class ViewportTest {
         val flat = BoundingBox(south = 47.15, west = -1.63, north = 47.15, east = -1.48)
 
         assertEquals(12.0, flat.zoomKeepingViewportInside(12.0, 0.01, 0.01), 1e-9)
+    }
+
+    @Test
+    fun `Schleswig opens zoomed in on its stations rather than pushed off them`() {
+        // The case seen on a Fairphone 3: the configured centre, the median of
+        // the stations, six kilometres from the southern edge of a box that
+        // reaches north-east to Kappeln. The reaches are those of a 393 by 785
+        // dp map at the configured zoom of 10.6.
+        val schleswig =
+            BoundingBox(south = 54.469561, west = 9.479148, north = 54.713609, east = 10.038992)
+        val stations = Coordinates(54.521309, 9.562377)
+        val reaches = doubleArrayOf(0.10307, 0.10333, 0.08902, 0.08902)
+
+        val pushed = schleswig.centresKeepingViewportInside(
+            reaches[0],
+            reaches[1],
+            reaches[2],
+            reaches[3],
+        )
+        assertFalse("the opening centre is pushed north at 10.6", stations in pushed)
+
+        val zoom = schleswig.zoomHoldingTarget(
+            stations,
+            10.6,
+            reaches[0],
+            reaches[1],
+            reaches[2],
+            reaches[3],
+        )
+        assertEquals(11.6, zoom, 0.01)
+        val closer = reaches.map { it / Math.pow(2.0, zoom - 10.6) }
+        val held = schleswig.centresKeepingViewportInside(
+            closer[0],
+            closer[1],
+            closer[2],
+            closer[3],
+        )
+        assertTrue("the opening centre is held where it is", stations in held)
+    }
+
+    @Test
+    fun `a target the viewport already fits around keeps its zoom`() {
+        val zoom = area.zoomHoldingTarget(area.centre, 12.0, 0.02, 0.02, 0.03, 0.03)
+
+        assertEquals(12.0, zoom, 1e-9)
+    }
+
+    @Test
+    fun `a target on the edge is left to the confinement`() {
+        val onTheEdge = Coordinates(area.south, area.centre.longitude)
+
+        assertEquals(12.0, area.zoomHoldingTarget(onTheEdge, 12.0, 0.02, 0.02, 0.03, 0.03), 1e-9)
     }
 }
