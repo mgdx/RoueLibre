@@ -13,7 +13,12 @@ import io.github.mgdx.rouelibre.core.gbfs.VehicleTypesFeed
 import io.github.mgdx.rouelibre.core.map
 import io.github.mgdx.rouelibre.core.network.RedirectScope
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -177,7 +182,7 @@ class GbfsRemoteSource(
      * propagated: the caller has to choose a message, not catch an exception
      * (SPEC §14).
      */
-    private suspend fun fetchText(url: String): Outcome<String> = withContext(ioDispatcher) {
+    private suspend fun fetchText(url: String): Outcome<String> {
         val request = try {
             Request.Builder()
                 .url(url)
@@ -188,26 +193,32 @@ class GbfsRemoteSource(
         } catch (_: IllegalArgumentException) {
             // An invalid URL can only come from the user setting: the shipped
             // configuration is verified.
-            return@withContext Outcome.Failure(
+            return Outcome.Failure(
                 DataError.MalformedResponse("invalid URL: $url"),
             )
         }
+        return client.newCall(request).runCancellably(ioDispatcher, ::read)
+    }
 
-        try {
-            client.newCall(request).execute().use { response ->
+    /**
+     * Runs [call] and names what came of it, blocking the thread it runs on.
+     */
+    private fun read(call: Call): Outcome<String> {
+        return try {
+            call.execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext Outcome.Failure(
+                    return Outcome.Failure(
                         DataError.ServerRefused(response.code),
                     )
                 }
                 val body = response.body.textUpTo()
-                    ?: return@withContext Outcome.Failure(
+                    ?: return Outcome.Failure(
                         DataError.MalformedResponse(
                             "feed larger than $MAXIMUM_DOCUMENT_BYTES bytes",
                         ),
                     )
                 if (body.isBlank()) {
-                    return@withContext Outcome.Failure(
+                    return Outcome.Failure(
                         DataError.MalformedResponse("empty response"),
                     )
                 }
@@ -235,6 +246,43 @@ class GbfsRemoteSource(
             Outcome.Failure(
                 DataError.MalformedResponse(error.message ?: "network failure"),
             )
+        }
+    }
+}
+
+/**
+ * Runs [block] over this call on [dispatcher], and cancels the call when the
+ * coroutine is cancelled.
+ *
+ * A blocking `execute()` does not hear a coroutine being cancelled: the thread
+ * sits in its read until the socket's own timeouts give up — ten seconds to
+ * connect and twenty to read — and whoever set a shorter bound waited for
+ * them all the same. The journey's wait for a new city's stations was bounded
+ * to fifteen seconds and lasted up to thirty-five on a slow network. A
+ * sibling stands by for the cancellation and cancels the call, which breaks
+ * the read at once; the result of a cancelled call is never looked at, the
+ * coroutine having been cancelled first.
+ *
+ * Nothing changes for a call left to finish: the same thread runs the same
+ * blocking request, and the sibling is dismissed once it has returned.
+ */
+internal suspend fun <T> Call.runCancellably(
+    dispatcher: CoroutineDispatcher,
+    block: (Call) -> T,
+): T {
+    val call = this
+    return coroutineScope {
+        val canceller = launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
+        }
+        try {
+            withContext(dispatcher) { block(call) }
+        } finally {
+            canceller.cancel()
         }
     }
 }
