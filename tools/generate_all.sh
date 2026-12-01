@@ -61,17 +61,17 @@ done
 # only full-text search engine guaranteed on the Android versions the
 # application targets. The system Python is therefore imposed.
 PYTHON="/usr/bin/python3"
-if ! "$PYTHON" -c "import sqlite3, yaml, osgeo.ogr
+if ! "$PYTHON" -c "import sqlite3, yaml
 sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts4(x)')" 2>/dev/null; then
-  echo "Error: $PYTHON must provide FTS4, PyYAML and GDAL." >&2
-  echo "         sudo apt install python3-yaml python3-gdal" >&2
+  echo "Error: $PYTHON must provide FTS4 and PyYAML." >&2
+  echo "         sudo apt install python3-yaml" >&2
   exit 1
 fi
 
-for tool in osmium tippecanoe tile-join java curl unzip; do
+for tool in osmium tippecanoe tile-join java curl; do
   command -v "$tool" >/dev/null || {
     echo "Error: \"$tool\" is missing." >&2
-    echo "         sudo apt install osmium-tool tippecanoe default-jdk curl unzip" >&2
+    echo "         sudo apt install osmium-tool tippecanoe default-jdk curl" >&2
     exit 1
   }
 done
@@ -159,7 +159,6 @@ verify_download() {
   case "$2" in
     pbf)  osmium fileinfo -F pbf "$1" >/dev/null 2>&1 ;;
     gzip) gzip -t "$1" 2>/dev/null ;;
-    zip)  unzip -tq "$1" >/dev/null 2>&1 ;;
   esac
 }
 
@@ -260,6 +259,50 @@ align_snapshots() {
   done
 }
 
+# One file for every city, nine hundred megabytes, fetched once and kept like
+# the extracts. That is long enough for a connection to drop mid-body, so
+# unlike download_verified this resumes the partial file rather than starting
+# over, and an archive already whole is unpacked rather than fetched again. It
+# is unpacked under a temporary name, so that an interrupted unzip is never
+# taken for a complete one. It is NOT refreshed by itself: every run of
+# build_tiles.py prints the date of its data, and refreshing it is deleting
+# data/osm/water-polygons-split-4326/ before the next run.
+fetch_water_polygons() {
+  local directory="data/osm/water-polygons-split-4326"
+  local archive="data/osm/water-polygons-split-4326.zip"
+  local unpacking="data/osm/water-polygons.unpacking"
+  local url attempt
+  if [[ -f "$directory/water_polygons.shp" ]]; then
+    echo "Water polygons already present: $directory"
+    return 0
+  fi
+  command -v unzip >/dev/null || {
+    echo "Error: \"unzip\" is missing: sudo apt install unzip" >&2
+    exit 1
+  }
+  url="$("$PYTHON" tools/sea_polygons.py --url)"
+  if ! unzip -tq "$archive" >/dev/null 2>&1; then
+    rm -f "$archive"
+    echo "Downloading the water polygons (the sea, for the whole planet)…"
+    for attempt in 1 2 3 4 5; do
+      curl -fSL -C - --retry 5 --retry-all-errors --retry-delay 5 \
+        -o "${archive}.part" "$url" && break
+      echo "  water polygons: attempt $attempt stopped, resuming…" >&2
+      sleep $((attempt * 5))
+    done
+    if ! unzip -tq "${archive}.part" >/dev/null 2>&1; then
+      rm -f "${archive}.part"
+      echo "Error: could not download the water polygons from $url" >&2
+      exit 1
+    fi
+    mv "${archive}.part" "$archive"
+  fi
+  rm -rf "$unpacking"
+  unzip -q "$archive" -d "$unpacking"
+  mv "$unpacking/water-polygons-split-4326" "$directory"
+  rm -rf "$unpacking" "$archive"
+}
+
 if [[ "$SKIP_DOWNLOAD" -eq 0 ]]; then
   echo
   echo "── Sources ──"
@@ -299,26 +342,9 @@ if [[ "$SKIP_DOWNLOAD" -eq 0 ]]; then
 
   # The sea is not in the extracts: OpenStreetMap holds it as coastlines only,
   # and the base map takes it from the planet's water polygons instead (see
-  # tools/sea_polygons.py). One file for every city, fetched once and kept,
-  # and unpacked beside the extracts under a temporary name so that an
-  # interrupted unzip is never taken for a complete one.
-  WATER_POLYGONS_DIR="data/osm/water-polygons-split-4326"
-  if [[ ! -f "$WATER_POLYGONS_DIR/water_polygons.shp" ]]; then
-    echo "Downloading the water polygons (the sea, for the whole planet)…"
-    download_verified \
-      "https://osmdata.openstreetmap.de/download/water-polygons-split-4326.zip" \
-      "data/osm/water-polygons-split-4326.zip" zip "water polygons"
-    rm -rf "data/osm/water-polygons.unzipping"
-    unzip -q "data/osm/water-polygons-split-4326.zip" \
-      -d "data/osm/water-polygons.unzipping"
-    rm -rf "$WATER_POLYGONS_DIR"
-    mv "data/osm/water-polygons.unzipping/water-polygons-split-4326" \
-      "$WATER_POLYGONS_DIR"
-    rm -rf "data/osm/water-polygons.unzipping" \
-      "data/osm/water-polygons-split-4326.zip"
-  else
-    echo "Water polygons already present: $WATER_POLYGONS_DIR"
-  fi
+  # tools/sea_polygons.py). The map alone needs it, so --addresses-only
+  # neither fetches it nor asks for unzip.
+  [[ "$ADDRESSES_ONLY" -eq 1 ]] || fetch_water_polygons
 
   IFS=',' read -ra DEPTS <<< "$DEPARTMENTS"
   [[ "$ADDRESS_SOURCE" == "ban" ]] || DEPTS=()
