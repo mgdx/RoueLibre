@@ -37,6 +37,17 @@ class SnackbarAlignmentTest {
     fun snackbarMessageIsNotJustifiedInTheDark() =
         assertEquals(Layout.JUSTIFICATION_MODE_NONE, snackbarText(NIGHT).justificationMode)
 
+    /**
+     * A snackbar raised from a sheet sliding up from the bottom is built in
+     * the sheet's own theme, which the application's reaches only through
+     * inheritance: it must keep the line there too.
+     */
+    @Test
+    fun snackbarMessageIsNotJustifiedOverASheet() = assertEquals(
+        Layout.JUSTIFICATION_MODE_NONE,
+        snackbarText(DAY, R.style.ThemeOverlay_RoueLibre_BottomSheetDialog).justificationMode,
+    )
+
     @Test
     fun runningTextIsStillJustified() {
         lateinit var text: TextView
@@ -46,10 +57,11 @@ class SnackbarAlignmentTest {
         assertEquals(Layout.JUSTIFICATION_MODE_INTER_WORD, text.justificationMode)
     }
 
-    private fun snackbarText(night: Int): TextView {
+    private fun snackbarText(night: Int, overlay: Int? = null): TextView {
         lateinit var text: TextView
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val context = contextFor(night)
+            val context =
+                overlay?.let { ContextThemeWrapper(contextFor(night), it) } ?: contextFor(night)
             val parent = FrameLayout(context)
             val bar = Snackbar.make(parent, R.string.about_no_browser, Snackbar.LENGTH_LONG)
             text = bar.view.findViewById(com.google.android.material.R.id.snackbar_text)
