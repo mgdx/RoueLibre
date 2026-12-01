@@ -13,6 +13,7 @@ import androidx.core.location.LocationManagerCompat
 import io.github.mgdx.rouelibre.core.geo.CURRENT_AGE_MILLIS
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
+import io.github.mgdx.rouelibre.core.geo.RECENT_AGE_MILLIS
 import io.github.mgdx.rouelibre.core.geo.improvesOn
 import io.github.mgdx.rouelibre.core.geo.isCurrentAt
 import io.github.mgdx.rouelibre.core.geo.isNoOlderAt
@@ -57,9 +58,10 @@ class DeviceLocation(private val context: Context) {
         get() = ContextCompat.getSystemService(context, LocationManager::class.java)
 
     /** True if either of the two location permissions is granted. */
-    fun isPermitted(): Boolean = PERMISSIONS.any {
-        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-    }
+    fun isPermitted(): Boolean = PERMISSIONS.any(::isGranted)
+
+    private fun isGranted(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
     /**
      * True if the device can provide a position at all.
@@ -96,6 +98,12 @@ class DeviceLocation(private val context: Context) {
      * §7.1), returning a two-minute-old cache leaves the point exactly where
      * the user has just stopped believing it — a walker is a hundred metres
      * further on by then, a cyclist six hundred.
+     *
+     * Under the "approximate" permission alone those ages are counted from
+     * the refresh the system was due to make, not from the fix
+     * ([PositionFix.approximate]): it hands such an application a new
+     * position every ten minutes at most, and a coarse fix of six minutes is
+     * then the freshest one there is, not a stale cache (SPEC §7.1).
      *
      * @param timeout the delay past which we give up rather than leave the user
      *   waiting indefinitely under a building or in a car park. The position
@@ -183,7 +191,10 @@ class DeviceLocation(private val context: Context) {
             offered.collect { (fix) ->
                 // A new listener is handed the last position the system
                 // holds, however old: a minute-old fix replayed this way
-                // was being served as the answer to the press.
+                // was being served as the answer to the press. Under the
+                // approximate permission alone that replay is the answer —
+                // the system has nothing fresher to give for ten minutes —
+                // and the age rule knows it (see PositionFix.approximate).
                 if (!fix.isCurrentAt(SystemClock.elapsedRealtime())) return@collect
                 if (!fix.improvesOn(best)) return@collect
                 best = fix
@@ -339,6 +350,10 @@ class DeviceLocation(private val context: Context) {
         // Same guard for the bearing: unmeasured, the field reads zero, which
         // is due north — a direction, and a wrong one, where there is none.
         bearingDegrees = if (hasBearing()) bearing.toDouble() else null,
+        // Read at each fix rather than once: the precise permission can be
+        // granted while the map is up, and the fixes after it are no longer
+        // held to the system's ten-minute schedule.
+        approximate = !isGranted(Manifest.permission.ACCESS_FINE_LOCATION),
     )
 
     /**
@@ -374,7 +389,7 @@ class DeviceLocation(private val context: Context) {
         )
 
         /** Past this, a position no longer says where we are. */
-        private val MAXIMUM_AGE: Duration = Duration.ofMinutes(2)
+        private val MAXIMUM_AGE: Duration = Duration.ofMillis(RECENT_AGE_MILLIS)
 
         /** Past this, a position already known is no answer to "where am I?". */
         private val CACHE_MAXIMUM_AGE: Duration = Duration.ofMillis(CURRENT_AGE_MILLIS)
