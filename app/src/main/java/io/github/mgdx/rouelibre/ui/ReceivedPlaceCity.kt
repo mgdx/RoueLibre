@@ -15,8 +15,6 @@ import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.data.OpeningScreen
 import io.github.mgdx.rouelibre.data.landingScreen
 import io.github.mgdx.rouelibre.ui.journey.JourneyEndpoint
-import io.github.mgdx.rouelibre.ui.map.Framing
-import io.github.mgdx.rouelibre.ui.map.LastMainMapFraming
 import io.github.mgdx.rouelibre.ui.map.MapFragment
 import io.github.mgdx.rouelibre.ui.storage.StorageFragment
 import kotlinx.coroutines.Dispatchers
@@ -80,8 +78,13 @@ internal class ReceivedPlaceCity(
     }
 
     /**
-     * The storage screen installing a city for a received place, wherever it
-     * stands among the screens of the activity, `null` when there is none.
+     * The storage screen installing a city for a received place, among the
+     * screens the activity holds, `null` when there is none.
+     *
+     * Only among the fragments added: one replaced and kept in the back stack
+     * is not listed by the fragment manager, which offers no way to reach it.
+     * Nothing leads from the storage screen to another screen over it, so the
+     * case does not arise today; a screen opened over it would hide it here.
      */
     fun storageAwaitingAPlace(): StorageFragment? = activity.supportFragmentManager.fragments
         .filterIsInstance<StorageFragment>()
@@ -109,8 +112,7 @@ internal class ReceivedPlaceCity(
             storage.awaitInstead(point)
             return
         }
-        container.switchToCity(storage.cityLeft)
-        startOver(landingFragment(LastMainMapFraming.framing))
+        giveUpTheInstall(storage.cityLeft)
         receive(request)
     }
 
@@ -179,9 +181,7 @@ internal class ReceivedPlaceCity(
      * rebuilt from nothing opened on their position, at the street's zoom.
      */
     private suspend fun goBackFrom(point: PlaceRequest.Point, left: String?) {
-        val framing = LastMainMapFraming.framing
-        container().switchToCity(left)
-        startOver(landingFragment(framing))
+        giveUpTheInstall(left)
         val destination = resolve(point) ?: return
         openFor(destination)
     }
@@ -262,16 +262,33 @@ internal class ReceivedPlaceCity(
      * The screen the application lands on for the city now in service, as
      * the user chose it (SPEC §7.6) and as its installed data allows.
      */
-    private suspend fun landingFragment(framing: Framing? = null): Fragment {
+    private suspend fun landingFragment(onLastMainFraming: Boolean = false): Fragment {
         val screen = landingScreen(
             container().preferences.openingScreen.first(),
             hasBaseMap = container().hasBaseMap(),
         )
-        return if (screen == OpeningScreen.Map && framing != null) {
-            MapFragment.openingOn(framing)
+        return if (screen == OpeningScreen.Map && onLastMainFraming) {
+            MapFragment.onLastMainFraming()
         } else {
             openingFragment(screen)
         }
+    }
+
+    /**
+     * Puts the city [left] back in service in place of the one being
+     * installed, and builds every screen again for it.
+     *
+     * The city given up loses its directory if nothing reached it: serving
+     * it created its folders, and a Back before the first byte left them
+     * empty behind it. The main map opens where it was last left, read when it
+     * is drawn rather than now.
+     */
+    private suspend fun giveUpTheInstall(left: String?) {
+        val container = container()
+        val givenUp = container.preferences.activeCityId()
+        container.switchToCity(left)
+        if (givenUp != null && givenUp != left) container.datasetStore.deleteIfEmpty(givenUp)
+        startOver(landingFragment(onLastMainFraming = true))
     }
 
     companion object {

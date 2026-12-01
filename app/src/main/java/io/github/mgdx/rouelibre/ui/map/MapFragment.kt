@@ -516,6 +516,13 @@ class MapFragment : Fragment() {
         // has. Allowing one step lets the user come a little closer without the
         // text turning illegible.
         map.setMaxZoomPreference(configuration.map.maxZoom.toDouble() + 1)
+        // Settled now and not when the view was built: the map this one
+        // uncovers leaves its framing as its own view goes, which may come
+        // after this view was built, never after its style was loaded.
+        if (!isPicking() && ownFramingIsStale(framingLeftAt, LastMainMapFraming.generation)) {
+            camera.forgetRemembered()
+            takesUpTheLastMainFraming = true
+        }
         camera.open(views.map, map, configuration) { framingOnPosition(views.map, configuration) }
 
         map.addOnMapClickListener(touches::onMapClicked)
@@ -657,14 +664,27 @@ class MapFragment : Fragment() {
     private fun isPicking(): Boolean = arguments?.getBoolean(ARGUMENT_PICKING) == true
 
     /**
-     * The framing [forPicking] was handed, or, for a map [showing] a received
-     * place, the one the main map was left on — see [framingHandedOver].
+     * The framing [forPicking] was handed, or the one the main map was left
+     * on — for a map [showing] a received place, a map [onLastMainFraming],
+     * and a map whose own framing another main map has outdated since (see
+     * [ownFramingIsStale]). See [framingHandedOver].
      */
     private fun handedOverFraming(): Framing? = framingHandedOver(
         asked = askedFraming(),
-        showsReceivedPlace = JourneyEndpoint.readFrom(arguments, ARGUMENT_SHOWN_PLACE) != null,
+        takesUpTheMainMap = takesUpTheLastMainFraming ||
+            arguments?.getBoolean(ARGUMENT_ON_LAST_MAIN_FRAMING) == true ||
+            JourneyEndpoint.readFrom(arguments, ARGUMENT_SHOWN_PLACE) != null,
         mainMapLeft = LastMainMapFraming.framing,
     )
+
+    /**
+     * The number of the framing this map last left, `null` while it has left
+     * none — see [ownFramingIsStale].
+     */
+    private var framingLeftAt: Long? = null
+
+    /** This map's own framing was outdated: it opens on the main map's last. */
+    private var takesUpTheLastMainFraming = false
 
     /** The framing [forPicking] was handed, `null` when it was handed none. */
     private fun askedFraming(): Framing? {
@@ -1066,7 +1086,9 @@ class MapFragment : Fragment() {
         camera.rememberAndRelease()
         // The picking map's framing is its own: what a later pick is handed
         // is what the main map was showing (issue #14).
-        if (!isPicking()) LastMainMapFraming.framing = camera.lastFraming()
+        if (!isPicking()) {
+            camera.lastFraming()?.let { framingLeftAt = LastMainMapFraming.leave(it) }
+        }
         attitude.stopFollowing()
         binding?.map?.onDestroy()
         // Releases the point's display and the searched point's source.
@@ -1090,6 +1112,7 @@ class MapFragment : Fragment() {
         private const val ARGUMENT_FRAMING_LATITUDE = "framing-latitude"
         private const val ARGUMENT_FRAMING_LONGITUDE = "framing-longitude"
         private const val ARGUMENT_FRAMING_ZOOM = "framing-zoom"
+        private const val ARGUMENT_ON_LAST_MAIN_FRAMING = "on-last-main-framing"
 
         /**
          * Opens the map to designate a point on it (SPEC §7.3).
@@ -1112,17 +1135,18 @@ class MapFragment : Fragment() {
         }
 
         /**
-         * Opens the main map on [framing], if it suits the city — a map built
-         * again for a city come back, which must open where the user had left
-         * it rather than where the city opens (SPEC §7.8). Carried in the
-         * arguments for the reason [forPicking] gives.
+         * Opens the main map on the framing the main map was last left on, if
+         * it suits the city — a map built again for a city come back, which
+         * must open where the user had left it rather than where the city
+         * opens (SPEC §7.8).
+         *
+         * The framing is read when the map is first drawn, not when it is
+         * built: a map built and drawn only later, once uncovered, opened on a
+         * framing frozen in its arguments when another had been looked
+         * through since.
          */
-        internal fun openingOn(framing: Framing): MapFragment = MapFragment().apply {
-            arguments = Bundle().apply {
-                putDouble(ARGUMENT_FRAMING_LATITUDE, framing.target.latitude)
-                putDouble(ARGUMENT_FRAMING_LONGITUDE, framing.target.longitude)
-                putDouble(ARGUMENT_FRAMING_ZOOM, framing.zoom)
-            }
+        internal fun onLastMainFraming(): MapFragment = MapFragment().apply {
+            arguments = Bundle().apply { putBoolean(ARGUMENT_ON_LAST_MAIN_FRAMING, true) }
         }
 
         /**
