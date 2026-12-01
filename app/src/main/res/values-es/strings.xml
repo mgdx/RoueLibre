@@ -824,7 +824,7 @@
          when the position is refused to it. -->
     <string name="stations_order_by_distance">La estación más cercana primero</string>
     <string name="stations_location_denied">Sin ubicación, las estaciones quedan en orden alfabético.</string>
-    <string name="location_refused_for_good">La ubicación no está permitida para esta aplicación. Puedes permitirla en sus ajustes.</string>
+    <string name="location_refused_for_good">Esta aplicación no puede usar la ubicación. Puedes permitirlo en sus ajustes.</string>
     <string name="location_open_settings">Ajustes</string>
 
     <!-- Which stations the map draws at all. Set in the settings and nowhere
