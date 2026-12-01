@@ -39,6 +39,8 @@ import kotlinx.coroutines.launch
  * @param onFollowed hears of each fix the following puts on the map, with the
  *   one it replaces — for the map to back off when the circle grows past the
  *   screen (see [zoomReframing]).
+ * @param onWithdrawn hears that the point left the map — location switched
+ *   off, the permission withdrawn — so that no reframe still waits on it.
  */
 internal class UserPositionOnMap(
     private val fragment: Fragment,
@@ -47,13 +49,17 @@ internal class UserPositionOnMap(
     private val onMessage: (Int) -> Unit,
     private val onRefusedForGood: () -> Unit,
     private val onFollowed: (previous: PositionFix?, shown: PositionFix) -> Unit,
+    private val onWithdrawn: () -> Unit,
 ) {
 
     /**
      * The point shown, and the decisions about it — see [ShownPoint]. It lives
      * as long as the fragment, so it survives a rebuild of the view.
      */
-    private val point = ShownPoint { fix -> display()?.show(fix) }
+    private val point = ShownPoint { fix ->
+        display()?.show(fix)
+        if (fix == null) onWithdrawn()
+    }
 
     /**
      * Whether the point may follow the device: the permission as it stands.

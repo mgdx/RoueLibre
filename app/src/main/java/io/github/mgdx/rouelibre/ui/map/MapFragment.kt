@@ -42,7 +42,6 @@ import io.github.mgdx.rouelibre.ui.offerLocationSettings
 import io.github.mgdx.rouelibre.ui.screenBehind
 import io.github.mgdx.rouelibre.ui.settings.SettingsFragment
 import io.github.mgdx.rouelibre.ui.stations.SharedStationFilters
-import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
 import io.github.mgdx.rouelibre.ui.stations.StationFilterButtons
 import io.github.mgdx.rouelibre.ui.stations.StationListFragment
 import io.github.mgdx.rouelibre.ui.stations.StationsUiState
@@ -175,16 +174,15 @@ class MapFragment : Fragment() {
         onMessage = ::showMessage,
         onRefusedForGood = { (activity as? MainActivity)?.offerLocationSettings() },
         onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+        onWithdrawn = { reframing.onWithdrawn() },
     )
 
     /** The map backing off when the circle of uncertainty grows past it. */
     private val reframing = UncertaintyReframingOnMap(
         map = { mapLibreMap.takeIf { styleLoaded } },
         mapView = { binding?.map },
-        // A point being picked is the middle of the map, and a station's sheet
-        // aims at its marker: a reframe would move what the user is looking at.
         held = {
-            isPicking() || parentFragmentManager.findFragmentByTag(StationDetailSheet.TAG) != null
+            mainMapHoldsFraming(isPicking()) { parentFragmentManager.findFragmentByTag(it) != null }
         },
         frame = camera::moveTo,
     )

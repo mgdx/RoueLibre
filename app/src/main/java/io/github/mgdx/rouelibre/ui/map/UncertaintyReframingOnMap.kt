@@ -70,6 +70,15 @@ internal class UncertaintyReframingOnMap(
         framing?.let(::carryOut)
     }
 
+    /**
+     * Drops a reframe still waiting: the point it would have centred on has
+     * left the map, and framing where it was would frame a position the user
+     * has just told the device to stop measuring.
+     */
+    fun onWithdrawn() {
+        reframing.drop()
+    }
+
     private fun settle() {
         val camera = camera() ?: return
         reframing.onSettled(camera, SystemClock.elapsedRealtime())?.let(::carryOut)

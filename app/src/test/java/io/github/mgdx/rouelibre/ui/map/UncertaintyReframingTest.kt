@@ -3,7 +3,11 @@ package io.github.mgdx.rouelibre.ui.map
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
+import io.github.mgdx.rouelibre.data.location.LocationReading
+import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
+import io.github.mgdx.rouelibre.ui.stations.StreetBikeSheet
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -173,6 +177,29 @@ class UncertaintyReframingTest {
         reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW)
         reframing.drop()
         assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a point withdrawn while a reframe is owed leaves nothing to frame`() {
+        // Location switched off mid-gesture: ShownPoint draws null, which the
+        // screen passes on as a withdrawal.
+        val reframing = UncertaintyReframing()
+        val shown = ShownPoint { if (it == null) reframing.drop() }
+        shown.receive(LocationReading.Fix(PRECISE))
+        reframing.onFollowed(PRECISE, WIDE, camera(moving = true), NOW)
+
+        shown.receive(LocationReading.LocationOff)
+
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `the sheet of a station or of a bike holds the main map's framing`() {
+        assertTrue(mainMapHoldsFraming(picking = false) { it == StationDetailSheet.TAG })
+        assertTrue(mainMapHoldsFraming(picking = false) { it == StreetBikeSheet.TAG })
+        assertTrue(mainMapHoldsFraming(picking = true) { false })
+        assertFalse(mainMapHoldsFraming(picking = false) { false })
+        assertFalse(mainMapHoldsFraming(picking = false) { it == "anything-else" })
     }
 
     @Test

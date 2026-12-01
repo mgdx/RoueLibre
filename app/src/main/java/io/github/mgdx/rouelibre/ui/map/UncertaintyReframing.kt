@@ -5,6 +5,8 @@ import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.isStaleAt
 import io.github.mgdx.rouelibre.core.geo.uncertaintyOverflows
 import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
+import io.github.mgdx.rouelibre.ui.stations.StationDetailSheet
+import io.github.mgdx.rouelibre.ui.stations.StreetBikeSheet
 
 /**
  * What the camera is doing as the decision of [zoomReframing] is taken:
@@ -17,8 +19,9 @@ import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
  * @property moving whether the camera is moving: a gesture once it has moved
  *   the map, a fling running on after it, or an animation of ours.
  * @property held whether the screen holds its framing for a reason of its own:
- *   a point being picked, whose target is the middle of the map, or a
- *   station's sheet open, its marker aimed at above the sheet.
+ *   a point being picked, whose target is the middle of the map, or the sheet
+ *   of a station or of a bike out of station open, its marker aimed at above
+ *   the sheet — see [mainMapHoldsFraming].
  * @property inView whether a point lies inside the view.
  */
 internal data class CameraAtFix(
@@ -29,6 +32,23 @@ internal data class CameraAtFix(
     val held: Boolean,
     val inView: (Coordinates) -> Boolean,
 )
+
+/**
+ * Whether the main map holds its framing against a reframe — see
+ * [CameraAtFix.held].
+ *
+ * A point being picked is the middle of the map. A station's sheet, and a
+ * bike's out of station, each aim at their marker from above the sheet: a
+ * reframe would move what the user is looking at out from under them.
+ *
+ * @param picking whether the map is picking a point (SPEC §7.3).
+ * @param isOpen whether the sheet of this tag is open on the screen.
+ */
+internal fun mainMapHoldsFraming(picking: Boolean, isOpen: (tag: String) -> Boolean): Boolean =
+    picking || MARKER_SHEET_TAGS.any(isOpen)
+
+/** The sheets that aim the map at their marker. */
+private val MARKER_SHEET_TAGS = listOf(StationDetailSheet.TAG, StreetBikeSheet.TAG)
 
 /**
  * The zoom to frame the map at, centred on [shown], when the following has
@@ -47,7 +67,7 @@ internal data class CameraAtFix(
  * - **Only while the camera is still and the screen does not hold it.** A move
  *   in flight is a hand on the map, its fling, or a framing the screen was
  *   asked for, and a reframe laid on top would cancel it. A point being picked
- *   is the middle of the map, and a station's sheet aims at its marker: moving
+ *   is the middle of the map, and a marker's sheet aims at its marker: moving
  *   either would change what the user is looking at.
  * - **Only while the user's point is in view.** A map panned off to another
  *   neighbourhood is being read there, and recentring on the user is exactly
@@ -157,8 +177,9 @@ internal class UncertaintyReframing {
         ?.let { Framing(shown.coordinates, it) }
 
     /**
-     * Drops what is owed: a hand has taken the map, or the map was rebuilt —
-     * and the framing it comes back on is one nobody saw the circle grow over.
+     * Drops what is owed: a hand has taken the map, the map was rebuilt — and
+     * the framing it comes back on is one nobody saw the circle grow over — or
+     * the point left the map, leaving nothing to frame on.
      */
     fun drop() {
         owed = null

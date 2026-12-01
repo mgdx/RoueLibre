@@ -210,6 +210,7 @@ class JourneyResultFragment : Fragment() {
         onMessage = { showMessage(getString(it)) },
         onRefusedForGood = { binding?.root?.let(::offerLocationSettings) },
         onFollowed = { previous, shown -> reframing.onFollowed(previous, shown) },
+        onWithdrawn = { reframing.onWithdrawn() },
     )
 
     /** The map backing off when the circle of uncertainty grows past it. */
