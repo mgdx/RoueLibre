@@ -330,6 +330,8 @@
     <string name="incoming_address_choices_title">Máte na mysli některou z těchto adres?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Toto místo leží mimo oblast, kterou pokrývají nainstalovaná data: nedosáhne k němu žádná trasa.</string>
+    <string name="incoming_city_title">Toto místo je v jiném městě</string>
+    <string name="incoming_city_body">Toto místo obsluhuje %1$s. Nainstalujte data této sítě a spočítejte k němu trasu: otevře se, jakmile stahování skončí.</string>
     <string name="incoming_unreadable_link">Tento odkaz neříká, kam jít: jeho místo se nepodařilo přečíst.</string>
 
     <!-- Favourites (SPEC §7.5). -->

@@ -318,6 +318,8 @@
     <string name="incoming_address_choices_title">Queria dizer um destes endereços?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Este local fica fora da área que os dados instalados cobrem: nenhum percurso lá chega.</string>
+    <string name="incoming_city_title">Este local fica noutra cidade</string>
+    <string name="incoming_city_body">%1$s serve este local. Instale os dados desta cidade para calcular um percurso até lá: abrirá assim que a transferência terminar.</string>
     <string name="incoming_unreadable_link">Esta ligação não diz para onde ir: não foi possível ler o local que indica.</string>
 
     <!-- Favourites (SPEC §7.5). -->

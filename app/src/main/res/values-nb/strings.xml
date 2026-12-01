@@ -267,6 +267,8 @@
     <string name="incoming_address_choices_title">Mente du en av disse adressene?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Dette stedet ligger utenfor området de installerte dataene dekker: ingen reise kan nå fram dit.</string>
+    <string name="incoming_city_title">Dette stedet ligger i en annen by</string>
+    <string name="incoming_city_body">%1$s betjener dette stedet. Installer dataene for å beregne en reise dit: den åpnes så snart nedlastingen er ferdig.</string>
     <string name="incoming_unreadable_link">Denne lenken sier ikke hvor du skal: stedet i den kunne ikke leses.</string>
 
     <string name="favourites_title">Favoritter</string>

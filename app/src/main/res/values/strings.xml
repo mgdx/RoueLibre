@@ -297,6 +297,8 @@
     <string name="incoming_address_choices_title">Did you mean one of these addresses?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">This place lies outside the area covered by the installed data: no journey can reach it.</string>
+    <string name="incoming_city_title">This place is in another city</string>
+    <string name="incoming_city_body">%1$s serves this place. Install its data to work out a journey there: it will open as soon as the download is complete.</string>
     <string name="incoming_unreadable_link">This link does not say where to go: its place could not be read.</string>
 
     <string name="favourites_title">Favourites</string>

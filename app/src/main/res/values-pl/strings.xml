@@ -291,6 +291,8 @@
     <string name="incoming_address_choices_title">Czy chodziło o jeden z tych adresów?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">To miejsce leży poza obszarem, który obejmują zainstalowane dane: żadna trasa do niego nie dociera.</string>
+    <string name="incoming_city_title">To miejsce jest w innym mieście</string>
+    <string name="incoming_city_body">%1$s obsługuje to miejsce. Zainstaluj dane tego miasta, aby wyznaczyć do niego trasę: otworzy się, gdy tylko pobieranie się zakończy.</string>
     <string name="incoming_unreadable_link">Ten odnośnik nie mówi, dokąd iść: nie udało się odczytać jego miejsca.</string>
 
     <string name="favourites_title">Ulubione</string>

@@ -277,6 +277,8 @@
     <string name="incoming_address_choices_title">Ezek közül valamelyik címre gondoltál?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Ez a hely a telepített adatok által lefedett területen kívül esik: nem vezet ide útvonalterv.</string>
+    <string name="incoming_city_title">Ez a hely egy másik városban van</string>
+    <string name="incoming_city_body">Ezt a helyet ez a hálózat szolgálja ki: %1$s. Telepítsd az adatait, hogy útvonalat tervezhess oda: a letöltés végeztével megnyílik.</string>
     <string name="incoming_unreadable_link">Ez a hivatkozás nem mondja meg, hová kell menni: a benne lévő helyet nem sikerült beolvasni.</string>
 
     <string name="favourites_title">Kedvencek</string>

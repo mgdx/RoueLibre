@@ -300,6 +300,8 @@
     <string name="incoming_address_choices_title">Te refereai la una dintre aceste adrese?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Acest loc se află în afara zonei acoperite de datele instalate: niciun traseu nu ajunge până acolo.</string>
+    <string name="incoming_city_title">Acest loc este în alt oraș</string>
+    <string name="incoming_city_body">%1$s acoperă acest loc. Instalează-i datele ca să calculezi un traseu până acolo: se va deschide imediat ce se termină descărcarea.</string>
     <string name="incoming_unreadable_link">Acest link nu spune unde să mergi: locul din el nu a putut fi citit.</string>
 
     <string name="favourites_title">Favorite</string>

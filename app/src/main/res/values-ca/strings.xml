@@ -325,6 +325,8 @@
     <string name="incoming_address_choices_title">Volies dir alguna d’aquestes adreces?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Aquest lloc és fora de la zona que cobreixen les dades instal·lades: no hi pot arribar cap ruta.</string>
+    <string name="incoming_city_title">Aquest lloc és en una altra ciutat</string>
+    <string name="incoming_city_body">%1$s dona servei a aquest lloc. Instal·la’n les dades per calcular-hi una ruta: s’obrirà quan acabi la baixada.</string>
     <string name="incoming_unreadable_link">Aquest enllaç no diu on anar: no s’ha pogut llegir el lloc que indica.</string>
 
     <string name="favourites_title">Preferits</string>
