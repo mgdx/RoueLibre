@@ -57,8 +57,8 @@ enough to leave the rest of the file alone. `--refresh-sources` derives the
 `dataSources` block again from the box each configuration carries, a network
 having extended over a border since — or, as Washington had, having been
 written against extracts that were never those of its own box. A French
-box's departments are asked of the state's API about that same box, as
-`compute_bbox.py` asks them, so this pass needs the network.
+box's departments are left as `compute_bbox.py` wrote them from that same box;
+the survey's are taken only where a configuration names none.
 `--refresh-names` names the configurations whose `displayName` is still
 their own identifier — the city list read "bogota-bikebogota — Bogotá" — and
 touches nothing else: a name derived correctly, or settled by hand, is none of

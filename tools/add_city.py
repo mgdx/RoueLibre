@@ -40,7 +40,7 @@ from city_config import (
     kept_by_providers,
 )
 from compute_bbox import bounding_box_of_stations, load_stations, survey_stations
-from discover_networks import Extracts, departments_of_box, display_name_of
+from discover_networks import Extracts, display_name_of
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent
@@ -364,13 +364,16 @@ def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
     Columbia — one extract of the three its box reaches — was not among them.
     The city shipped with no map, no routing and no addresses over its centre.
 
-    **So are the departments of a French box**, asked of the state's API about
-    that same box, as ``compute_bbox.py`` asks them. They used to be read from
-    the survey, which drew its box with the outlying rule applied in full: for
-    BreizhGo, whose configuration keeps its three stations in Ille-et-Vilaine
-    (§4), the two disagreed on three departments, and each tool put back what
-    the other had removed. This pass therefore goes out on the network, a
-    thousand calls at most for a box (``departments_of_box``).
+    **The departments of a French box are kept as the configuration has
+    them**: ``compute_bbox.py`` asked the state's API about that very box when
+    it last wrote it. The survey's are taken only by a configuration that names
+    none. The survey draws its box with the outlying rule applied in full, so
+    for BreizhGo, whose configuration keeps its three stations in
+    Ille-et-Vilaine (§4), it names three departments fewer: taken over the
+    configuration's, each tool would put back what the other had removed.
+    Asking the API again here would cost some 27,000 sequential calls over the
+    French cities for an answer already written. This pass goes out on no
+    network.
 
     Nothing else in the file is touched: the names, the comments and the
     addresses of the three conurbations settled by hand stay as they are.
@@ -394,12 +397,9 @@ def refresh_data_sources(networks: list[dict], configurations: dict[str, dict],
         # silence is not an answer.
         if network is not None:
             wanted["addressSource"] = address_source_of(network)
-        if wanted.get("addressSource", sources.get("addressSource")) == "ban":
-            departments = departments_of_box(box)
-            # An empty answer is a box the API placed nowhere, not a city with
-            # no address: what was written is kept, as compute_bbox.py does.
-            if departments:
-                wanted["banDepartments"] = departments
+        ban = wanted.get("addressSource", sources.get("addressSource")) == "ban"
+        if ban and sources.get("banDepartments"):
+            wanted["banDepartments"] = sources["banDepartments"]
         elif network is not None:
             wanted["banDepartments"] = network.get("banDepartments", [])
         if all(sources.get(key) == value for key, value in wanted.items()):

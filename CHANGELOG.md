@@ -27,9 +27,9 @@ also records what has no visible effect.
   `boundingBox.keepDistantClusters`, written by hand, which `compute_bbox.py`,
   `sample_stations.py` and `add_city.py` honour, naming in the log each
   cluster kept; a value that is not a JSON boolean is refused.
-  `add_city.py --refresh-sources` now reads a French box's departments off
-  the box the configuration carries, as `compute_bbox.py` does, rather than
-  off the survey's. The city list says Quimper, the largest town of the box
+  `add_city.py --refresh-sources` now keeps the departments `compute_bbox.py`
+  wrote from the configuration's own box, taking the survey's only where a
+  configuration names none. The city list says Quimper, the largest town of the box
   the survey drew, and the map opens on Lorient, its most populous cluster
   and the only town with two stations. The survey names Roquebike's operator
   after its postal address and Schleswig's network after its district; both
