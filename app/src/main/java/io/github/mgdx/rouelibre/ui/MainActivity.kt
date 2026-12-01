@@ -26,9 +26,6 @@ import io.github.mgdx.rouelibre.RoueLibreApplication
 import io.github.mgdx.rouelibre.core.Outcome
 import io.github.mgdx.rouelibre.core.address.AddressResult
 import io.github.mgdx.rouelibre.core.address.WordMatching
-import io.github.mgdx.rouelibre.core.config.CityEntry
-import io.github.mgdx.rouelibre.core.config.PlaceCoverage
-import io.github.mgdx.rouelibre.core.config.coverageOf
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.core.message.MessageSubject
@@ -208,6 +205,18 @@ class MainActivity : AppCompatActivity() {
     private val container
         get() = (application as RoueLibreApplication).container
 
+    /** A received place taken up in the city that serves it (SPEC §7.8). */
+    private val receivedPlace = ReceivedPlaceCity(
+        activity = this,
+        container = { container },
+        resolve = ::resolve,
+        openFor = ::openFor,
+        show = ::show,
+        startOver = ::startOver,
+        openingFragment = ::openingFragment,
+        sayOutside = { showAnswer(getString(R.string.incoming_outside_coverage)) },
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The manifest declares the intro theme so that the window Android
         // draws before this activity exists already carries the identity's
@@ -226,7 +235,7 @@ class MainActivity : AppCompatActivity() {
         tellOfBikesPastCapacity()
         listenForTheCityAnswer()
         listenForTheAddressChosen()
-        listenForThePlaceCity()
+        receivedPlace.listenForAnswers()
 
         // On recreation — rotation, theme change — the fragments are restored
         // by the system; replacing them would erase their state, and replaying
@@ -580,6 +589,11 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.toIncomingRequest() is IncomingRequest.Place) {
+            // A question still up was about the previous place, or about the
+            // city one stands in: neither is what the user is after now, and
+            // the new link's own question would come up beside it.
+            ConfirmationDialogFragment.withdraw(supportFragmentManager, CITY_HERE_ANSWER)
+            receivedPlace.withdrawOffer()
             supportFragmentManager.popBackStack(
                 null,
                 FragmentManager.POP_BACK_STACK_INCLUSIVE,
@@ -783,143 +797,11 @@ class MainActivity : AppCompatActivity() {
             IncomingRequest.Unreadable ->
                 showAnswer(getString(R.string.incoming_unreadable_link))
 
-            is IncomingRequest.Place -> lifecycleScope.launch { receive(incoming.request) }
-        }
-    }
-
-    /**
-     * Takes up a place received, in the city that serves it (SPEC §7.8).
-     *
-     * A point is first matched against the catalogue, since the city in
-     * service may not be the one it lies in: another city already installed is
-     * put into service on the spot, and one still to install is offered — see
-     * [bringInTheCityOf]. A place in words is looked up in the index of the
-     * city in service, which is the only one that can answer it.
-     */
-    private suspend fun receive(request: PlaceRequest) {
-        if (request is PlaceRequest.Point && !bringInTheCityOf(request)) return
-        val destination = resolve(request) ?: return
-        openFor(destination)
-    }
-
-    /**
-     * Puts into service the city that covers a received point, when it is not
-     * the one already in service (SPEC §7.8).
-     *
-     * Already installed, it is switched to without a question: the link asked
-     * for that place, and the city that answers it is on the device. The
-     * screen underneath is built again for it, as the city list does, since
-     * the map loads its city's style once and keeps it.
-     *
-     * Still to install, it is offered, the received place laid on the map
-     * meanwhile as any place beyond the city in service is. Accepted, the
-     * storage screen takes over and the place is taken up again once the data
-     * is in — see [listenForThePlaceCity].
-     *
-     * The catalogue read is the one on the device: no request goes out (§7.8).
-     *
-     * @return true if the point is now to be handled by the city in service —
-     *   the one it lies in, or none at all, in which case it is shown outside;
-     *   false if a city has been offered instead.
-     */
-    private suspend fun bringInTheCityOf(point: PlaceRequest.Point): Boolean {
-        val active = container.activeCity()
-        val coverage = container.cityCatalogueSource.catalogue().coverageOf(
-            point.coordinates,
-            activeCityId = active?.network?.id,
-            activeArea = active?.boundingBox,
-            isInstalled = { container.datasetStore.occupiedBytesOf(it) > 0 },
-        )
-        return when (coverage) {
-            PlaceCoverage.ActiveCity, PlaceCoverage.NoCity -> true
-
-            is PlaceCoverage.InstalledCity -> {
-                container.switchToCity(coverage.city.id)
-                replaceWith(landingFragment())
-                true
-            }
-
-            is PlaceCoverage.CityToInstall -> {
-                offerTheCityOf(point, coverage.city)
-                false
+            is IncomingRequest.Place -> lifecycleScope.launch {
+                receivedPlace.receive(incoming.request)
             }
         }
     }
-
-    /**
-     * Shows a received point on the map, and offers to install the city that
-     * serves it.
-     *
-     * The point is laid down first, exactly as a place beyond every city is:
-     * a refusal, or a question left without an answer, then leaves the user
-     * where they would have been without the offer. The refusal is not written
-     * down, unlike the one §15.1 keeps: that offer interrupts, where this one
-     * answers a link somebody followed on purpose.
-     */
-    private suspend fun offerTheCityOf(point: PlaceRequest.Point, city: CityEntry) {
-        val destination = resolve(point) ?: return
-        show(MapFragment.showing(destination))
-        ConfirmationDialogFragment.ask(
-            manager = supportFragmentManager,
-            requestKey = PLACE_CITY_ANSWER,
-            title = R.string.incoming_city_title,
-            message = getString(
-                R.string.incoming_city_body,
-                cityLabel(city.displayName, city.mainCity),
-            ),
-            confirm = R.string.city_here_install,
-            payload = Bundle().apply {
-                putString(CITY_ID, city.id)
-                point.writeTo(this)
-            },
-        )
-    }
-
-    /**
-     * Collects the answer to the city offered for a received place, and the
-     * place itself once that city's data is in.
-     *
-     * Registered in [onCreate] for the reason [listenForTheCityAnswer] gives.
-     * The place waits in the storage screen's arguments rather than here, so
-     * that a download outlasting the process still ends on it; leaving that
-     * screen before the end gives the place up, as leaving any screen does.
-     */
-    private fun listenForThePlaceCity() {
-        ConfirmationDialogFragment.onAnswer(
-            supportFragmentManager,
-            this,
-            PLACE_CITY_ANSWER,
-        ) { confirmed, payload ->
-            val cityId = payload.getString(CITY_ID) ?: return@onAnswer
-            val point = payload.readReceivedPoint() ?: return@onAnswer
-            if (confirmed) {
-                lifecycleScope.launch {
-                    container.switchToCity(cityId)
-                    show(StorageFragment.checkingForUpdates(awaitedPlace = point))
-                }
-            } else {
-                showAnswer(getString(R.string.incoming_outside_coverage))
-            }
-        }
-        supportFragmentManager.setFragmentResultListener(
-            StorageFragment.AWAITED_PLACE_INSTALLED,
-            this,
-        ) { _, result ->
-            val point = result.readReceivedPoint() ?: return@setFragmentResultListener
-            lifecycleScope.launch { receive(point) }
-        }
-    }
-
-    /**
-     * The screen the application lands on for the city now in service, as
-     * the user chose it (SPEC §7.6) and as its installed data allows.
-     */
-    private suspend fun landingFragment(): Fragment = openingFragment(
-        landingScreen(
-            container.preferences.openingScreen.first(),
-            hasBaseMap = container.hasBaseMap(),
-        ),
-    )
 
     /**
      * Turns the request received into a named point.
@@ -1133,6 +1015,16 @@ class MainActivity : AppCompatActivity() {
         container.deviceLocation.lastKnown()?.coordinates
             ?: container.activeCity()?.map?.centre
 
+    /**
+     * Drops every screen opened and puts [fragment] first, so that Back from
+     * it leaves the application rather than uncovering a screen of the city
+     * given up.
+     */
+    private fun startOver(fragment: Fragment) {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        replaceWith(fragment)
+    }
+
     private fun show(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.content, fragment)
@@ -1229,12 +1121,6 @@ class MainActivity : AppCompatActivity() {
         /** What the question carries across a rebuild about that city. */
         const val CITY_ID = "city-id"
         const val CITY_INSTALLED = "city-installed"
-
-        /**
-         * The key the city offered for a received place is answered under; the
-         * question carries the city's identifier and the point.
-         */
-        const val PLACE_CITY_ANSWER = "activity-place-city"
 
         /** The key the addresses read out of a shared text are answered under. */
         const val ADDRESS_IN_TEXT_ANSWER = "activity-address-in-text"
