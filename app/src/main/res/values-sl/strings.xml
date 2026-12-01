@@ -322,6 +322,8 @@
     <string name="incoming_address_choices_title">Ali ste mislili enega od teh naslovov?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Ta kraj je zunaj območja, ki ga pokrivajo nameščeni podatki: nobena pot ga ne doseže.</string>
+    <string name="incoming_city_title">Ta kraj je v drugem mestu</string>
+    <string name="incoming_city_body">Ta kraj pokriva %1$s. Namestite podatke tega omrežja, da izračunate pot do njega: odprla se bo takoj, ko bo prenos končan.</string>
     <string name="incoming_unreadable_link">Ta povezava ne pove, kam iti: kraja v njej ni bilo mogoče prebrati.</string>
 
     <string name="favourites_title">Priljubljene</string>

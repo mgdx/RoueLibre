@@ -202,7 +202,9 @@ fun StorageUiState.transferLine(): TransferLine = when {
  * city in order to use it, and leaving them before "Up to date" with nothing to
  * press but Back made the last step of the sequence one they had to find. Opened
  * from anywhere else — another city added, an update fetched — the screen is
- * where the user meant to be, and stays.
+ * where the user meant to be, and stays. A place another application sent,
+ * waiting for this city's data, is the same case: the download was made for
+ * it, and the screen leaves for it as the welcome sequence does (SPEC §7.8).
  *
  * **Every set the manifest announces, and nothing still moving.** A transfer
  * installs its files one after the other, so the moment one set arrives is not
@@ -210,10 +212,11 @@ fun StorageUiState.transferLine(): TransferLine = when {
  * screen stays to say why and to offer the resumption. Read from the state alone,
  * so that a rotation or a screen coming back to the front answers the same way.
  *
- * @param openedFromWelcome the screen was opened by the welcome sequence.
+ * @param endsASequence the screen was opened to end a sequence: the welcome
+ *   sequence, or a received place waiting for this city.
  */
-fun StorageUiState.handsOverToTheMap(openedFromWelcome: Boolean): Boolean {
-    if (!openedFromWelcome || manifest == null) return false
+fun StorageUiState.handsOverToTheMap(endsASequence: Boolean): Boolean {
+    if (!endsASequence || manifest == null) return false
     if (isChecking || isDownloading || isImporting || heldBackByMetering) return false
     val announced = datasets.filter { it.update != null }
     return announced.isNotEmpty() &&

@@ -303,6 +303,8 @@
     <string name="incoming_address_choices_title">Intendevi uno di questi indirizzi?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Questo luogo è fuori dall’area coperta dai dati installati: nessun itinerario può raggiungerlo.</string>
+    <string name="incoming_city_title">Questo luogo è in un’altra città</string>
+    <string name="incoming_city_body">%1$s copre questo luogo. Installa i suoi dati per calcolare un itinerario fin lì: si aprirà appena finito il download.</string>
     <string name="incoming_unreadable_link">Questo link non dice dove andare: non è stato possibile leggere il luogo che indica.</string>
 
     <!-- Favourites (SPEC §7.5). -->

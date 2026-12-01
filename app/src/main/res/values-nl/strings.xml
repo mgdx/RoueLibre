@@ -245,6 +245,8 @@
     <string name="incoming_address_choices_title">Bedoelde je een van deze adressen?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Deze plek ligt buiten het gebied dat de geïnstalleerde gegevens dekken: geen enkele reis kan er komen.</string>
+    <string name="incoming_city_title">Deze plek ligt in een andere stad</string>
+    <string name="incoming_city_body">%1$s bedient deze plek. Installeer de gegevens om er een reis naartoe te berekenen: die opent zodra de download klaar is.</string>
     <string name="incoming_unreadable_link">Deze link zegt niet waar je heen moet: de plek erin kon niet worden gelezen.</string>
 
     <string name="favourites_title">Favorieten</string>

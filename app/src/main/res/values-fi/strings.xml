@@ -267,6 +267,8 @@
     <string name="incoming_address_choices_title">Tarkoititko jotakin näistä osoitteista?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Tämä paikka on asennettujen aineistojen kattaman alueen ulkopuolella: sinne ei voi laskea reittiä.</string>
+    <string name="incoming_city_title">Tämä paikka on toisessa kaupungissa</string>
+    <string name="incoming_city_body">%1$s palvelee tätä paikkaa. Asenna sen aineistot, niin voit laskea reitin sinne: se avautuu heti, kun lataus on valmis.</string>
     <string name="incoming_unreadable_link">Tämä linkki ei kerro, minne mennä: sen paikkaa ei voitu lukea.</string>
 
     <string name="favourites_title">Suosikit</string>

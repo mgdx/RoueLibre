@@ -22,6 +22,7 @@ import io.github.mgdx.rouelibre.R
 import io.github.mgdx.rouelibre.RoueLibreApplication
 import io.github.mgdx.rouelibre.core.config.ActiveCity
 import io.github.mgdx.rouelibre.core.data.DatasetKind
+import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.data.datasets.DownloadProgress
 import io.github.mgdx.rouelibre.databinding.FragmentStorageBinding
 import io.github.mgdx.rouelibre.ui.ConfirmationDialogFragment
@@ -29,6 +30,8 @@ import io.github.mgdx.rouelibre.ui.cityLabel
 import io.github.mgdx.rouelibre.ui.flaggedSubtitle
 import io.github.mgdx.rouelibre.ui.map.MapFragment
 import io.github.mgdx.rouelibre.ui.noLongerServedLabel
+import io.github.mgdx.rouelibre.ui.readReceivedPoint
+import io.github.mgdx.rouelibre.ui.writeTo
 import kotlinx.coroutines.launch
 
 /**
@@ -70,6 +73,15 @@ class StorageFragment : Fragment() {
      */
     private val openedFromWelcome: Boolean
         get() = arguments?.getBoolean(ARGUMENT_FROM_WELCOME) == true
+
+    /**
+     * The place another application sent, waiting for this city's data to be
+     * routed to (SPEC §7.8), `null` when the screen was opened for nothing of
+     * the kind. Read from the arguments for the same reason as
+     * [openedFromWelcome].
+     */
+    private val awaitedPlace: PlaceRequest.Point?
+        get() = arguments?.getBundle(ARGUMENT_AWAITED_PLACE)?.readReceivedPoint()
 
     /** The map has been asked for: a second state arriving must not ask again. */
     private var leftForTheMap = false
@@ -291,6 +303,14 @@ class StorageFragment : Fragment() {
     companion object {
         private const val ARGUMENT_CHECK_ON_OPEN = "check-on-open"
         private const val ARGUMENT_FROM_WELCOME = "from-welcome"
+        private const val ARGUMENT_AWAITED_PLACE = "awaited-place"
+
+        /**
+         * The key the place this screen was waiting for is handed back under,
+         * once the data that serves it is installed — see [checkingForUpdates].
+         * The point travels in the result, written by `PlaceRequest.Point.writeTo`.
+         */
+        const val AWAITED_PLACE_INSTALLED: String = "awaited-place-installed"
 
         /** The keys the two questions of this screen answer under. */
         private const val DELETION_ANSWER = "dataset-deletion"
@@ -310,14 +330,23 @@ class StorageFragment : Fragment() {
          * @param fromWelcome the welcome sequence is opening it: once every set
          *   is installed, the screen hands over to the map on its own (see
          *   [handsOverToTheMap]).
+         * @param awaitedPlace a place another application sent, which lies in
+         *   this city (SPEC §7.8): once every set is installed, the screen hands
+         *   over to the map as at the end of the welcome sequence, and hands the
+         *   place back under [AWAITED_PLACE_INSTALLED] to be taken up again.
          */
-        fun checkingForUpdates(fromWelcome: Boolean = false): StorageFragment =
-            StorageFragment().apply {
-                arguments = Bundle().apply {
-                    putBoolean(ARGUMENT_CHECK_ON_OPEN, true)
-                    putBoolean(ARGUMENT_FROM_WELCOME, fromWelcome)
+        fun checkingForUpdates(
+            fromWelcome: Boolean = false,
+            awaitedPlace: PlaceRequest.Point? = null,
+        ): StorageFragment = StorageFragment().apply {
+            arguments = Bundle().apply {
+                putBoolean(ARGUMENT_CHECK_ON_OPEN, true)
+                putBoolean(ARGUMENT_FROM_WELCOME, fromWelcome)
+                awaitedPlace?.let { place ->
+                    putBundle(ARGUMENT_AWAITED_PLACE, Bundle().apply { place.writeTo(this) })
                 }
             }
+        }
     }
 
     private fun observeState() {
@@ -354,20 +383,26 @@ class StorageFragment : Fragment() {
                             )
                         }
                         ?: getString(R.string.storage_nothing_installed)
-                    if (state.handsOverToTheMap(openedFromWelcome)) openTheMap()
+                    // A place waiting for this city ends on the map as the
+                    // welcome sequence does: the download was made for it.
+                    val endsASequence = openedFromWelcome || awaitedPlace != null
+                    if (state.handsOverToTheMap(endsASequence)) openTheMap()
                 }
             }
         }
     }
 
     /**
-     * Ends the welcome sequence on the map (SPEC §7.9).
+     * Ends on the map the sequence this screen was opened for: the welcome
+     * sequence (SPEC §7.9), or a received place waiting for this city's data
+     * (SPEC §7.8), which is then handed back to be taken up over the map.
      *
      * The screens of the sequence are dropped, as the welcome screen drops its
      * own on the way out: Back from the map leaves the application rather than
-     * bringing the city list up again. A new map rather than the one left
-     * underneath: the map loads its city's style once and keeps it, and that
-     * one was put there before any city was chosen.
+     * bringing the city list, or the map of the city given up, back again. A
+     * new map rather than the one left underneath: the map loads its city's
+     * style once and keeps it, and that one was put there for no city, or for
+     * another one.
      *
      * Not while the state is saved: on the older versions of Android that save it
      * before stopping, the collection still runs for that instant and a
@@ -383,6 +418,14 @@ class StorageFragment : Fragment() {
             .setReorderingAllowed(true)
             .replace(R.id.content, MapFragment())
             .commit()
+        // Handed back after the map, so that the place's own screen lands
+        // over it rather than under it.
+        awaitedPlace?.let { place ->
+            manager.setFragmentResult(
+                AWAITED_PLACE_INSTALLED,
+                Bundle().apply { place.writeTo(this) },
+            )
+        }
     }
 
     /**

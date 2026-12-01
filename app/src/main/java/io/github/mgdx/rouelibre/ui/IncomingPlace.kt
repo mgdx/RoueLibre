@@ -1,6 +1,8 @@
 package io.github.mgdx.rouelibre.ui
 
 import android.content.Intent
+import android.os.Bundle
+import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.intent.PlaceRequest
 import io.github.mgdx.rouelibre.core.intent.findPlaceInText
 import io.github.mgdx.rouelibre.core.intent.parsePlaceUri
@@ -70,3 +72,31 @@ fun linkReceived(uri: String?): IncomingRequest? {
     val link = uri?.takeIf { it.isNotBlank() } ?: return null
     return parsePlaceUri(link)?.let(IncomingRequest::Place) ?: IncomingRequest.Unreadable
 }
+
+/**
+ * Writes a received point into [bundle], so that it can wait across a rotation
+ * or the death of the process for the city that serves it to be installed
+ * (SPEC §7.8).
+ *
+ * The label is carried as it was received, `null` included: a point that came
+ * without one is named from the index of the city it lies in, which is not on
+ * the device yet.
+ */
+fun PlaceRequest.Point.writeTo(bundle: Bundle) {
+    bundle.putDouble(POINT_LATITUDE, coordinates.latitude)
+    bundle.putDouble(POINT_LONGITUDE, coordinates.longitude)
+    bundle.putString(POINT_LABEL, label)
+}
+
+/** Reads back a point written by [writeTo], `null` where there is none. */
+fun Bundle.readReceivedPoint(): PlaceRequest.Point? {
+    if (!containsKey(POINT_LATITUDE) || !containsKey(POINT_LONGITUDE)) return null
+    return PlaceRequest.Point(
+        coordinates = Coordinates(getDouble(POINT_LATITUDE), getDouble(POINT_LONGITUDE)),
+        label = getString(POINT_LABEL),
+    )
+}
+
+private const val POINT_LATITUDE = "received-point-latitude"
+private const val POINT_LONGITUDE = "received-point-longitude"
+private const val POINT_LABEL = "received-point-label"

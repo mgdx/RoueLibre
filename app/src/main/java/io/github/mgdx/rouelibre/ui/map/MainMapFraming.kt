@@ -120,6 +120,30 @@ internal fun framingToOpenOn(
     onPosition: () -> Framing?,
 ): Framing = choiceToOpenOn(remembered = null, handedOver, servedArea, defaults, onPosition).framing
 
+/**
+ * The framing handed to a map opened by somebody else.
+ *
+ * The picking map is handed one explicitly (issue #14). The map showing a
+ * place another application sent is not, and opened on the city's opening
+ * framing: somebody who had moved the map and was then sent a place beyond the
+ * city saw the map jump back to where it opens, when the place itself is
+ * never framed (SPEC §7.8). That map therefore opens where the main map was
+ * left — the framing [LastMainMapFraming] holds, read when the map is built
+ * rather than when it is asked for, since the main map writes it as its view
+ * goes, which is after the new map was created. A place inside the city is
+ * framed over it afterwards, so it loses nothing by this.
+ *
+ * @param asked the framing passed in the map's arguments, `null` when none was.
+ * @param showsReceivedPlace whether the map was opened on a received place.
+ * @param mainMapLeft the framing the main map was last showing, `null` while
+ *   it has shown none.
+ */
+internal fun framingHandedOver(
+    asked: Framing?,
+    showsReceivedPlace: Boolean,
+    mainMapLeft: Framing?,
+): Framing? = asked ?: mainMapLeft.takeIf { showsReceivedPlace }
+
 /** Where the framing a map opens on comes from. */
 internal enum class FramingSource {
     /** The map's own last framing, from before its view was rebuilt. */

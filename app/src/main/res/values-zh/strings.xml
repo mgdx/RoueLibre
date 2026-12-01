@@ -258,6 +258,8 @@
     <string name="incoming_address_choices_title">您要找的是以下地址之一吗？</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">该地点位于已安装数据覆盖的范围之外：没有路线能够到达。</string>
+    <string name="incoming_city_title">该地点位于另一座城市</string>
+    <string name="incoming_city_body">%1$s 服务该地点。安装它的数据即可规划前往该地的路线：下载完成后会立即打开。</string>
     <string name="incoming_unreadable_link">该链接没有说明去往何处：其中的地点无法读取。</string>
 
     <string name="favourites_title">收藏</string>

@@ -334,6 +334,8 @@
     <string name="incoming_address_choices_title">هل تقصد أحد هذه العناوين؟</string>
     <string name="incoming_address_choice">&#x200F;%1$s\n&#x200F;%2$s</string>
     <string name="incoming_outside_coverage">يقع هذا المكان خارج المنطقة التي تغطّيها البيانات المثبّتة: لا يمكن لأي رحلة الوصول إليه.</string>
+    <string name="incoming_city_title">هذا المكان في مدينة أخرى</string>
+    <string name="incoming_city_body">يخدم %1$s هذا المكان. ثبّت بياناته لحساب رحلة إليه، وستُفتح فور انتهاء التنزيل.</string>
     <string name="incoming_unreadable_link">لا يقول هذا الرابط إلى أين نذهب: تعذّرت قراءة المكان الوارد فيه.</string>
 
     <string name="favourites_title">المفضّلة</string>

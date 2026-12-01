@@ -205,6 +205,18 @@ class MainActivity : AppCompatActivity() {
     private val container
         get() = (application as RoueLibreApplication).container
 
+    /** A received place taken up in the city that serves it (SPEC §7.8). */
+    private val receivedPlace = ReceivedPlaceCity(
+        activity = this,
+        container = { container },
+        resolve = ::resolve,
+        openFor = ::openFor,
+        show = ::show,
+        startOver = ::startOver,
+        openingFragment = ::openingFragment,
+        sayOutside = { showAnswer(getString(R.string.incoming_outside_coverage)) },
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The manifest declares the intro theme so that the window Android
         // draws before this activity exists already carries the identity's
@@ -223,6 +235,7 @@ class MainActivity : AppCompatActivity() {
         tellOfBikesPastCapacity()
         listenForTheCityAnswer()
         listenForTheAddressChosen()
+        receivedPlace.listenForAnswers()
 
         // On recreation — rotation, theme change — the fragments are restored
         // by the system; replacing them would erase their state, and replaying
@@ -576,6 +589,11 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.toIncomingRequest() is IncomingRequest.Place) {
+            // A question still up was about the previous place, or about the
+            // city one stands in: neither is what the user is after now, and
+            // the new link's own question would come up beside it.
+            ConfirmationDialogFragment.withdraw(supportFragmentManager, CITY_HERE_ANSWER)
+            receivedPlace.withdrawOffer()
             supportFragmentManager.popBackStack(
                 null,
                 FragmentManager.POP_BACK_STACK_INCLUSIVE,
@@ -780,8 +798,7 @@ class MainActivity : AppCompatActivity() {
                 showAnswer(getString(R.string.incoming_unreadable_link))
 
             is IncomingRequest.Place -> lifecycleScope.launch {
-                val destination = resolve(incoming.request) ?: return@launch
-                openFor(destination)
+                receivedPlace.receive(incoming.request)
             }
         }
     }
@@ -997,6 +1014,16 @@ class MainActivity : AppCompatActivity() {
     private suspend fun defaultOrigin(): Coordinates? =
         container.deviceLocation.lastKnown()?.coordinates
             ?: container.activeCity()?.map?.centre
+
+    /**
+     * Drops every screen opened and puts [fragment] first, so that Back from
+     * it leaves the application rather than uncovering a screen of the city
+     * given up.
+     */
+    private fun startOver(fragment: Fragment) {
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+        replaceWith(fragment)
+    }
 
     private fun show(fragment: Fragment) {
         supportFragmentManager.beginTransaction()

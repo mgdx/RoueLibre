@@ -276,6 +276,8 @@
     <string name="incoming_address_choices_title">もしかして、次のいずれかの住所ですか？</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">この場所は、インストール済みのデータが対象とする範囲の外にあります。ここへ向かう経路は計算できません。</string>
+    <string name="incoming_city_title">この場所は別の都市にあります</string>
+    <string name="incoming_city_body">%1$sがこの場所を対象としています。データをインストールすると、ここまでの経路を計算できます。ダウンロードが終わるとすぐに開きます。</string>
     <string name="incoming_unreadable_link">このリンクは行き先を示していません。含まれている場所を読み取れませんでした。</string>
 
     <!-- Favourites (SPEC §7.5). -->

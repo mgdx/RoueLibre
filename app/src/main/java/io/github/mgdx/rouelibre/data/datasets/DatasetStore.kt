@@ -110,6 +110,19 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
         ?: 0L
 
     /**
+     * The sets installed for city [id], including a city not in service.
+     *
+     * Read from that city's own inventory, held to the same rule as the one in
+     * service: a set whose files have vanished is not counted. What a received
+     * place asks of a city it may switch to (SPEC §7.8) is whether all of it
+     * is there, and a weight on the disk does not say so.
+     */
+    fun installedKindsOf(id: String): Set<DatasetKind> {
+        val city = directoryOfCity(id) ?: return emptySet()
+        return readIndexOf(city).keys
+    }
+
+    /**
      * Deletes all of a city's data (SPEC §11.9).
      *
      * Including that of the city in service: somebody who moves house must be
@@ -637,8 +650,12 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
 
     // ------------------------------------------------------------- index --
 
-    private fun readIndex(): Map<DatasetKind, InstalledDataset> {
-        val file = indexFile ?: return emptyMap()
+    private fun readIndex(): Map<DatasetKind, InstalledDataset> =
+        directory?.let(::readIndexOf).orEmpty()
+
+    /** The inventory kept in [city], the directory of one city. */
+    private fun readIndexOf(city: File): Map<DatasetKind, InstalledDataset> {
+        val file = File(city, INDEX_FILE_NAME)
         if (!file.isFile) return emptyMap()
         return try {
             json.decodeFromString(IndexDocument.serializer(), file.readText())
@@ -646,7 +663,7 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
                 .mapNotNull { it.toDomain() }
                 // A vanished file — a cleared cache, a partial restore — must
                 // not leave a ghost entry on the screen.
-                .filter { directoryOf(it.kind)?.listFiles()?.isNotEmpty() == true }
+                .filter { File(city, it.kind.id).listFiles()?.isNotEmpty() == true }
                 .associateBy { it.kind }
         } catch (_: Exception) {
             emptyMap()

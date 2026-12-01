@@ -282,6 +282,8 @@
     <string name="incoming_address_choices_title">Meinst du eine dieser Adressen?</string>
     <string name="incoming_address_choice">%1$s\n%2$s</string>
     <string name="incoming_outside_coverage">Dieser Ort liegt außerhalb des Gebiets, das die installierten Daten abdecken: Keine Route kann dorthin führen.</string>
+    <string name="incoming_city_title">Dieser Ort liegt in einer anderen Stadt</string>
+    <string name="incoming_city_body">%1$s bedient diesen Ort. Installiere die Daten, um eine Route dorthin zu berechnen: Sie öffnet sich, sobald der Download abgeschlossen ist.</string>
     <string name="incoming_unreadable_link">Dieser Link sagt nicht, wohin es gehen soll: Sein Ort ließ sich nicht lesen.</string>
 
     <!-- Favourites (SPEC §7.5). -->
