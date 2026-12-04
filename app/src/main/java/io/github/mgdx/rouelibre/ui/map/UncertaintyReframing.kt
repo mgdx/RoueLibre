@@ -203,14 +203,33 @@ internal class UncertaintyReframing {
         ?.let { Framing(shown.coordinates, it) }
 
     /**
-     * Drops what is owed: a hand has taken the map, the map was rebuilt — and
-     * the framing it comes back on is one nobody saw the circle grow over — or
-     * the point left the map, leaving nothing to frame on.
+     * Drops what is owed: a hand has taken the map, a map that does not carry
+     * what it owes across a rebuild was rebuilt — and the framing it comes
+     * back on is one nobody saw the circle grow over — or the point left the
+     * map, leaving nothing to frame on.
      */
     fun drop() {
         owed = null
     }
 }
+
+/**
+ * Whether a map's view going drops the reframe it owes (SPEC §7.1, since
+ * 4 December 2026).
+ *
+ * Only a turn of the phone carries it, and only on a map whose reframing
+ * outlives its view: the sheet survives the turn, the camera comes back where
+ * it was, and the circle was seen to grow over that very framing. A view
+ * leaving for another screen — "from here" on a station's sheet opening the
+ * journey search — comes back minutes later on fixes nobody saw, and the first
+ * fix after it must leave the framing as any first fix does.
+ *
+ * @param carried whether the map's reframing outlives its view.
+ * @param changingConfigurations whether the activity is being rebuilt for a
+ *   configuration change.
+ */
+internal fun dropsOwedOnViewDestroyed(carried: Boolean, changingConfigurations: Boolean): Boolean =
+    !(carried && changingConfigurations)
 
 /** Whether this fix draws a circle, and the circle overflows the view at its zoom. */
 private fun PositionFix.overflowsIn(camera: CameraAtFix, nowMillis: Long): Boolean =

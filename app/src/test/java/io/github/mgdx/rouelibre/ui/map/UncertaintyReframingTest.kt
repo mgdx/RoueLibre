@@ -1,5 +1,7 @@
 package io.github.mgdx.rouelibre.ui.map
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import io.github.mgdx.rouelibre.core.geo.zoomShowingUncertainty
@@ -278,12 +280,74 @@ class UncertaintyReframingTest {
         assertNull(UncertaintyReframing().onSettled(camera(), NOW))
     }
 
+    @Test
+    fun `a growth owed under a sheet survives a turn of the phone and is framed when it closes`() {
+        // Since 4 December 2026: the rebuilt screen came with a reframing that
+        // owed nothing, and the sheet closed on the veil.
+        val store = ViewModelStore()
+        reframingIn(store).onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+
+        // The activity rebuilt: the same store, a new screen, a landscape map.
+        val rebuilt = reframingIn(store)
+        assertNull(rebuilt.onSettled(camera(held = true, shortSide = LANDSCAPE_SHORT_SIDE), NOW))
+        val framing = rebuilt.onSettled(camera(shortSide = LANDSCAPE_SHORT_SIDE), NOW)
+
+        assertEquals(WIDE.coordinates, framing?.target)
+        // Weighed against the rebuilt map, not a zoom carried over.
+        assertEquals(
+            WIDE.zoomShowingUncertainty(STREET, LANDSCAPE_SHORT_SIDE, DENSITY),
+            framing!!.zoom,
+            1e-9,
+        )
+    }
+
+    @Test
+    fun `a turn of the phone with nothing owed frames nothing when the sheet closes`() {
+        val store = ViewModelStore()
+        reframingIn(store).onFollowed(PRECISE, fix(60.0), camera(held = true), NOW)
+
+        assertNull(reframingIn(store).onSettled(camera(shortSide = LANDSCAPE_SHORT_SIDE), NOW))
+    }
+
+    @Test
+    fun `the death of the process drops what is owed`() {
+        // A new store: the first fix after it finds a framing nobody saw the
+        // circle grow over, and leaves it.
+        reframingIn(ViewModelStore()).onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+
+        assertNull(reframingIn(ViewModelStore()).onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a turn of the phone keeps what a carried reframing owes`() {
+        assertFalse(dropsOwedOnViewDestroyed(carried = true, changingConfigurations = true))
+    }
+
+    @Test
+    fun `leaving for another screen drops what is owed`() {
+        // "From here" on a station's sheet: the map gives way to the journey
+        // search, and comes back on fixes nobody saw.
+        assertTrue(dropsOwedOnViewDestroyed(carried = true, changingConfigurations = false))
+    }
+
+    @Test
+    fun `a reframing living with its map drops what it owes on any rebuild`() {
+        assertTrue(dropsOwedOnViewDestroyed(carried = false, changingConfigurations = true))
+        assertTrue(dropsOwedOnViewDestroyed(carried = false, changingConfigurations = false))
+    }
+
+    private fun reframingIn(store: ViewModelStore): UncertaintyReframing =
+        ViewModelProvider(store, ViewModelProvider.NewInstanceFactory())[
+            UncertaintyReframingViewModel::class.java,
+        ].reframing
+
     private fun camera(
         zoom: Double = STREET,
         moving: Boolean = false,
         held: Boolean = false,
         inView: (Coordinates) -> Boolean = { true },
-    ) = CameraAtFix(zoom, SHORT_SIDE, DENSITY, moving, held, inView)
+        shortSide: Double = SHORT_SIDE,
+    ) = CameraAtFix(zoom, shortSide, DENSITY, moving, held, inView)
 
     private companion object {
         val LILLE = Coordinates(50.6371, 3.0630)
@@ -294,6 +358,9 @@ class UncertaintyReframingTest {
 
         /** The Fairphone 3: 1 080 pixels across at a density of 3. */
         const val SHORT_SIDE = 1_080.0
+
+        /** The map's height on the same phone turned, under the system bars. */
+        const val LANDSCAPE_SHORT_SIDE = 870.0
         const val DENSITY = 3.0
 
         fun fix(accuracy: Double, takenAt: Long = NOW - 1_000L) =

@@ -185,7 +185,11 @@ class MapFragment : Fragment() {
             mainMapHoldsFraming(isPicking()) { parentFragmentManager.findFragmentByTag(it) != null }
         },
         frame = camera::moveTo,
+        kept = { reframingKept.reframing },
     )
+
+    /** What [reframing] owes, carried across a turn of the phone. */
+    private val reframingKept: UncertaintyReframingViewModel by viewModels()
 
     /** Hands [reframing] the release of its hold when a marker's sheet closes. */
     private val markerSheetsClosing = object : FragmentManager.FragmentLifecycleCallbacks() {
@@ -1107,6 +1111,7 @@ class MapFragment : Fragment() {
 
     override fun onDestroyView() {
         parentFragmentManager.unregisterFragmentLifecycleCallbacks(markerSheetsClosing)
+        reframing.onViewDestroyed(requireActivity().isChangingConfigurations)
         camera.rememberAndRelease()
         // The picking map's framing is its own: what a later pick is handed
         // is what the main map was showing (issue #14).
