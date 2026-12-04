@@ -234,6 +234,15 @@ class UncertaintyReframingTest {
     }
 
     @Test
+    fun `a circle shrinking back to fit under the sheet is not framed when it closes`() {
+        // The latest fix is the one weighed: the veil it owed is gone.
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        reframing.onFollowed(WIDE, fix(60.0, takenAt = NOW), camera(held = true), NOW)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
     fun `a sheet closing with the point out of view moves nothing`() {
         val reframing = UncertaintyReframing()
         reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
