@@ -224,7 +224,15 @@ internal class UncertaintyReframing {
         owed = waiting.copy(seenInView = inView)
     }
 
-    /** The camera, its point counted in view if it was before a turn — see [onTurning]. */
+    /**
+     * The camera, its point counted in view if it was before a turn — see
+     * [onTurning].
+     *
+     * The bypass relies on the camera not moving between the turn and the
+     * release other than by the rebuild itself: the marker sheets that hold
+     * the framing are modal, so nothing else aims the map meanwhile, and a
+     * gesture drops what is owed, the answer with it.
+     */
     private fun CameraAtFix.seeing(owed: Owed?): CameraAtFix =
         if (owed?.seenInView == true) copy(inView = { true }) else this
 

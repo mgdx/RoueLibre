@@ -350,6 +350,32 @@ class UncertaintyReframingTest {
     }
 
     @Test
+    fun `a turn on a map that cannot be read counts the point as out of view`() {
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(null)
+        }
+
+        assertNull(reframingIn(store).onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
+    fun `a gesture after the turn drops the point seen in view with what is owed`() {
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(camera(held = true))
+        }
+
+        val rebuilt = reframingIn(store)
+        rebuilt.drop()
+        // A later growth under a sheet starts afresh, out of view.
+        rebuilt.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        assertNull(rebuilt.onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
     fun `a turn of the phone with nothing owed frames nothing when the sheet closes`() {
         val store = ViewModelStore()
         reframingIn(store).onFollowed(PRECISE, fix(60.0), camera(held = true), NOW)
