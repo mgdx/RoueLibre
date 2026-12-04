@@ -47,6 +47,12 @@ internal data class CameraAtFix(
 internal fun mainMapHoldsFraming(picking: Boolean, isOpen: (tag: String) -> Boolean): Boolean =
     picking || MARKER_SHEET_TAGS.any(isOpen)
 
+/**
+ * Whether [tag] names a sheet that aims the map at its marker, one whose
+ * closing releases the hold of [mainMapHoldsFraming].
+ */
+internal fun isMarkerSheet(tag: String?): Boolean = tag in MARKER_SHEET_TAGS
+
 /** The sheets that aim the map at their marker. */
 private val MARKER_SHEET_TAGS = listOf(StationDetailSheet.TAG, StreetBikeSheet.TAG)
 
@@ -113,11 +119,15 @@ internal fun zoomReframing(
 
 /**
  * [zoomReframing] over time: a circle that grows past the screen while the
- * camera cannot be moved is owed a reframe, weighed again once it can.
+ * camera cannot be moved, or while the screen holds its framing, is owed a
+ * reframe, weighed again once it can be.
  *
- * Without it the growth was lost for good: a fix landing mid-gesture, or before
- * the style is in place, was turned down, and the next one — finding a circle
- * that already overflowed — read the veil as the user's choice.
+ * Without it the growth was lost for good: a fix landing mid-gesture, before
+ * the style is in place, or under a station's sheet, was turned down, and the
+ * next one — finding a circle that already overflowed — read the veil as the
+ * user's choice. A sheet closing left the map veiled from edge to edge, with
+ * nothing to say why, until "locate me" was pressed (SPEC §7.1, since
+ * 4 December 2026).
  *
  * A gesture starting drops what is owed before it: the hand on the map has
  * the last word over a growth it came after. A growth that lands while a
@@ -154,8 +164,10 @@ internal class UncertaintyReframing {
         val waiting = owed
         val before = if (waiting != null) waiting.previous else previous
         owed = null
-        if (camera?.held == true) return null
-        if (camera == null || camera.moving) {
+        // A held framing defers the reframe rather than refusing it: the
+        // sheet aims at its marker for as long as it is open, and once it
+        // closes the veil is as much in the way as it would have been.
+        if (camera == null || camera.moving || camera.held) {
             owed = Owed(before, shown)
             return null
         }
@@ -163,8 +175,12 @@ internal class UncertaintyReframing {
     }
 
     /**
-     * Weighs again what is owed, the camera having come to rest or the style
-     * being in place.
+     * Weighs again what is owed, the camera having come to rest, the style
+     * being in place, or the screen having released its framing.
+     *
+     * A camera still moving or still held keeps what is owed for later: a
+     * station's sheet aiming at its marker ends in a camera at rest, the
+     * sheet still open.
      *
      * @param camera the camera as it stands.
      * @param nowMillis the present instant, on the fixes' forward-only clock,
@@ -173,7 +189,7 @@ internal class UncertaintyReframing {
      */
     fun onSettled(camera: CameraAtFix, nowMillis: Long): Framing? {
         val pending = owed ?: return null
-        if (camera.moving) return null
+        if (camera.moving || camera.held) return null
         owed = null
         return framingOn(pending.shown, pending.previous, camera, nowMillis)
     }

@@ -59,6 +59,14 @@ internal class UncertaintyReframingOnMap(
         settle()
     }
 
+    /**
+     * Weighs again a reframe owed while the screen held its framing, the hold
+     * having just been let go — a marker's sheet closed.
+     */
+    fun onReleased() {
+        settle()
+    }
+
     /** Weighs the fix the following has just put on the map in place of [previous]. */
     fun onFollowed(previous: PositionFix?, shown: PositionFix) {
         val framing = reframing.onFollowed(
