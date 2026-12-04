@@ -213,6 +213,24 @@ internal class UncertaintyReframing {
     }
 }
 
+/**
+ * Whether a map's view going drops the reframe it owes (SPEC §7.1, since
+ * 4 December 2026).
+ *
+ * Only a turn of the phone carries it, and only on a map whose reframing
+ * outlives its view: the sheet survives the turn, the camera comes back where
+ * it was, and the circle was seen to grow over that very framing. A view
+ * leaving for another screen — "from here" on a station's sheet opening the
+ * journey search — comes back minutes later on fixes nobody saw, and the first
+ * fix after it must leave the framing as any first fix does.
+ *
+ * @param carried whether the map's reframing outlives its view.
+ * @param changingConfigurations whether the activity is being rebuilt for a
+ *   configuration change.
+ */
+internal fun dropsOwedOnViewDestroyed(carried: Boolean, changingConfigurations: Boolean): Boolean =
+    !(carried && changingConfigurations)
+
 /** Whether this fix draws a circle, and the circle overflows the view at its zoom. */
 private fun PositionFix.overflowsIn(camera: CameraAtFix, nowMillis: Long): Boolean =
     !isStaleAt(nowMillis) &&

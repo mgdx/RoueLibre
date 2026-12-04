@@ -318,6 +318,24 @@ class UncertaintyReframingTest {
         assertNull(reframingIn(ViewModelStore()).onSettled(camera(), NOW))
     }
 
+    @Test
+    fun `a turn of the phone keeps what a carried reframing owes`() {
+        assertFalse(dropsOwedOnViewDestroyed(carried = true, changingConfigurations = true))
+    }
+
+    @Test
+    fun `leaving for another screen drops what is owed`() {
+        // "From here" on a station's sheet: the map gives way to the journey
+        // search, and comes back on fixes nobody saw.
+        assertTrue(dropsOwedOnViewDestroyed(carried = true, changingConfigurations = false))
+    }
+
+    @Test
+    fun `a reframing living with its map drops what it owes on any rebuild`() {
+        assertTrue(dropsOwedOnViewDestroyed(carried = false, changingConfigurations = true))
+        assertTrue(dropsOwedOnViewDestroyed(carried = false, changingConfigurations = false))
+    }
+
     private fun reframingIn(store: ViewModelStore): UncertaintyReframing =
         ViewModelProvider(store, ViewModelProvider.NewInstanceFactory())[
             UncertaintyReframingViewModel::class.java,

@@ -1111,6 +1111,7 @@ class MapFragment : Fragment() {
 
     override fun onDestroyView() {
         parentFragmentManager.unregisterFragmentLifecycleCallbacks(markerSheetsClosing)
+        reframing.onViewDestroyed(requireActivity().isChangingConfigurations)
         camera.rememberAndRelease()
         // The picking map's framing is its own: what a later pick is handed
         // is what the main map was showing (issue #14).
