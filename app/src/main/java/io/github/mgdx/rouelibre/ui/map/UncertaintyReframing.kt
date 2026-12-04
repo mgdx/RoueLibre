@@ -203,9 +203,10 @@ internal class UncertaintyReframing {
         ?.let { Framing(shown.coordinates, it) }
 
     /**
-     * Drops what is owed: a hand has taken the map, the map was rebuilt — and
-     * the framing it comes back on is one nobody saw the circle grow over — or
-     * the point left the map, leaving nothing to frame on.
+     * Drops what is owed: a hand has taken the map, a map that does not carry
+     * what it owes across a rebuild was rebuilt — and the framing it comes
+     * back on is one nobody saw the circle grow over — or the point left the
+     * map, leaving nothing to frame on.
      */
     fun drop() {
         owed = null

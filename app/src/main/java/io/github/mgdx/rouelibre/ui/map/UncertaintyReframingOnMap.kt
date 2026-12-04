@@ -2,6 +2,7 @@ package io.github.mgdx.rouelibre.ui.map
 
 import android.os.SystemClock
 import android.view.View
+import androidx.lifecycle.ViewModel
 import io.github.mgdx.rouelibre.core.geo.Coordinates
 import io.github.mgdx.rouelibre.core.geo.PositionFix
 import org.maplibre.android.geometry.LatLng
@@ -15,6 +16,10 @@ import org.maplibre.android.maps.MapLibreMap
  * Lives as long as the fragment; [watch] is called again on every map the view
  * is rebuilt with.
  *
+ * @param kept the reframing to carry what is owed in, when it is to outlive
+ *   this screen's instance — a turn of the phone rebuilding the activity
+ *   (SPEC §7.1, since 4 December 2026); `null` for one that lives and dies
+ *   with each map, every rebuild dropping what it owed.
  * @param map the map, once its style is in place and until its view is
  *   destroyed.
  * @param mapView the view the map is drawn in.
@@ -28,9 +33,12 @@ internal class UncertaintyReframingOnMap(
     private val mapView: () -> View?,
     private val held: () -> Boolean,
     private val frame: (LatLng, Double) -> Unit,
+    private val kept: (() -> UncertaintyReframing)? = null,
 ) {
 
-    private val reframing = UncertaintyReframing()
+    // Lazy: the carrier is a view model, which the fragment holding this
+    // cannot reach before it is attached.
+    private val reframing by lazy { kept?.invoke() ?: UncertaintyReframing() }
 
     /**
      * Whether the camera is moving, from the start of a move — a gesture, a
@@ -38,10 +46,17 @@ internal class UncertaintyReframingOnMap(
      */
     private var cameraMoving = false
 
-    /** Starts telling the camera's moves on [map], a map the view was just given. */
+    /**
+     * Starts telling the camera's moves on [map], a map the view was just given.
+     *
+     * A reframing [kept] across rebuilds keeps what it owes: the camera comes
+     * back where it was, on the framing the circle was seen to grow over, and
+     * what is owed is weighed against the rebuilt map — its new size included —
+     * under the same rules as before the turn.
+     */
     fun watch(map: MapLibreMap) {
         cameraMoving = false
-        reframing.drop()
+        if (kept == null) reframing.drop()
         map.addOnCameraMoveStartedListener { reason ->
             cameraMoving = true
             if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
@@ -116,4 +131,20 @@ internal class UncertaintyReframingOnMap(
         val onScreen = projection.toScreenLocation(LatLng(point.latitude, point.longitude))
         return onScreen.x in 0f..view.width.toFloat() && onScreen.y in 0f..view.height.toFloat()
     }
+}
+
+/**
+ * Carries a main map's [UncertaintyReframing] across a configuration change,
+ * so that a growth owed under a marker's sheet is still framed when the sheet,
+ * which survives the turn, closes (SPEC §7.1, since 4 December 2026).
+ *
+ * Only what is owed travels — the fixes it is weighed with — never a zoom: the
+ * zoom needed depends on the screen's size, which the turn changes. The death
+ * of the process takes it away, and the first fix after the screen is rebuilt
+ * then finds a framing nobody saw a circle grow over, and leaves it.
+ */
+internal class UncertaintyReframingViewModel : ViewModel() {
+
+    /** The reframing, and what it owes, for as long as the screen lasts. */
+    val reframing = UncertaintyReframing()
 }

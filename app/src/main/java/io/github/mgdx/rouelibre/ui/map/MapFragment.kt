@@ -185,7 +185,11 @@ class MapFragment : Fragment() {
             mainMapHoldsFraming(isPicking()) { parentFragmentManager.findFragmentByTag(it) != null }
         },
         frame = camera::moveTo,
+        kept = { reframingKept.reframing },
     )
+
+    /** What [reframing] owes, carried across a turn of the phone. */
+    private val reframingKept: UncertaintyReframingViewModel by viewModels()
 
     /** Hands [reframing] the release of its hold when a marker's sheet closes. */
     private val markerSheetsClosing = object : FragmentManager.FragmentLifecycleCallbacks() {
