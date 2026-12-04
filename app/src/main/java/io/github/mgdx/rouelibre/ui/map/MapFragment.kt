@@ -187,6 +187,16 @@ class MapFragment : Fragment() {
         frame = camera::moveTo,
     )
 
+    /** Hands [reframing] the release of its hold when a marker's sheet closes. */
+    private val markerSheetsClosing = object : FragmentManager.FragmentLifecycleCallbacks() {
+        override fun onFragmentDestroyed(manager: FragmentManager, fragment: Fragment) {
+            if (!isMarkerSheet(fragment.tag)) return
+            // Posted: while it is being destroyed the sheet is still found on
+            // the manager, and would read as holding the framing yet.
+            binding?.map?.post { reframing.onReleased() }
+        }
+    }
+
     /** What is said, and offered, to somebody standing outside the city. */
     private val elsewhere = CityElsewhereOffer(
         fragment = this,
@@ -310,6 +320,7 @@ class MapFragment : Fragment() {
         views.openSearch.setOnClickListener { openAddressSearch() }
         views.locateMe.setOnClickListener { userPosition.onLocateMeClicked() }
         attitude.bind()
+        parentFragmentManager.registerFragmentLifecycleCallbacks(markerSheetsClosing, false)
         views.openJourney.setOnClickListener { show(JourneySearchFragment()) }
         views.pickedPlace.setOnClickListener { openPickedPlaceSheet() }
         views.centreOnHome.setOnClickListener { savedPlaces.centreOn(SavedPlaceKind.Home) }
@@ -1095,6 +1106,7 @@ class MapFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        parentFragmentManager.unregisterFragmentLifecycleCallbacks(markerSheetsClosing)
         camera.rememberAndRelease()
         // The picking map's framing is its own: what a later pick is handed
         // is what the main map was showing (issue #14).

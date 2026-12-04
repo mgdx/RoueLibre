@@ -203,10 +203,74 @@ class UncertaintyReframingTest {
     }
 
     @Test
-    fun `nothing is owed while the screen holds its framing`() {
+    fun `a growth under a sheet is framed once the sheet closes`() {
+        // Since 4 December 2026: the veil was left until "locate me".
+        val reframing = UncertaintyReframing()
+        assertNull(reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW))
+
+        val framing = reframing.onSettled(camera(), NOW)
+
+        assertEquals(WIDE.coordinates, framing?.target)
+        assertEquals(WIDE.zoomShowingUncertainty(STREET, SHORT_SIDE, DENSITY), framing!!.zoom, 1e-9)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `the camera resting under the open sheet keeps the reframe owed`() {
+        // The sheet aims the map at its marker and the camera comes to rest
+        // while the sheet is still open.
         val reframing = UncertaintyReframing()
         reframing.onFollowed(PRECISE, WIDE, camera(moving = true, held = true), NOW)
+
+        assertNull(reframing.onSettled(camera(held = true), NOW))
+        assertNotNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a sheet closing over a circle that fits moves nothing`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, fix(60.0), camera(held = true), NOW)
         assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a circle shrinking back to fit under the sheet is not framed when it closes`() {
+        // The latest fix is the one weighed: the veil it owed is gone.
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        reframing.onFollowed(WIDE, fix(60.0, takenAt = NOW), camera(held = true), NOW)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a sheet closing with the point out of view moves nothing`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        assertNull(reframing.onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
+    fun `a gesture under the open sheet drops the reframe owed`() {
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        reframing.drop()
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `a circle overflowing before the sheet opened is not framed when it closes`() {
+        // Zoomed in on purpose past the circle: the sheet changes nothing.
+        val reframing = UncertaintyReframing()
+        reframing.onFollowed(fix(400.0), WIDE, camera(held = true), NOW)
+        assertNull(reframing.onSettled(camera(), NOW))
+    }
+
+    @Test
+    fun `only the sheets aiming at a marker release the hold`() {
+        assertTrue(isMarkerSheet(StationDetailSheet.TAG))
+        assertTrue(isMarkerSheet(StreetBikeSheet.TAG))
+        assertFalse(isMarkerSheet("anything-else"))
+        assertFalse(isMarkerSheet(null))
     }
 
     @Test
