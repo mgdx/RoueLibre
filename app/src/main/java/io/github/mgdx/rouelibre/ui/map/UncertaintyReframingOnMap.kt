@@ -77,8 +77,14 @@ internal class UncertaintyReframingOnMap(
      *   a configuration change, a turn of the phone.
      */
     fun onViewDestroyed(changingConfigurations: Boolean) {
+        if (dropsOwedOnViewDestroyed(kept != null, changingConfigurations)) {
+            reframing.drop()
+        } else {
+            // Read before the map goes: the rebuilt view crops the framing
+            // to another shape.
+            reframing.onTurning(camera())
+        }
         cameraMoving = false
-        if (dropsOwedOnViewDestroyed(kept != null, changingConfigurations)) reframing.drop()
     }
 
     /** Weighs again a reframe owed while the style was not in place. */

@@ -139,7 +139,16 @@ internal class UncertaintyReframing {
     /** The fix last seen fitting, and the latest one, while a reframe waits. */
     private var owed: Owed? = null
 
-    private data class Owed(val previous: PositionFix?, val shown: PositionFix)
+    /**
+     * @property seenInView whether the user's point was in view on the framing
+     *   the circle was seen to grow over, before a turn of the phone cropped
+     *   that framing to a view of another shape.
+     */
+    private data class Owed(
+        val previous: PositionFix?,
+        val shown: PositionFix,
+        val seenInView: Boolean = false,
+    )
 
     /**
      * Weighs a fix the following has just put on the map.
@@ -168,10 +177,10 @@ internal class UncertaintyReframing {
         // sheet aims at its marker for as long as it is open, and once it
         // closes the veil is as much in the way as it would have been.
         if (camera == null || camera.moving || camera.held) {
-            owed = Owed(before, shown)
+            owed = Owed(before, shown, waiting?.seenInView == true)
             return null
         }
-        return framingOn(shown, before, camera, nowMillis)
+        return framingOn(shown, before, camera.seeing(waiting), nowMillis)
     }
 
     /**
@@ -191,8 +200,41 @@ internal class UncertaintyReframing {
         val pending = owed ?: return null
         if (camera.moving || camera.held) return null
         owed = null
-        return framingOn(pending.shown, pending.previous, camera, nowMillis)
+        return framingOn(pending.shown, pending.previous, camera.seeing(pending), nowMillis)
     }
+
+    /**
+     * Tells that the map is about to be rebuilt by a turn of the phone, on
+     * [camera] — the map as it stands before the turn, `null` when it cannot
+     * be read.
+     *
+     * The turn keeps the camera's centre and zoom, and crops that framing to a
+     * view of another shape: a point near the top of an upright screen falls
+     * outside the same framing turned on its side, the circle still veiling
+     * all of it. Whether the point was in view is therefore read here, on the
+     * framing the circle was seen to grow over, and that answer holds on the
+     * rebuilt map — no hand moved the map meanwhile, a gesture dropping what
+     * is owed (SPEC §7.1, since 4 December 2026).
+     */
+    fun onTurning(camera: CameraAtFix?) {
+        val waiting = owed ?: return
+        if (camera == null || waiting.seenInView) return
+        val inView = camera.inView(waiting.shown.coordinates) ||
+            waiting.previous?.coordinates?.let(camera.inView) == true
+        owed = waiting.copy(seenInView = inView)
+    }
+
+    /**
+     * The camera, its point counted in view if it was before a turn — see
+     * [onTurning].
+     *
+     * The bypass relies on the camera not moving between the turn and the
+     * release other than by the rebuild itself: the marker sheets that hold
+     * the framing are modal, so nothing else aims the map meanwhile, and a
+     * gesture drops what is owed, the answer with it.
+     */
+    private fun CameraAtFix.seeing(owed: Owed?): CameraAtFix =
+        if (owed?.seenInView == true) copy(inView = { true }) else this
 
     private fun framingOn(
         shown: PositionFix,

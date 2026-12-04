@@ -302,6 +302,80 @@ class UncertaintyReframingTest {
     }
 
     @Test
+    fun `a point in view before the turn counts as in view on the map turned on its side`() {
+        // As seen on a Fairphone 3 on 4 December 2026: the point stood near
+        // the top of the upright map, above the sheet; turned, the same
+        // framing cropped to a landscape view left it above the screen, the
+        // circle still veiling all of it, and the sheet closed on the veil.
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(camera(held = true))
+        }
+
+        val rebuilt = reframingIn(store)
+        // The followed fix is played again on the rebuilt screen, before its
+        // map is there.
+        assertNull(rebuilt.onFollowed(null, WIDE, null, NOW))
+        val turned = camera(shortSide = LANDSCAPE_SHORT_SIDE, inView = { false })
+        val framing = rebuilt.onSettled(turned, NOW)
+
+        assertEquals(WIDE.coordinates, framing?.target)
+    }
+
+    @Test
+    fun `a point out of view before the turn is not framed after it`() {
+        // A map panned off to another neighbourhood is read there, turned
+        // or not.
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(camera(held = true, inView = { false }))
+        }
+
+        val turned = camera(shortSide = LANDSCAPE_SHORT_SIDE, inView = { false })
+        assertNull(reframingIn(store).onSettled(turned, NOW))
+    }
+
+    @Test
+    fun `a point seen in view before a first turn stays so across a second`() {
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(camera(held = true))
+            onTurning(camera(held = true, inView = { false }))
+        }
+
+        assertNotNull(reframingIn(store).onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
+    fun `a turn on a map that cannot be read counts the point as out of view`() {
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(null)
+        }
+
+        assertNull(reframingIn(store).onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
+    fun `a gesture after the turn drops the point seen in view with what is owed`() {
+        val store = ViewModelStore()
+        reframingIn(store).apply {
+            onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+            onTurning(camera(held = true))
+        }
+
+        val rebuilt = reframingIn(store)
+        rebuilt.drop()
+        // A later growth under a sheet starts afresh, out of view.
+        rebuilt.onFollowed(PRECISE, WIDE, camera(held = true), NOW)
+        assertNull(rebuilt.onSettled(camera(inView = { false }), NOW))
+    }
+
+    @Test
     fun `a turn of the phone with nothing owed frames nothing when the sheet closes`() {
         val store = ViewModelStore()
         reframingIn(store).onFollowed(PRECISE, fix(60.0), camera(held = true), NOW)
