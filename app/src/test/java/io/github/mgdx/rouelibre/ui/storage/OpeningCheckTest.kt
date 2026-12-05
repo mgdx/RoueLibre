@@ -57,10 +57,10 @@ class OpeningCheckTest {
         assertFalse(rule.calledFor(nothing))
     }
 
-    /** From the welcome screen or the city choice, the check is already asked for. */
+    /** A press made before the store has spoken has already checked. */
     @Test
-    fun `a check asked by whoever opened the screen is not doubled`() {
-        val rule = OpeningCheck()
+    fun `a press before the inventory is not doubled`() {
+        val rule = OpeningCheck(openedToCheck = false)
         rule.checkAsked()
         assertFalse(rule.calledFor(nothing))
     }
