@@ -284,12 +284,32 @@ class PlaceRequestTest {
             PlaceRequest.Search("Rendez-vous ce soir"),
             findPlaceInText("Rendez-vous geo:50.6371,3.0630;crs=epsg2154 ce soir"),
         )
-        assertNull(findPlaceInText("geo:50.6371,3.0630;crs=epsg2154"))
+        assertEquals(
+            PlaceRequest.Search("Voir"),
+            findPlaceInText("Voir geo:1.5,2.5;crs=epsg2154."),
+        )
+    }
+
+    @Test
+    fun `a text holding only a foreign-system link is a search, never a point`() {
+        // The search finds nothing and says so, with the text in its field
+        // (SPEC §7.8); the link's numbers are never read as a pair.
+        assertEquals(
+            PlaceRequest.Search("geo:50.6371,3.0630;crs=epsg2154"),
+            findPlaceInText("geo:50.6371,3.0630;crs=epsg2154"),
+        )
+        assertEquals(
+            PlaceRequest.Search("(geo:50.6371,3.0630;crs=epsg2154)."),
+            findPlaceInText("(geo:50.6371,3.0630;crs=epsg2154)."),
+        )
     }
 
     @Test
     fun `the query of a refused geo uri in shared text is not searched for`() {
-        assertNull(findPlaceInText("geo:0,0;crs=epsg2154?q=12+rue+Nationale"))
+        assertEquals(
+            PlaceRequest.Search("geo:0,0;crs=epsg2154"),
+            findPlaceInText("geo:0,0;crs=epsg2154?q=12+rue+Nationale"),
+        )
         assertEquals(
             PlaceRequest.Search("Ici :"),
             findPlaceInText("Ici : geo:0,0;crs=epsg2154?q=12+rue+Nationale"),
@@ -326,6 +346,27 @@ class PlaceRequestTest {
         assertEquals(
             PlaceRequest.Point(lille, "Grand-Place"),
             findPlaceInText("Ici : geo:0,0?q=50.6371,3.0630(Grand-Place)."),
+        )
+    }
+
+    @Test
+    fun `a bracket the link opened itself is kept`() {
+        assertEquals(PlaceRequest.Search("Gare (Lille)"), findPlaceInText("geo:0,0?q=Gare+(Lille)"))
+        assertEquals(
+            PlaceRequest.Search("Gare (Lille)"),
+            findPlaceInText("(geo:0,0?q=Gare+(Lille))"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Gare (Lille)"),
+            findPlaceInText("Voir geo:0,0?q=Gare+(Lille)."),
+        )
+        assertEquals(
+            PlaceRequest.Point(lille, "Gare (Nord)"),
+            findPlaceInText("geo:0,0?q=50.6371,3.0630(Gare+(Nord))"),
+        )
+        assertEquals(
+            PlaceRequest.Point(lille, "Gare (Nord)"),
+            findPlaceInText("(geo:0,0?q=50.6371,3.0630(Gare+(Nord)))"),
         )
     }
 

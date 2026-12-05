@@ -309,14 +309,17 @@ private const val HEX_DIGITS = "0123456789abcdefABCDEF"
  * it came, for the index to answer or not.
  *
  * The punctuation a sentence closes a URI with — `geo:50.6371,3.0630.`,
- * `(geo:…)`, `<geo:…>` — is not part of it, and is left out before it is read.
+ * `(geo:…)`, `<geo:…>` — is not part of it, and is left out before it is read;
+ * a bracket the link opened itself, `q=Gare+(Lille)`, is kept.
  *
  * A `geo:` URI refused **for its reference system** — a `crs` other than
  * `wgs84`, or one without a value — is taken out of the text before the rest
  * is read: neither its numbers nor its query are a place given in WGS 84. That
  * case alone: any other URI that cannot be read stays in the text, which is
  * read around it as above. What the text says beside the URI taken out is still
- * read too.
+ * read too; a text holding nothing else is handed on as a search, the links'
+ * queries left out, which finds nothing and says so, with the text in the
+ * search field (SPEC §7.8).
  *
  * Nothing here decides whether the text holds an address, nor cuts the sentence
  * down to one: the index alone knows the streets, and it is asked the question
@@ -325,8 +328,7 @@ private const val HEX_DIGITS = "0123456789abcdefABCDEF"
  * which is what the screen has to say.
  *
  * @param text the shared text, as it came.
- * @return the place recognised, or `null` if the text is empty or holds
- *   nothing but `geo:` URIs refused for their reference system.
+ * @return the place recognised, or `null` if the text is empty.
  */
 public fun findPlaceInText(text: String): PlaceRequest? {
     val trimmed = text.trim()
@@ -334,22 +336,31 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 
     // A URI pasted into the text is still a URI: recognising it avoids looking
     // up "geo:50.6371,3.0630" in the address index.
-    val uris = URI_IN_TEXT.findAll(trimmed).map { it.value.trimEnd(*CLOSING_PUNCTUATION) }.toList()
-    uris.forEach { uri -> parsePlaceUri(uri)?.let { return it } }
+    val found = URI_IN_TEXT.findAll(trimmed).map { it.value }.toList()
+    found.forEach { raw -> parsePlaceUri(withoutClosingPunctuation(raw))?.let { return it } }
 
-    // A link refused for its reference system is set aside whole: its numbers,
-    // read again as a bare pair, would be taken for WGS 84 when the link said
-    // otherwise (SPEC §7.8). Spaces left doubled are made single again; line
-    // breaks are kept.
-    val foreign = uris.filter(::isGeoUnderForeignSystem)
+    // A link refused for its reference system is set aside whole, as it was
+    // found, punctuation included: its numbers, read again as a bare pair,
+    // would be taken for WGS 84 when the link said otherwise (SPEC §7.8).
+    // Spaces left doubled are made single again; line breaks are kept.
+    val foreign = found.filter { isGeoUnderForeignSystem(withoutClosingPunctuation(it)) }
     val rest = if (foreign.isEmpty()) {
         trimmed
     } else {
-        foreign.fold(trimmed) { remaining, uri -> remaining.replace(uri, "") }
+        foreign.fold(trimmed) { remaining, raw -> remaining.replace(raw, "") }
             .replace(DOUBLED_SPACES, " ")
             .trim()
     }
-    if (rest.isEmpty()) return null
+    // Nothing left but such links: the text is handed on to the search, for it
+    // to say it finds nothing — never to have their numbers read. Their query
+    // is left out, so that the words of an address it held, in another system,
+    // are not offered either. Punctuation left behind, the "(" of
+    // "(geo:…)", is nothing left.
+    if (rest.none { it.isLetterOrDigit() }) {
+        return PlaceRequest.Search(
+            foreign.fold(trimmed) { text, raw -> text.replace(raw, raw.substringBefore('?')) },
+        )
+    }
 
     COORDINATES_IN_TEXT.find(rest)?.let { match ->
         val latitude = match.groupValues[1].toDoubleOrNull()
@@ -369,9 +380,37 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 /** A `geo:` or `google.navigation:` URI sitting in the middle of a text. */
 private val URI_IN_TEXT = Regex("""(?:geo|google\.navigation):\S+""", RegexOption.IGNORE_CASE)
 
-/** What a sentence closes a URI with, and is not part of it. */
-private val CLOSING_PUNCTUATION =
-    charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '>', '»', '"', '\'', '”', '’', '›')
+/**
+ * [uri] without the punctuation a sentence closed it with.
+ *
+ * A closing bracket is taken off only while the link holds more of them than of
+ * the matching opening one, as automatic linking does: the parenthesis of
+ * `(geo:…)` belongs to the sentence, the one of `q=Gare+(Lille)` to the link.
+ */
+private fun withoutClosingPunctuation(uri: String): String {
+    var end = uri.length
+    while (end > 0) {
+        val last = uri[end - 1]
+        val opening = BRACKETS[last]
+        val strayed = when {
+            opening != null -> {
+                val kept = uri.substring(0, end)
+                kept.count { it == last } > kept.count { it == opening }
+            }
+
+            else -> last in CLOSING_PUNCTUATION
+        }
+        if (!strayed) break
+        end--
+    }
+    return uri.substring(0, end)
+}
+
+/** What a sentence closes a URI with, brackets apart. */
+private const val CLOSING_PUNCTUATION = ".,;:!?»\"'”’›"
+
+/** Each closing bracket, with the opening one it closes. */
+private val BRACKETS = mapOf(')' to '(', ']' to '[', '}' to '{', '>' to '<')
 
 /** A run of spaces or tabs, line breaks left out. */
 private val DOUBLED_SPACES = Regex("""[ \t]{2,}""")
