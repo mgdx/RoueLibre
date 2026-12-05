@@ -49,13 +49,20 @@ class StorageFragment : Fragment() {
 
     private var binding: FragmentStorageBinding? = null
 
+    /**
+     * The application's container, through this fragment's activity.
+     *
+     * Never read from a lambda given to a model's factory: the model outlives
+     * this fragment, and the lambda would call `requireActivity()` on it once
+     * detached. Read it into a local first.
+     */
     private val container
         get() = (requireActivity().application as RoueLibreApplication).container
 
     private val viewModel: StorageViewModel by viewModels {
-        // Read once, here: the lambdas below outlive this fragment with the
-        // model, and through the property they would ask a fragment the phone
-        // has turned over for its activity long after it lost it.
+        // Read once into a local: the lambdas below live on with the model
+        // after a rotation, and through the property they would capture this
+        // fragment and call requireActivity() on it once detached.
         val container = container
         StorageViewModel.Factory(
             store = container.datasetStore,

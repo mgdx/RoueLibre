@@ -58,6 +58,13 @@ class StreetBikeSheet : BottomSheetDialogFragment() {
      */
     private var coveredArea: BoundingBox? = null
 
+    /**
+     * The application's container, through this sheet's activity.
+     *
+     * Never read from a lambda given to a model's factory: the model outlives
+     * this sheet, and the lambda would call `requireActivity()` on it once
+     * detached. Read it into a local first.
+     */
     private val container
         get() = (requireActivity().application as RoueLibreApplication).container
 
