@@ -137,19 +137,24 @@ private val OSM_HASH_COORDINATES =
  * Its path may carry an altitude after the two coordinates
  * (`geo:50.6371,3.0630,20`) and parameters after a semicolon
  * (`geo:50.6371,3.0630;u=35`, `geo:50.6371,3.0630;crs=wgs84`). Neither says
- * where to go any more than the pair does: the altitude and the uncertainty
- * are ignored. A reference system other than WGS 84 is refused, though — the
- * same numbers would name another place.
+ * where to go any more than the pair does: the altitude, the uncertainty and
+ * any other `;` parameter are ignored. A reference system other than WGS 84 —
+ * or a `crs` given without a value — is refused, though, and the whole link
+ * with it, query included (`geo:0,0;crs=x?q=12+rue+Nationale` reads as
+ * nothing): the same numbers would name another place, and a sender writing in
+ * another system is not one whose query can be trusted to be in this one.
  */
 private fun parseGeoBody(body: String): PlaceRequest? {
     val path = body.substringBefore('?')
     val coordinates = path.substringBefore(';')
-    val pathParameters = path.substringAfter(';', missingDelimiterValue = "")
-        .split(';')
-        .filter { it.isNotEmpty() }
-        .associate { it.substringBefore('=').lowercase() to it.substringAfter('=', "") }
-    val crs = pathParameters["crs"]
-    if (crs != null && !crs.equals("wgs84", ignoreCase = true)) return null
+    // Every "crs" is checked, not the last one: a link naming two systems
+    // names one that is not WGS 84, whatever their order.
+    val foreignSystem = path.split(';').drop(1).any { parameter ->
+        val value = parameter.substringAfter('=', missingDelimiterValue = "")
+        parameter.substringBefore('=').equals("crs", ignoreCase = true) &&
+            !value.equals("wgs84", ignoreCase = true)
+    }
+    if (foreignSystem) return null
     val parameters = parametersOf(body)
 
     // The query wins over the path: when both are present, the path only
@@ -182,8 +187,8 @@ private fun parseQuery(rawQuery: String?): PlaceRequest? {
  * Reads a "latitude,longitude" pair.
  *
  * @param allowAltitude whether a third number, the altitude, may follow the
- *   pair. Only the path of a `geo:` URI writes one (RFC 5870); a query or a
- *   shared text holding three numbers is not a point.
+ *   pair. Only the path of a `geo:` URI writes one (RFC 5870); a `q=`
+ *   holding three numbers is not a point.
  * @return the coordinates, or `null` if the text is not a plausible pair. A
  *   value outside the earth's bounds is refused rather than clamped: it betrays
  *   another convention, not a position.

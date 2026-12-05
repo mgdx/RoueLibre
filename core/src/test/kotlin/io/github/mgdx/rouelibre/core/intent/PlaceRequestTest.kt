@@ -188,8 +188,60 @@ class PlaceRequestTest {
     fun `a geo uri with an altitude is recognised in shared text`() {
         assertEquals(
             PlaceRequest.Point(lille),
-            findPlaceInText("On se retrouve ici geo:50.6371,3.0630;u=35 à midi"),
+            findPlaceInText("On se retrouve ici geo:50.6371,3.0630,20;u=35 à midi"),
         )
+    }
+
+    @Test
+    fun `three numbers in shared text give the pair they begin with`() {
+        // The text is searched for a pair, not parsed whole: what follows the
+        // pair is left aside, a third number as much as a sentence.
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("50.6371,3.0630,20"))
+    }
+
+    @Test
+    fun `any other path parameter is ignored`() {
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;foo=bar"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;u=35;crs=wgs84"))
+    }
+
+    @Test
+    fun `a reference system without a value is refused`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs="))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs"))
+    }
+
+    @Test
+    fun `two reference systems are refused whatever their order`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84;crs=epsg2154"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=epsg2154;crs=wgs84"))
+    }
+
+    @Test
+    fun `an escaped semicolon is not a parameter separator`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630%3Bu=35"))
+    }
+
+    @Test
+    fun `a semicolon in the label stays in the label`() {
+        assertEquals(
+            PlaceRequest.Point(lille, "Bar;Tabac"),
+            parsePlaceUri("geo:0,0?q=50.6371,3.0630(Bar;Tabac)"),
+        )
+    }
+
+    @Test
+    fun `three numbers in a web link query are a search`() {
+        assertEquals(
+            PlaceRequest.Search("50.6371,3.0630,20"),
+            parsePlaceUri("https://www.google.com/maps?q=50.6371,3.0630,20"),
+        )
+    }
+
+    @Test
+    fun `an address under another reference system is refused with it`() {
+        // The whole link is refused, query included (SPEC §7.8).
+        assertNull(parsePlaceUri("geo:0,0;crs=epsg2154?q=12+rue+Nationale"))
     }
 
     @Test
