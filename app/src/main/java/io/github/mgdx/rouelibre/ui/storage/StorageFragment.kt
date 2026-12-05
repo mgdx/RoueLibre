@@ -417,7 +417,7 @@ class StorageFragment : Fragment() {
 
         /**
          * Opens the screen and checks the manifest immediately (SPEC §7.8,
-         * §7.9), once per opening: a rotation does not check again, a screen
+         * §7.9, §15.1), once per opening: a rotation does not check again, a screen
          * brought back after the death of the process does (see
          * `OpeningCheck`). Opened any other way, the check stays a press —
          * unless the city has nothing installed, in which case opening the

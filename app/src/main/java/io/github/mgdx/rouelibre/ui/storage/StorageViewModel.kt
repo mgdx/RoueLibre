@@ -314,9 +314,9 @@ fun DataManifest.refusalFor(supportedFormatVersion: Int, servedNetwork: String?)
  * screen does not ask a second time. A press made before the store has
  * spoken spends it as well.
  *
- * **A screen opened to check** — from the welcome screen, the city choice or
- * for a place another application sent (SPEC §7.8, §7.9) — checks on that
- * same first inventory, whatever is installed. The rule lives with the model,
+ * **A screen opened to check** — from the welcome screen, the city choice,
+ * another city's offer accepted or a place another application sent (SPEC
+ * §7.8, §7.9, §15.1) — checks on that same first inventory, whatever is installed. The rule lives with the model,
  * which the system keeps across a rotation and loses with the process: a
  * rotation does not ask again, and a screen brought back after the process
  * died, its city half installed, is a new opening — it reads the manifest
