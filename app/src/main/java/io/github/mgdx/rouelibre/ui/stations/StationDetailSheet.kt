@@ -79,6 +79,8 @@ class StationDetailSheet : BottomSheetDialogFragment() {
         get() = (requireActivity().application as RoueLibreApplication).container
 
     private val viewModel: StationDetailViewModel by viewModels {
+        // Read once: the lambdas below outlive this sheet with the model.
+        val container = container
         StationDetailViewModel.Factory(
             stations = container.stationRepository.observeStations(),
             favouriteStationIds = container.preferences.favouriteStationIds,

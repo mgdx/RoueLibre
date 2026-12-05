@@ -53,6 +53,10 @@ class StorageFragment : Fragment() {
         get() = (requireActivity().application as RoueLibreApplication).container
 
     private val viewModel: StorageViewModel by viewModels {
+        // Read once, here: the lambdas below outlive this fragment with the
+        // model, and through the property they would ask a fragment the phone
+        // has turned over for its activity long after it lost it.
+        val container = container
         StorageViewModel.Factory(
             store = container.datasetStore,
             downloader = container.datasetDownloader,

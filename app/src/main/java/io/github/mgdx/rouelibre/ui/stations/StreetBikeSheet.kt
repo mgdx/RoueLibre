@@ -62,6 +62,8 @@ class StreetBikeSheet : BottomSheetDialogFragment() {
         get() = (requireActivity().application as RoueLibreApplication).container
 
     private val viewModel: StreetBikeViewModel by viewModels {
+        // Read once: the lambda below outlives this sheet with the model.
+        val container = container
         StreetBikeViewModel.Factory(
             streetBikes = container.stationRepository.observeStreetBikes(),
             fleet = container.fleetRepository.fleet,
