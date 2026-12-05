@@ -243,7 +243,7 @@ class PlaceRequestTest {
         assertNull(parsePlaceUri("geo:50.6371,3.0630;crs =epsg2154"))
         assertNull(parsePlaceUri("geo:50.6371,3.0630; crs=epsg2154"))
         assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs = wgs84"))
-        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs=wgs84 "))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs=wgs84 ;u=35"))
     }
 
     @Test
@@ -277,16 +277,52 @@ class PlaceRequestTest {
     }
 
     @Test
-    fun `a geo uri under another reference system in shared text falls back to its numbers`() {
-        // The URI itself is refused, but the text is then searched for a
-        // coordinate pair like any other, and finds the one the URI held.
-        // Pinned as it stands: the shared-text reading does not know the
-        // URI's reference system.
-        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=epsg2154"))
+    fun `a geo uri under another reference system in shared text is set aside whole`() {
+        // Its numbers, read again as a bare pair, would be taken for WGS 84
+        // when the link said otherwise (SPEC §7.8).
         assertEquals(
-            PlaceRequest.Point(lille),
+            PlaceRequest.Search("Rendez-vous ce soir"),
             findPlaceInText("Rendez-vous geo:50.6371,3.0630;crs=epsg2154 ce soir"),
         )
+        assertNull(findPlaceInText("geo:50.6371,3.0630;crs=epsg2154"))
+    }
+
+    @Test
+    fun `the query of a refused geo uri in shared text is not searched for`() {
+        assertNull(findPlaceInText("geo:0,0;crs=epsg2154?q=12+rue+Nationale"))
+        assertEquals(
+            PlaceRequest.Search("Ici :"),
+            findPlaceInText("Ici : geo:0,0;crs=epsg2154?q=12+rue+Nationale"),
+        )
+    }
+
+    @Test
+    fun `what the text says beside a refused geo uri is still read`() {
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 ou plutôt 50.6371, 3.0630"),
+        )
+        assertEquals(
+            PlaceRequest.Search("12 rue Nationale, Lille"),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 12 rue Nationale, Lille"),
+        )
+        // A readable URI after a refused one is still the place.
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 sinon geo:50.6371,3.0630"),
+        )
+    }
+
+    @Test
+    fun `a malformed escape in a reference system is refused without failing`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=%ZZ"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84%"))
+    }
+
+    @Test
+    fun `a plus in a path parameter is a plus, not a space`() {
+        // RFC 5870 keeps it literal; only a query reads it as a space.
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84+"))
     }
 
     @Test

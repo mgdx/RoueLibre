@@ -156,9 +156,10 @@ private fun parseGeoBody(body: String): PlaceRequest? {
     // Every "crs" is checked, not the last one: a link naming two systems
     // names one that is not WGS 84, whatever their order.
     val foreignSystem = path.split(';').drop(1).any { parameter ->
-        val name = decodeUriComponent(parameter.substringBefore('=')).trim()
+        val name = decodeUriComponent(parameter.substringBefore('='), plusIsSpace = false).trim()
         val value = decodeUriComponent(
             parameter.substringAfter('=', missingDelimiterValue = ""),
+            plusIsSpace = false,
         ).trim()
         name.equals("crs", ignoreCase = true) && !value.equals("wgs84", ignoreCase = true)
     }
@@ -235,7 +236,9 @@ private fun parametersOf(body: String): Map<String, String> {
  *
  * The business module does not know `Uri.decode`; it must stay compilable and
  * testable on the JVM (SPEC §14). A `+` means a space, as in an HTTP query —
- * that is how mapping applications write their addresses.
+ * that is how mapping applications write their addresses. The `;` parameters of
+ * a `geo:` path are not a query: RFC 5870 keeps their `+` literal, hence
+ * [plusIsSpace].
  *
  * **An escape carries a byte, not a character.** A run of them is gathered and
  * decoded as UTF-8 in one go, since that is the encoding a URI escapes in: "é"
@@ -245,7 +248,7 @@ private fun parametersOf(body: String): Map<String, String> {
  * from this one handing a station's name over to a navigation application
  * (SPEC §7.4).
  */
-private fun decodeUriComponent(value: String): String {
+private fun decodeUriComponent(value: String, plusIsSpace: Boolean = true): String {
     val decoded = StringBuilder(value.length)
     val escaped = mutableListOf<Byte>()
 
@@ -271,7 +274,7 @@ private fun decodeUriComponent(value: String): String {
 
             else -> {
                 flushEscapes()
-                decoded.append(if (character == '+') ' ' else character)
+                decoded.append(if (character == '+' && plusIsSpace) ' ' else character)
                 index++
             }
         }
@@ -288,6 +291,11 @@ private fun decodeUriComponent(value: String): String {
  * URI are picked out of the middle of a sentence; anything else is handed on as
  * it came, for the index to answer or not.
  *
+ * A pasted URI that cannot be read — `geo:50.6371,3.0630;crs=epsg2154`, say —
+ * is taken out of the text before the rest is read: neither its numbers nor its
+ * query are a place the sender gave in this application's terms. What the text
+ * says around it is still read as above.
+ *
  * Nothing here decides whether the text holds an address, nor cuts the sentence
  * down to one: the index alone knows the streets, and it is asked the question
  * in the terms of a finished text, then of a sentence (see
@@ -295,7 +303,8 @@ private fun decodeUriComponent(value: String): String {
  * which is what the screen has to say.
  *
  * @param text the shared text, as it came.
- * @return the place recognised, or `null` if the text is empty.
+ * @return the place recognised, or `null` if the text is empty or holds
+ *   nothing but URIs that cannot be read.
  */
 public fun findPlaceInText(text: String): PlaceRequest? {
     val trimmed = text.trim()
@@ -303,11 +312,16 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 
     // A URI pasted into the text is still a URI: recognising it avoids looking
     // up "geo:50.6371,3.0630" in the address index.
-    URI_IN_TEXT.find(trimmed)?.let { match ->
+    URI_IN_TEXT.findAll(trimmed).forEach { match ->
         parsePlaceUri(match.value)?.let { return it }
     }
+    // A URI that was refused is set aside whole: its numbers, read again as a
+    // bare pair, would be taken for WGS 84 when the link said otherwise, and
+    // its query is not an address the sender wrote (SPEC §7.8).
+    val rest = URI_IN_TEXT_WITH_SPACES.replace(trimmed, " ").trim()
+    if (rest.isEmpty()) return null
 
-    COORDINATES_IN_TEXT.find(trimmed)?.let { match ->
+    COORDINATES_IN_TEXT.find(rest)?.let { match ->
         val latitude = match.groupValues[1].toDoubleOrNull()
         val longitude = match.groupValues[2].toDoubleOrNull()
         if (latitude != null &&
@@ -319,11 +333,15 @@ public fun findPlaceInText(text: String): PlaceRequest? {
         }
     }
 
-    return PlaceRequest.Search(trimmed)
+    return PlaceRequest.Search(rest)
 }
 
 /** A `geo:` or `google.navigation:` URI sitting in the middle of a text. */
 private val URI_IN_TEXT = Regex("""(?:geo|google\.navigation):\S+""", RegexOption.IGNORE_CASE)
+
+/** The same, with the spaces around it, so that setting it aside leaves one. */
+private val URI_IN_TEXT_WITH_SPACES =
+    Regex("""\s*(?:geo|google\.navigation):\S+\s*""", RegexOption.IGNORE_CASE)
 
 /**
  * A pair of decimal coordinates inside a text.
