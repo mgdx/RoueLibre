@@ -113,6 +113,86 @@ class PlaceRequestTest {
     }
 
     @Test
+    fun `an altitude after the pair is ignored`() {
+        // RFC 5870 lets the path carry a third coordinate.
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630,20"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630,-4.5"))
+    }
+
+    @Test
+    fun `an uncertainty parameter is ignored`() {
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;u=35"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630,20;u=35"))
+    }
+
+    @Test
+    fun `the wgs84 reference system is accepted, whatever its case`() {
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs=wgs84"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;CRS=WGS84;u=35"))
+        assertEquals(
+            PlaceRequest.Point(lille),
+            parsePlaceUri("geo:50.6371,3.0630,20;crs=wgs84;u=35"),
+        )
+    }
+
+    @Test
+    fun `another reference system is refused`() {
+        // The same numbers would name another place.
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=epsg2154"))
+        assertNull(parsePlaceUri("geo:0,0;crs=epsg2154?q=50.6371,3.0630"))
+    }
+
+    @Test
+    fun `path parameters combine with the query`() {
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;u=35?z=17"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630,20?z=17"))
+        assertEquals(
+            PlaceRequest.Point(lille),
+            parsePlaceUri("geo:50.6371,3.0630;crs=wgs84;u=35?z=17"),
+        )
+        assertEquals(
+            PlaceRequest.Point(lille, "Grand-Place"),
+            parsePlaceUri("geo:0,0;u=35?q=50.6371,3.0630(Grand-Place)"),
+        )
+        assertEquals(
+            PlaceRequest.Search("12 rue Nationale Lille"),
+            parsePlaceUri("geo:0,0,0?q=12+rue+Nationale+Lille"),
+        )
+    }
+
+    @Test
+    fun `an altitude or a parameter does not save an unreadable point`() {
+        assertNull(parsePlaceUri("geo:999,999,20"))
+        assertNull(parsePlaceUri("geo:abc,def;u=35"))
+        assertNull(parsePlaceUri("geo:-91.5,181.7;crs=wgs84"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630,abc"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630,20,7"))
+        assertNull(parsePlaceUri("geo:0,0,0"))
+    }
+
+    @Test
+    fun `three numbers outside the path of a geo uri are not a point`() {
+        // Only RFC 5870's path writes an altitude; a query holding three
+        // numbers is something else, and stays a search.
+        assertEquals(
+            PlaceRequest.Search("50.6371,3.0630,20"),
+            parsePlaceUri("geo:0,0?q=50.6371,3.0630,20"),
+        )
+        assertEquals(
+            PlaceRequest.Search("50.6371,3.0630,20"),
+            parsePlaceUri("google.navigation:q=50.6371,3.0630,20"),
+        )
+    }
+
+    @Test
+    fun `a geo uri with an altitude is recognised in shared text`() {
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("On se retrouve ici geo:50.6371,3.0630;u=35 à midi"),
+        )
+    }
+
+    @Test
     fun `a web map link is recognised when the place appears in it`() {
         // These links only reach the application if the user allows it in the
         // system settings (SPEC §7.8).

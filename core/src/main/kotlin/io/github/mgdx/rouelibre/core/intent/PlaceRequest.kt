@@ -60,6 +60,7 @@ public sealed interface PlaceRequest {
  * ```
  * geo:50.6371,3.0630
  * geo:50.6371,3.0630?z=17
+ * geo:50.6371,3.0630,20;crs=wgs84;u=35
  * geo:0,0?q=50.6371,3.0630
  * geo:0,0?q=50.6371,3.0630(Grand-Place)
  * geo:0,0?q=12+rue+Nationale+Lille
@@ -130,14 +131,31 @@ private val AT_COORDINATES = Regex("""@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)""")
 private val OSM_HASH_COORDINATES =
     Regex("""#map=[\d.]+/(-?\d{1,3}\.\d+)/(-?\d{1,3}\.\d+)""")
 
+/**
+ * Reads the body of a `geo:` URI, as RFC 5870 writes it.
+ *
+ * Its path may carry an altitude after the two coordinates
+ * (`geo:50.6371,3.0630,20`) and parameters after a semicolon
+ * (`geo:50.6371,3.0630;u=35`, `geo:50.6371,3.0630;crs=wgs84`). Neither says
+ * where to go any more than the pair does: the altitude and the uncertainty
+ * are ignored. A reference system other than WGS 84 is refused, though — the
+ * same numbers would name another place.
+ */
 private fun parseGeoBody(body: String): PlaceRequest? {
     val path = body.substringBefore('?')
+    val coordinates = path.substringBefore(';')
+    val pathParameters = path.substringAfter(';', missingDelimiterValue = "")
+        .split(';')
+        .filter { it.isNotEmpty() }
+        .associate { it.substringBefore('=').lowercase() to it.substringAfter('=', "") }
+    val crs = pathParameters["crs"]
+    if (crs != null && !crs.equals("wgs84", ignoreCase = true)) return null
     val parameters = parametersOf(body)
 
     // The query wins over the path: when both are present, the path only
     // carries the conventional "0,0".
     parseQuery(parameters["q"])?.let { return it }
-    return parseCoordinates(path)?.let { PlaceRequest.Point(it) }
+    return parseCoordinates(coordinates, allowAltitude = true)?.let { PlaceRequest.Point(it) }
 }
 
 /**
@@ -163,13 +181,20 @@ private fun parseQuery(rawQuery: String?): PlaceRequest? {
 /**
  * Reads a "latitude,longitude" pair.
  *
+ * @param allowAltitude whether a third number, the altitude, may follow the
+ *   pair. Only the path of a `geo:` URI writes one (RFC 5870); a query or a
+ *   shared text holding three numbers is not a point.
  * @return the coordinates, or `null` if the text is not a plausible pair. A
  *   value outside the earth's bounds is refused rather than clamped: it betrays
  *   another convention, not a position.
  */
-private fun parseCoordinates(text: String): Coordinates? {
+private fun parseCoordinates(text: String, allowAltitude: Boolean = false): Coordinates? {
     val parts = text.split(',')
-    if (parts.size != 2) return null
+    when (parts.size) {
+        2 -> Unit
+        3 -> if (!allowAltitude || parts[2].trim().toDoubleOrNull() == null) return null
+        else -> return null
+    }
     val latitude = parts[0].trim().toDoubleOrNull() ?: return null
     val longitude = parts[1].trim().toDoubleOrNull() ?: return null
     if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
