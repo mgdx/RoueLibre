@@ -154,6 +154,7 @@ class DatasetDownloader(
         onProgress: (DownloadProgress) -> Unit = {},
     ): Outcome<List<File>> = withContext(ioDispatcher) {
         workDirectory.mkdirs()
+        discardForeignPartials(dataset, workDirectory)
         val received = mutableListOf<File>()
         for (file in dataset.files) {
             coroutineContext.ensureActive()
@@ -165,6 +166,32 @@ class DatasetDownloader(
         Outcome.Success(received)
     }
 
+    /**
+     * Deletes the partial files in [workDirectory] that begin none of the
+     * files of [dataset].
+     *
+     * The working directory is one per kind of set, shared by every city:
+     * `tiles.mbtiles` and `addresses.sqlite` are the names of every city's
+     * files, and a routing tile such as `E0_N45.rd5` is shared by every city
+     * of its square. A partial named after the file alone was resumed for
+     * whichever city came next — the beginning of Paris's map completed with
+     * the end of Châtellerault's, refused by the digest at the end of the
+     * transfer. A partial is therefore named after the digest of the file it
+     * begins (see [partialNameOf]), and any other one is the leftover of
+     * another city's or another release's transfer, which nothing will ever
+     * resume.
+     */
+    private fun discardForeignPartials(dataset: ManifestDataset, workDirectory: File) {
+        val expected = dataset.files.mapTo(HashSet(), ::partialNameOf)
+        workDirectory.listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(PARTIAL_SUFFIX) && it.name !in expected }
+            .forEach { it.delete() }
+    }
+
+    /** The name of the partial file that begins [file], and only it. */
+    private fun partialNameOf(file: ManifestFile): String =
+        "${file.name}.${file.sha256.lowercase()}$PARTIAL_SUFFIX"
+
     private fun downloadFile(
         file: ManifestFile,
         workDirectory: File,
@@ -175,7 +202,9 @@ class DatasetDownloader(
             ?: return Outcome.Failure(
                 DataError.MalformedResponse("unusable file name: ${file.name}"),
             )
-        val partial = File(complete.path + PARTIAL_SUFFIX)
+        // Beside the complete file, so in the same directory: the name has
+        // already been checked to stay inside it, and the digest is hexadecimal.
+        val partial = File(complete.parentFile, partialNameOf(file))
         val alreadyReceived = if (partial.isFile) partial.length() else 0L
 
         // A partial file larger than what is announced is not a resumable one:

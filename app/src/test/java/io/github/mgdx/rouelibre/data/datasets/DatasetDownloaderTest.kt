@@ -146,7 +146,7 @@ class DatasetDownloaderTest {
         // A cut after thirty megabytes must not force starting over: the next
         // request asks for the remainder.
         val alreadyReceived = 120_000
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(
+        partialOf(sha256Of(content)).writeBytes(
             content.copyOfRange(0, alreadyReceived),
         )
         server.enqueue(
@@ -176,7 +176,7 @@ class DatasetDownloaderTest {
         // The process killed between the last byte and the renaming: asked
         // for `bytes=<size>-`, the host answers 416, and it used to answer it
         // at every press, for good.
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(content)
+        partialOf(sha256Of(content)).writeBytes(content)
         server.enqueue(MockResponse.Builder().code(416).build())
 
         val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
@@ -190,7 +190,7 @@ class DatasetDownloaderTest {
 
     @Test
     fun `a partial file already complete and wrong is thrown away and fetched again`() = runTest {
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(ByteArray(content.size))
+        partialOf(sha256Of(content)).writeBytes(ByteArray(content.size))
         server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
 
         val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
@@ -203,7 +203,7 @@ class DatasetDownloaderTest {
 
     @Test
     fun `a resumption refused in 416 starts again from the first byte`() = runTest {
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, 120_000))
         server.enqueue(MockResponse.Builder().code(416).build())
         server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
 
@@ -218,7 +218,7 @@ class DatasetDownloaderTest {
 
     @Test
     fun `a 416 never leaves a partial file that would be refused again`() = runTest {
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, 120_000))
         server.enqueue(MockResponse.Builder().code(416).build())
         server.enqueue(MockResponse.Builder().code(416).build())
 
@@ -226,6 +226,51 @@ class DatasetDownloaderTest {
 
         assertEquals(DataError.ServerRefused(416), (outcome as? Outcome.Failure)?.error)
         assertTrue("the partial file must be gone", partialFiles().isEmpty())
+    }
+
+    @Test
+    fun `the partial file another city left is not resumed for this one`() = runTest {
+        // Paris given up a second into its map, then Châtellerault installed:
+        // both call their map `tiles.mbtiles`, and the beginning of the first
+        // used to be completed with the end of the second, refused by the
+        // digest once the whole remainder had come down.
+        val otherCity = ByteArray(120_000) { 7 }
+        File(workDirectory, "$FILE_NAME.partial").writeBytes(otherCity)
+        partialOf(sha256Of(otherCity + ByteArray(80_000))).writeBytes(otherCity)
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(sha256Of(content), sha256Of(files.first().readBytes()))
+        assertEquals(null, server.takeRequest().headers["Range"])
+        assertTrue("another city's leftover must be gone", partialFiles().isEmpty())
+    }
+
+    @Test
+    fun `the partial file of the same file is resumed beside another city's`() = runTest {
+        val alreadyReceived = 120_000
+        partialOf(sha256Of(ByteArray(content.size))).writeBytes(ByteArray(50_000))
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, alreadyReceived))
+        server.enqueue(
+            MockResponse.Builder()
+                .code(206)
+                .addHeader(
+                    "Content-Range",
+                    "bytes $alreadyReceived-${content.size - 1}/${content.size}",
+                )
+                .body(okio.Buffer().write(content.copyOfRange(alreadyReceived, content.size)))
+                .build(),
+        )
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(sha256Of(content), sha256Of(files.first().readBytes()))
+        assertEquals("bytes=$alreadyReceived-", server.takeRequest().headers["Range"])
+        assertTrue("another city's leftover must be gone", partialFiles().isEmpty())
     }
 
     @Test
@@ -271,7 +316,7 @@ class DatasetDownloaderTest {
     fun `a resumption whose range starts elsewhere is refused`() = runTest {
         // Appended at the wrong offset, the bytes would make a file only the
         // digest would catch — after the whole remainder had come down.
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, 120_000))
         server.enqueue(
             MockResponse.Builder()
                 .code(206)
@@ -310,7 +355,7 @@ class DatasetDownloaderTest {
             }
         }.join()
 
-        val partial = File(workDirectory, "$FILE_NAME.partial")
+        val partial = partialOf(sha256Of(content))
         val kept = partial.length()
         assertTrue("nothing was kept of the transfer", kept > 0)
         assertTrue("the transfer ran to its end anyway", kept < content.size)
@@ -336,7 +381,7 @@ class DatasetDownloaderTest {
     fun `starts over if the server ignores the resumption`() = runTest {
         // A server answering 200 returns the whole file: appending it to what
         // we already had would produce a corrupted file.
-        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, 120_000))
         server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
 
         val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
@@ -466,6 +511,9 @@ class DatasetDownloaderTest {
             ),
         ),
     )
+
+    /** Where the transfer of the file whose digest is [sha256] keeps its partial file. */
+    private fun partialOf(sha256: String) = File(workDirectory, "$FILE_NAME.$sha256.partial")
 
     private fun partialFiles() =
         workDirectory.listFiles().orEmpty().filter { it.name.endsWith(".partial") }
