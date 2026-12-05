@@ -143,6 +143,12 @@ private val OSM_HASH_COORDINATES =
  * with it, query included (`geo:0,0;crs=x?q=12+rue+Nationale` reads as
  * nothing): the same numbers would name another place, and a sender writing in
  * another system is not one whose query can be trusted to be in this one.
+ * The name and value of a parameter are percent-decoded and trimmed before
+ * they are compared, so `;crs=wgs%384` is WGS 84 and `; cr%73 =epsg2154` is
+ * not.
+ *
+ * Only what follows a `?` is a query: a `&q=` written in the path is part of a
+ * parameter, not a destination.
  */
 private fun parseGeoBody(body: String): PlaceRequest? {
     val path = body.substringBefore('?')
@@ -150,12 +156,14 @@ private fun parseGeoBody(body: String): PlaceRequest? {
     // Every "crs" is checked, not the last one: a link naming two systems
     // names one that is not WGS 84, whatever their order.
     val foreignSystem = path.split(';').drop(1).any { parameter ->
-        val value = parameter.substringAfter('=', missingDelimiterValue = "")
-        parameter.substringBefore('=').equals("crs", ignoreCase = true) &&
-            !value.equals("wgs84", ignoreCase = true)
+        val name = decodeUriComponent(parameter.substringBefore('=')).trim()
+        val value = decodeUriComponent(
+            parameter.substringAfter('=', missingDelimiterValue = ""),
+        ).trim()
+        name.equals("crs", ignoreCase = true) && !value.equals("wgs84", ignoreCase = true)
     }
     if (foreignSystem) return null
-    val parameters = parametersOf(body)
+    val parameters = if ('?' in body) parametersOf(body) else emptyMap()
 
     // The query wins over the path: when both are present, the path only
     // carries the conventional "0,0".
