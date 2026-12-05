@@ -153,17 +153,7 @@ private val OSM_HASH_COORDINATES =
 private fun parseGeoBody(body: String): PlaceRequest? {
     val path = body.substringBefore('?')
     val coordinates = path.substringBefore(';')
-    // Every "crs" is checked, not the last one: a link naming two systems
-    // names one that is not WGS 84, whatever their order.
-    val foreignSystem = path.split(';').drop(1).any { parameter ->
-        val name = decodeUriComponent(parameter.substringBefore('='), plusIsSpace = false).trim()
-        val value = decodeUriComponent(
-            parameter.substringAfter('=', missingDelimiterValue = ""),
-            plusIsSpace = false,
-        ).trim()
-        name.equals("crs", ignoreCase = true) && !value.equals("wgs84", ignoreCase = true)
-    }
-    if (foreignSystem) return null
+    if (namesForeignSystem(path)) return null
     val parameters = if ('?' in body) parametersOf(body) else emptyMap()
 
     // The query wins over the path: when both are present, the path only
@@ -171,6 +161,27 @@ private fun parseGeoBody(body: String): PlaceRequest? {
     parseQuery(parameters["q"])?.let { return it }
     return parseCoordinates(coordinates, allowAltitude = true)?.let { PlaceRequest.Point(it) }
 }
+
+/**
+ * Whether the path of a `geo:` URI names a reference system other than WGS 84,
+ * or a `crs` without a value.
+ *
+ * Every `crs` is checked, not the last one: a link naming two systems names one
+ * that is not WGS 84, whatever their order.
+ */
+private fun namesForeignSystem(path: String): Boolean = path.split(';').drop(1).any { parameter ->
+    val name = decodeUriComponent(parameter.substringBefore('='), plusIsSpace = false).trim()
+    val value = decodeUriComponent(
+        parameter.substringAfter('=', missingDelimiterValue = ""),
+        plusIsSpace = false,
+    ).trim()
+    name.equals("crs", ignoreCase = true) && !value.equals("wgs84", ignoreCase = true)
+}
+
+/** Whether [uri] is a `geo:` URI refused for its reference system. */
+private fun isGeoUnderForeignSystem(uri: String): Boolean =
+    uri.substringBefore(':', missingDelimiterValue = "").equals("geo", ignoreCase = true) &&
+        namesForeignSystem(uri.substringAfter(':').substringBefore('?'))
 
 /**
  * Parses the value of a `q` parameter.
@@ -262,7 +273,11 @@ private fun decodeUriComponent(value: String, plusIsSpace: Boolean = true): Stri
     while (index < value.length) {
         val character = value[index]
         val code = if (character == '%' && index + 2 < value.length) {
-            value.substring(index + 1, index + 3).toIntOrNull(radix = 16)
+            // Two hexadecimal digits and nothing else: toIntOrNull alone would
+            // take "%-1" or "%+1" for an escape, a sign being a number to it.
+            value.substring(index + 1, index + 3)
+                .takeIf { digits -> digits.all { it in HEX_DIGITS } }
+                ?.toInt(radix = 16)
         } else {
             null
         }
@@ -283,6 +298,8 @@ private fun decodeUriComponent(value: String, plusIsSpace: Boolean = true): Stri
     return decoded.toString()
 }
 
+private const val HEX_DIGITS = "0123456789abcdefABCDEF"
+
 /**
  * Looks for a place inside shared text (SPEC §7.8).
  *
@@ -291,10 +308,15 @@ private fun decodeUriComponent(value: String, plusIsSpace: Boolean = true): Stri
  * URI are picked out of the middle of a sentence; anything else is handed on as
  * it came, for the index to answer or not.
  *
- * A pasted URI that cannot be read — `geo:50.6371,3.0630;crs=epsg2154`, say —
- * is taken out of the text before the rest is read: neither its numbers nor its
- * query are a place the sender gave in this application's terms. What the text
- * says around it is still read as above.
+ * The punctuation a sentence closes a URI with — `geo:50.6371,3.0630.`,
+ * `(geo:…)`, `<geo:…>` — is not part of it, and is left out before it is read.
+ *
+ * A `geo:` URI refused **for its reference system** — a `crs` other than
+ * `wgs84`, or one without a value — is taken out of the text before the rest
+ * is read: neither its numbers nor its query are a place given in WGS 84. That
+ * case alone: any other URI that cannot be read stays in the text, which is
+ * read around it as above. What the text says beside the URI taken out is still
+ * read too.
  *
  * Nothing here decides whether the text holds an address, nor cuts the sentence
  * down to one: the index alone knows the streets, and it is asked the question
@@ -304,7 +326,7 @@ private fun decodeUriComponent(value: String, plusIsSpace: Boolean = true): Stri
  *
  * @param text the shared text, as it came.
  * @return the place recognised, or `null` if the text is empty or holds
- *   nothing but URIs that cannot be read.
+ *   nothing but `geo:` URIs refused for their reference system.
  */
 public fun findPlaceInText(text: String): PlaceRequest? {
     val trimmed = text.trim()
@@ -312,13 +334,21 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 
     // A URI pasted into the text is still a URI: recognising it avoids looking
     // up "geo:50.6371,3.0630" in the address index.
-    URI_IN_TEXT.findAll(trimmed).forEach { match ->
-        parsePlaceUri(match.value)?.let { return it }
+    val uris = URI_IN_TEXT.findAll(trimmed).map { it.value.trimEnd(*CLOSING_PUNCTUATION) }.toList()
+    uris.forEach { uri -> parsePlaceUri(uri)?.let { return it } }
+
+    // A link refused for its reference system is set aside whole: its numbers,
+    // read again as a bare pair, would be taken for WGS 84 when the link said
+    // otherwise (SPEC §7.8). Spaces left doubled are made single again; line
+    // breaks are kept.
+    val foreign = uris.filter(::isGeoUnderForeignSystem)
+    val rest = if (foreign.isEmpty()) {
+        trimmed
+    } else {
+        foreign.fold(trimmed) { remaining, uri -> remaining.replace(uri, "") }
+            .replace(DOUBLED_SPACES, " ")
+            .trim()
     }
-    // A URI that was refused is set aside whole: its numbers, read again as a
-    // bare pair, would be taken for WGS 84 when the link said otherwise, and
-    // its query is not an address the sender wrote (SPEC §7.8).
-    val rest = URI_IN_TEXT_WITH_SPACES.replace(trimmed, " ").trim()
     if (rest.isEmpty()) return null
 
     COORDINATES_IN_TEXT.find(rest)?.let { match ->
@@ -339,9 +369,12 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 /** A `geo:` or `google.navigation:` URI sitting in the middle of a text. */
 private val URI_IN_TEXT = Regex("""(?:geo|google\.navigation):\S+""", RegexOption.IGNORE_CASE)
 
-/** The same, with the spaces around it, so that setting it aside leaves one. */
-private val URI_IN_TEXT_WITH_SPACES =
-    Regex("""\s*(?:geo|google\.navigation):\S+\s*""", RegexOption.IGNORE_CASE)
+/** What a sentence closes a URI with, and is not part of it. */
+private val CLOSING_PUNCTUATION =
+    charArrayOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '>', '»', '"', '\'', '”', '’', '›')
+
+/** A run of spaces or tabs, line breaks left out. */
+private val DOUBLED_SPACES = Regex("""[ \t]{2,}""")
 
 /**
  * A pair of decimal coordinates inside a text.

@@ -314,6 +314,56 @@ class PlaceRequestTest {
     }
 
     @Test
+    fun `the punctuation closing a geo uri in shared text is not part of it`() {
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("Rendez-vous ici : geo:50.6371,3.0630."),
+        )
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici (geo:50.6371,3.0630)"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici <geo:50.6371,3.0630>"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici geo:50.6371,3.0630, à midi"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("« geo:50.6371,3.0630 »"))
+        assertEquals(
+            PlaceRequest.Point(lille, "Grand-Place"),
+            findPlaceInText("Ici : geo:0,0?q=50.6371,3.0630(Grand-Place)."),
+        )
+    }
+
+    @Test
+    fun `an unreadable link other than a foreign system stays in the text`() {
+        // Only a link refused for its reference system is taken out; any
+        // other is read around as it always was.
+        assertEquals(PlaceRequest.Search("geo:999,999"), findPlaceInText("geo:999,999"))
+        assertEquals(
+            PlaceRequest.Search("Voir geo:abc,def rue Nationale"),
+            findPlaceInText("Voir geo:abc,def rue Nationale"),
+        )
+        assertEquals(
+            PlaceRequest.Search("google.navigation:mode=b"),
+            findPlaceInText("google.navigation:mode=b"),
+        )
+    }
+
+    @Test
+    fun `taking links out leaves single spaces and keeps line breaks`() {
+        assertEquals(
+            PlaceRequest.Search("A B"),
+            findPlaceInText("A geo:1.5,2.5;crs=epsg2154 geo:3.5,4.5;crs=epsg2154 B"),
+        )
+        assertEquals(
+            PlaceRequest.Search("A\n\nB"),
+            findPlaceInText("A\ngeo:1.5,2.5;crs=epsg2154\nB"),
+        )
+    }
+
+    @Test
+    fun `a percent sign before a signed number is not an escape`() {
+        assertEquals(PlaceRequest.Search("a%-1b"), parsePlaceUri("geo:0,0?q=a%-1b"))
+        // "%+1" is no escape either: the sign stays a plus, read as a space.
+        assertEquals(PlaceRequest.Search("a% 1b"), parsePlaceUri("geo:0,0?q=a%+1b"))
+    }
+
+    @Test
     fun `a malformed escape in a reference system is refused without failing`() {
         assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=%ZZ"))
         assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84%"))
