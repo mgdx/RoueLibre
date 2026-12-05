@@ -1,13 +1,17 @@
 package io.github.mgdx.rouelibre.data.datasets
 
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+
 /**
  * Deletes a city's data, in the order the transfer requires (SPEC §11.9).
  *
  * Deleting the city in service while its sets were coming down used to erase
  * its directory under the transfer, which went on to install the next set into
  * it: the city came back with one set, and the partial file stayed. The
- * transfer is now abandoned first, and nothing starts again before the city
- * has been erased and taken out of service — see [DatasetTransfer.abandonWhile].
+ * transfer is now abandoned first, then the city erased, taken out of service
+ * and its partial files deleted, and nothing starts again before the end — see
+ * [DatasetTransfer.abandonWhile].
  *
  * The partial files go with it, since nothing says which city they began for
  * and a map given up halfway weighs as much as the space being reclaimed —
@@ -27,9 +31,19 @@ class CityDeletion(
     private val stopServing: suspend () -> Unit,
 ) {
 
-    /** Deletes city [id]'s data, and takes it out of service if it was in. */
-    suspend fun delete(id: String) {
-        if (transfer.whileIdle(discardLeftovers = true) { deleteAndStopServing(id) }) return
+    /**
+     * Deletes city [id]'s data, takes it out of service if it was in, then
+     * deletes the partial files.
+     *
+     * Not cancellable by its caller: it may wait seconds for a transfer to
+     * stop, and a screen rotated or left meanwhile would otherwise cut it
+     * halfway — the transfer abandoned and the city kept, or the city erased
+     * and left in service with no data.
+     */
+    suspend fun delete(id: String): Unit = withContext(NonCancellable) {
+        if (transfer.whileIdle(discardLeftovers = true) { deleteAndStopServing(id) }) {
+            return@withContext
+        }
         if (isInService(id)) {
             transfer.abandonWhile(discardLeftovers = true) { deleteAndStopServing(id) }
         } else {

@@ -534,10 +534,9 @@ class CityFragment : Fragment() {
     private fun delete(cityId: String, displayName: String) {
         viewLifecycleOwner.lifecycleScope.launch {
             // The transfer abandoned first if the city is in service, then the
-            // data and the partial downloads, then the city out of service.
+            // data, the city out of service, then the partial downloads. Not
+            // cut by leaving this screen: only what follows is.
             container.deleteCity(cityId)
-            // What the rider answered about this network goes with its data.
-            container.preferences.forgetBikesPastCapacity(cityId)
             showMessage(getString(R.string.city_deleted, displayName))
             catalogue?.let { publish(it) }
         }

@@ -309,6 +309,10 @@ class DatasetTransfer(
             // ran now would run for the city about to change.
             job?.cancel()
             job = null
+            // A press queued behind the lock and cancelled there never reaches
+            // its own end: the exemption it carried would outlive it, and let
+            // the next transfer onto a billed connection without asking.
+            gate.transferEnded()
             mutableState.value = TransferState()
             try {
                 block()
@@ -331,7 +335,8 @@ class DatasetTransfer(
      * @return whether [block] ran.
      */
     suspend fun whileIdle(discardLeftovers: Boolean = false, block: suspend () -> Unit): Boolean {
-        if (!lock.tryLock()) return false
+        // A transfer just started may not have reached the lock yet.
+        if (isUnderWay || !lock.tryLock()) return false
         try {
             block()
             if (discardLeftovers) deleteWorkDirectory()

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -225,7 +226,15 @@ class DatasetTransferTest {
             assertEquals("started beside the one stopping", listOf(DatasetKind.Tiles), requested)
             assertTrue(slow.state.value.isRunning)
 
+            // The first one ends while the second waits on its first bytes, its
+            // watch on billing running: an exemption spent by the first one's
+            // end would stop it here.
             unwinding.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(listOf(DatasetKind.Tiles, DatasetKind.Tiles), requested)
+            assertTrue("the exemption was spent by the transfer stopped", slow.mayRun(true, true))
+            assertTrue(slow.state.value.isRunning)
+
             bytesArrive.complete(Unit)
             advanceUntilIdle()
 
@@ -233,7 +242,43 @@ class DatasetTransferTest {
             // Still metered: only the exemption, kept for it, let it run.
             assertEquals(DatasetKind.entries, installed)
             assertFalse(slow.state.value.isRunning)
+            assertFalse("the exemption outlived its transfer", slow.mayRun(true, true))
         }
+
+    @Test
+    fun `abandoning spends the exemption of a press that never ran`() = runTest(dispatcher) {
+        pressDownload(slow)
+        billingStarts()
+        slow.exemptOneTransfer()
+        pressDownload(slow)
+
+        application.launch { slow.abandon() }
+        advanceUntilIdle()
+        unwinding.complete(Unit)
+        advanceUntilIdle()
+
+        assertFalse("the next transfer would run billed unasked", slow.mayRun(true, true))
+    }
+
+    @Test
+    fun `a transfer that ends within its own launch is not left running`() = runTest(dispatcher) {
+        // The application's dispatcher is the immediate main one: a transfer
+        // with nothing to fetch ends inside launch(), before it could be
+        // recorded as the last one started unless it is started afterwards.
+        val immediate = DatasetTransfer(
+            scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher(testScheduler)),
+            download = { _, _, _ -> Outcome.Success(emptyList()) },
+            install = { _, _, _ -> error("nothing to install") },
+            workDirectory = downloads,
+            connectionCost = connection,
+            unmeteredOnly = unmeteredOnly,
+            ioDispatcher = dispatcher,
+        )
+
+        immediate.start(manifest.copy(datasets = emptyList()), DatasetKind.entries)
+
+        assertFalse(immediate.state.value.isRunning)
+    }
 
     @Test
     fun `abandoning returns only once every transfer has stopped`() = runTest(dispatcher) {
@@ -361,6 +406,45 @@ class DatasetTransferTest {
             assertEquals(null, inService)
             assertTrue(installed.isEmpty())
         }
+
+    @Test
+    fun `deleting the city in service with nothing running takes everything`() =
+        runTest(dispatcher) {
+            val city = File(cacheRoot, "datasets/paris").apply { mkdirs() }
+            val partial = partialIn(downloads)
+            var inService: String? = "paris"
+
+            deletion(transfer, { inService }, { inService = null }) {
+                File(cacheRoot, "datasets/$it").deleteRecursively()
+            }.delete("paris")
+
+            assertFalse(city.exists())
+            assertEquals(null, inService)
+            assertFalse("the partial file stayed", partial.exists())
+        }
+
+    @Test
+    fun `a screen left during the deletion does not cut it short`() = runTest(dispatcher) {
+        val city = File(cacheRoot, "datasets/paris").apply { mkdirs() }
+        val partial = partialIn(downloads)
+        var inService: String? = "paris"
+        pressDownload(slow)
+        screen.launch {
+            deletion(slow, { inService }, { inService = null }) {
+                File(cacheRoot, "datasets/$it").deleteRecursively()
+            }.delete("paris")
+        }
+        advanceUntilIdle()
+
+        // A rotation, while the deletion waits for the transfer to stop.
+        screen.cancel()
+        unwinding.complete(Unit)
+        advanceUntilIdle()
+
+        assertFalse("the city stayed", city.exists())
+        assertEquals("the city stayed in service", null, inService)
+        assertFalse("the partial file stayed", partial.exists())
+    }
 
     @Test
     fun `deleting another city leaves the transfer and its partial file alone`() =

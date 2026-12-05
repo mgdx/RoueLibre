@@ -40,8 +40,10 @@ import io.github.mgdx.rouelibre.data.network.roueLibreHttpClient
 import io.github.mgdx.rouelibre.data.routing.OfflineRouter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -144,14 +146,19 @@ class AppContainer(private val context: Context) {
     /**
      * Deletes all of city [id]'s data, its partial downloads with it, and
      * takes it out of service if it was in — see [CityDeletion].
+     *
+     * Not cancellable by the screen that asks for it: it may wait for a
+     * transfer to stop, and must not be cut halfway by a rotation.
      */
-    suspend fun deleteCity(id: String) {
+    suspend fun deleteCity(id: String): Unit = withContext(NonCancellable) {
         CityDeletion(
             transfer = datasetTransfer,
             isInService = { preferences.activeCityId() == it },
             deleteData = { datasetStore.deleteCity(it) },
             stopServing = { serve(null) },
         ).delete(id)
+        // What the rider answered about this network goes with its data.
+        preferences.forgetBikesPastCapacity(id)
     }
 
     /** Puts city [id] into service; only ever with the transfer's lock held. */
