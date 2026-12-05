@@ -50,7 +50,7 @@ but the live availability of the bikes runs on your phone.
 
 ## Features
 
-- 🚲 **365 bike-share networks in 39 countries**, 71,474 stations, from Vélib'
+- 🚲 **365 bike-share networks in 39 countries**, 71,642 stations, from Vélib'
   to Auch's ten, by way of New York, Montréal, Prague, Barcelona, Dubai, Buenos
   Aires and Pristina. No city is a default: the application proposes the one
   matching your position, measured on where its stations actually are, and you

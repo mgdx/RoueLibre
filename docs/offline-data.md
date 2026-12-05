@@ -8,7 +8,7 @@ generation is entirely scripted and versioned in [`tools/`](../tools/README.md):
 tools/generate_all.sh
 ```
 
-**All 365 networks served have their data produced: 14.2 GB in all**,
+**All 365 networks served have their data produced: 14.3 GB in all**,
 median 11.0 MB a city. Sizes actually obtained, under the same rules for all:
 
 | Network | Stations | Area | Base map | Routing | Addresses | Total |
