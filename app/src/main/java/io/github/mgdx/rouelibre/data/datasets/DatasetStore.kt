@@ -148,7 +148,7 @@ class DatasetStore(
      * Including that of the city in service: somebody who moves house must be
      * able to reclaim the space without having to pick another city first.
      * The partial files the downloads left go with it, unless a transfer is
-     * running: nothing says which city they began for, and a map given up
+     * running or still stopping: nothing says which city they began for, and a map given up
      * halfway weighs as much as the space being reclaimed.
      */
     suspend fun deleteCity(id: String) {

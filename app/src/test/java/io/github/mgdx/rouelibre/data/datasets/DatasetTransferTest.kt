@@ -218,30 +218,80 @@ class DatasetTransferTest {
     }
 
     @Test
+    fun `a change of city during the wait returns only once the last transfer has ended`() =
+        runTest(dispatcher) {
+            // The transfer waiting for its predecessor, cancelled by a change
+            // of city: abandon() promises that nothing is still writing when it
+            // returns, and the predecessor still was.
+            val unwinding = CompletableDeferred<Unit>()
+            var writing = 0
+            val slow = transferWith { dataset ->
+                writing++
+                try {
+                    bytesArrive.await()
+                    Outcome.Success(listOf(File(dataset.kind.id)))
+                } finally {
+                    withContext(NonCancellable) { unwinding.await() }
+                    writing--
+                }
+            }
+            screen.launch { slow.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+            connection.meteredNow.value = true
+            advanceUntilIdle()
+            slow.exemptOneTransfer()
+            screen.launch { slow.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+
+            val abandoned = application.launch { slow.abandon() }
+            advanceUntilIdle()
+            assertFalse("returned while the first one wrote", abandoned.isCompleted)
+
+            unwinding.complete(Unit)
+            advanceUntilIdle()
+            assertTrue(abandoned.isCompleted)
+            assertEquals(0, writing)
+        }
+
+    @Test
     fun `the leftovers of the downloads are discarded when nothing is running`() =
         runTest(dispatcher) {
-            val directory = Files.createTempDirectory("downloads").toFile()
+            val root = Files.createTempDirectory("cache").toFile()
             try {
-                val leftover = File(directory, "tiles/${"a".repeat(64)}.partial")
-                leftover.parentFile?.mkdirs()
-                leftover.writeBytes(ByteArray(10))
+                val directory = File(root, "downloads")
+                val leftover = partialIn(directory)
                 val idle = transferWith(directory) { Outcome.Success(emptyList()) }
 
                 idle.discardLeftovers()
 
                 assertFalse("the leftover is still there", leftover.exists())
+                assertEquals(emptyList<String>(), root.list().orEmpty().toList())
             } finally {
-                directory.deleteRecursively()
+                root.deleteRecursively()
             }
         }
 
     @Test
-    fun `the partial file of a running transfer is not discarded`() = runTest(dispatcher) {
-        val directory = Files.createTempDirectory("downloads").toFile()
+    fun `what a killed process left aside is deleted the next time`() = runTest(dispatcher) {
+        val root = Files.createTempDirectory("cache").toFile()
         try {
-            val partial = File(directory, "tiles/${"a".repeat(64)}.partial")
-            partial.parentFile?.mkdirs()
-            partial.writeBytes(ByteArray(10))
+            val aside = File(root, "downloads.discarded-42")
+            partialIn(aside)
+            transferWith(File(root, "downloads")) { Outcome.Success(emptyList()) }
+            advanceUntilIdle()
+
+            assertFalse("the directory moved aside is still there", aside.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `the partial file of a running transfer is not discarded`() = runTest(dispatcher) {
+        val root = Files.createTempDirectory("cache").toFile()
+        try {
+            val directory = File(root, "downloads")
+            val partial = partialIn(directory)
             val running = transferWith(directory) {
                 bytesArrive.await()
                 Outcome.Success(emptyList())
@@ -255,8 +305,47 @@ class DatasetTransferTest {
             bytesArrive.complete(Unit)
             advanceUntilIdle()
         } finally {
-            directory.deleteRecursively()
+            root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun `the partial file of a transfer still stopping is not discarded`() = runTest(dispatcher) {
+        // Cancelled for billing, no longer active, and still writing.
+        val root = Files.createTempDirectory("cache").toFile()
+        try {
+            val directory = File(root, "downloads")
+            val partial = partialIn(directory)
+            val unwinding = CompletableDeferred<Unit>()
+            val stopping = transferWith(directory) {
+                try {
+                    bytesArrive.await()
+                    Outcome.Success(emptyList())
+                } finally {
+                    withContext(NonCancellable) { unwinding.await() }
+                }
+            }
+            screen.launch { stopping.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+            connection.meteredNow.value = true
+            advanceUntilIdle()
+
+            stopping.discardLeftovers()
+
+            assertTrue("the transfer's partial file was deleted", partial.exists())
+            unwinding.complete(Unit)
+            advanceUntilIdle()
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    /** A partial file in the tiles' working directory under [directory]. */
+    private fun partialIn(directory: File): File {
+        val partial = File(directory, "tiles/${"a".repeat(64)}.partial")
+        partial.parentFile?.mkdirs()
+        partial.writeBytes(ByteArray(10))
+        return partial
     }
 
     private fun transferWith(
@@ -274,6 +363,7 @@ class DatasetTransferTest {
         workDirectory = directory,
         connectionCost = connection,
         unmeteredOnly = unmeteredOnly,
+        ioDispatcher = dispatcher,
     )
 
     private class FakeConnectionCost : ConnectionCost {

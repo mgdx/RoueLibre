@@ -9,8 +9,11 @@ import io.github.mgdx.rouelibre.core.data.DatasetRejection
 import io.github.mgdx.rouelibre.core.data.ManifestDataset
 import io.github.mgdx.rouelibre.core.data.MeteredTransferGate
 import io.github.mgdx.rouelibre.data.network.ConnectionCost
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -107,6 +111,7 @@ sealed interface TransferEvent {
  * @param connectionCost what the connection in use bills.
  * @param unmeteredOnly what the setting says about billed connections
  *   (SPEC §7.6).
+ * @param ioDispatcher where the leftovers of the transfers are deleted.
  */
 class DatasetTransfer(
     private val scope: CoroutineScope,
@@ -123,6 +128,7 @@ class DatasetTransfer(
     private val workDirectory: File,
     private val connectionCost: ConnectionCost,
     private val unmeteredOnly: Flow<Boolean>,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
     private val mutableState = MutableStateFlow(TransferState())
@@ -201,6 +207,10 @@ class DatasetTransfer(
                 }
             } finally {
                 billing?.cancel()
+                // Cancelled while it waited — a change of city, or a third
+                // press — it still does not end before its predecessor: whoever
+                // joins this transfer must find nothing of either still writing.
+                withContext(NonCancellable) { previous?.join() }
                 // A transfer another one has superseded leaves the state and
                 // the exemption to it: "Download anyway" pressed while the old
                 // one was still winding down is the new one's.
@@ -218,18 +228,45 @@ class DatasetTransfer(
 
     /**
      * Deletes every partial file the transfers have left, unless a transfer is
-     * running or winding down.
+     * running or still stopping.
      *
      * Called when a city is deleted (SPEC §11.9): somebody reclaiming space
      * expects the hundred megabytes of a map given up halfway to go with it,
      * and the working directory, one per kind, does not say which city a
-     * partial file belongs to. Decided and done on the scope's thread, the one
-     * [start] runs on, so no transfer can begin between the two.
+     * partial file belongs to.
+     *
+     * Decided on the scope's thread, the one [start] runs on, and the
+     * directory moved aside there in one rename, so no transfer can begin
+     * between the decision and the move. The deletion itself — a partial file
+     * can pass a gigabyte — runs on [ioDispatcher], along with whatever a
+     * process killed during an earlier one left aside.
      */
     suspend fun discardLeftovers() {
         scope.launch {
-            if (job?.isCompleted != false) workDirectory.deleteRecursively()
+            if (job?.isCompleted == false) return@launch
+            val aside = File(
+                discardedRoot,
+                "${workDirectory.name}$DISCARDED_INFIX${System.nanoTime()}",
+            )
+            workDirectory.renameTo(aside)
         }.join()
+        withContext(ioDispatcher) { deleteDiscarded() }
+    }
+
+    /** Where [workDirectory] is moved aside before being deleted: beside it. */
+    private val discardedRoot: File? = workDirectory.absoluteFile.parentFile
+
+    init {
+        // What a process killed in the middle of a deletion left aside.
+        scope.launch(ioDispatcher) { deleteDiscarded() }
+    }
+
+    /** Deletes every working directory moved aside, this time or before. */
+    private fun deleteDiscarded() {
+        val prefix = "${workDirectory.name}$DISCARDED_INFIX"
+        discardedRoot?.listFiles().orEmpty()
+            .filter { it.name.startsWith(prefix) }
+            .forEach { it.deleteRecursively() }
     }
 
     /** Fetches and installs one set, and answers whether to go on to the next. */
@@ -294,5 +331,8 @@ class DatasetTransfer(
     private companion object {
         /** Room for every announcement a transfer of three sets can make. */
         const val EVENT_BUFFER = 8
+
+        /** Between the working directory's name and a stamp, once moved aside. */
+        const val DISCARDED_INFIX = ".discarded-"
     }
 }
