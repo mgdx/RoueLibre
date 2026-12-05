@@ -1,7 +1,7 @@
 {
   "catalogueVersion": 1,
   "catalogueUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/catalogue.json",
-  "generatedAt": "2026-12-01T00:57:13Z",
+  "generatedAt": "2026-12-05T17:24:08Z",
   "cities": [
     {
       "id": "aar-bike",
@@ -109,7 +109,7 @@
       "gbfsDiscoveryUrl": "https://acoruna.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-acoruna.json",
       "dataSizeBytes": 6454247,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "ambici",
@@ -163,7 +163,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ambici.json",
       "dataSizeBytes": 49268143,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "aqta",
@@ -217,7 +217,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/auray-quiberon/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-aqta.json",
       "dataSizeBytes": 3270253,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "acces-velo",
@@ -379,7 +379,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/altervelo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-altervelo.json",
       "dataSizeBytes": 11300231,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "auch-velo-c",
@@ -811,7 +811,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/bergenbysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bergen-bysykkel.json",
       "dataSizeBytes": 9545034,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-no"
     },
     {
       "id": "bergisches-e-bike",
@@ -919,7 +919,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Belfast/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-belfast.json",
       "dataSizeBytes": 13544205,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-ie"
     },
     {
       "id": "beryl-birmingham",
@@ -1081,7 +1081,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/BCP/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl.json",
       "dataSizeBytes": 19637537,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-bradford",
@@ -1189,7 +1189,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Brighton/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-brighton.json",
       "dataSizeBytes": 14032303,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-canterbury",
@@ -1513,7 +1513,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Isle_of_Wight/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-newport.json",
       "dataSizeBytes": 12757028,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-norwich",
@@ -1621,7 +1621,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Plymouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-plymouth.json",
       "dataSizeBytes": 13708420,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-portsmouth",
@@ -1675,7 +1675,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Portsmouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-portsmouth.json",
       "dataSizeBytes": 8235542,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-redruth",
@@ -1729,7 +1729,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Cornwall/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-redruth.json",
       "dataSizeBytes": 37825818,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-southampton",
@@ -1783,7 +1783,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Southampton/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-southampton.json",
       "dataSizeBytes": 16895706,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-stevenage",
@@ -1945,7 +1945,7 @@
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Weymouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-weymouth.json",
       "dataSizeBytes": 5474226,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-gb"
     },
     {
       "id": "beryl-worcester",
@@ -2053,7 +2053,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ad/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bicimislata.json",
       "dataSizeBytes": 12685535,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "bicipalma",
@@ -2107,7 +2107,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ea/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bicipalma.json",
       "dataSizeBytes": 8398661,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "bicikelj",
@@ -2269,7 +2269,7 @@
       "gbfsDiscoveryUrl": "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bike.json",
       "dataSizeBytes": 27875872,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "bike-chattanooga",
@@ -2539,7 +2539,7 @@
       "gbfsDiscoveryUrl": "https://recife.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bike-itau.json",
       "dataSizeBytes": 18811173,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-br"
     },
     {
       "id": "bike-nordelta",
@@ -2917,7 +2917,7 @@
       "gbfsDiscoveryUrl": "https://bilbao.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bilbao-bizi.json",
       "dataSizeBytes": 8303937,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "bizi",
@@ -3025,7 +3025,7 @@
       "gbfsDiscoveryUrl": "https://api.delijn.be/gbfs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-blue-bike.json",
       "dataSizeBytes": 1575388456,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-be"
     },
     {
       "id": "bluebikes",
@@ -3079,7 +3079,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.bluebikes.com/gbfs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bluebikes.json",
       "dataSizeBytes": 84059602,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "bora",
@@ -3241,7 +3241,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bq/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bre-bike.json",
       "dataSizeBytes": 41767173,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-de"
     },
     {
       "id": "breizhgo",
@@ -3295,7 +3295,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/breizhgo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-breizhgo.json",
       "dataSizeBytes": 518215576,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "brennus-a-velo",
@@ -3781,7 +3781,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/capcotentin/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-cap-cotentin-velo.json",
       "dataSizeBytes": 15319164,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "capmetro",
@@ -3943,7 +3943,7 @@
       "gbfsDiscoveryUrl": "https://careem.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-careem-bike.json",
       "dataSizeBytes": 40113854,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-ae"
     },
     {
       "id": "chelmski-rower",
@@ -4105,7 +4105,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-citi-bike.json",
       "dataSizeBytes": 120833284,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "city-bikes",
@@ -4159,7 +4159,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.theta.fifteen.eu/gbfs/2.2/helsinki/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-city-bikes.json",
       "dataSizeBytes": 61021965,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fi"
     },
     {
       "id": "clemson-bikeshare",
@@ -4537,7 +4537,7 @@
       "gbfsDiscoveryUrl": "https://sansebastian.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-dbizi.json",
       "dataSizeBytes": 6326199,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "dej-bikecity",
@@ -4807,7 +4807,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_barcelona/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey.json",
       "dataSizeBytes": 22760064,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "donkey-dordrecht",
@@ -4915,7 +4915,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_helsinki/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-helsinki.json",
       "dataSizeBytes": 19662215,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fi"
     },
     {
       "id": "donkey-kelheim",
@@ -5077,7 +5077,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_antwerp/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-antwerp.json",
       "dataSizeBytes": 193739729,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-be"
     },
     {
       "id": "donkey-republic-arhus",
@@ -5131,7 +5131,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_aarhus/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-arhus.json",
       "dataSizeBytes": 15066813,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-dk"
     },
     {
       "id": "donkey-republic-augsburg",
@@ -5239,7 +5239,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_copenhagen/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-copenhagen.json",
       "dataSizeBytes": 61733682,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-dk"
     },
     {
       "id": "donkey-republic-geneva",
@@ -5509,7 +5509,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_katwijk/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-rotterdam.json",
       "dataSizeBytes": 184809102,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-nl"
     },
     {
       "id": "donkey-republic-kiel",
@@ -5563,7 +5563,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_kiel/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-kiel.json",
       "dataSizeBytes": 56520119,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-de"
     },
     {
       "id": "donkey-republic-koksijde",
@@ -5617,7 +5617,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_westhoek/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-koksijde.json",
       "dataSizeBytes": 8514284,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-be"
     },
     {
       "id": "donkey-republic-kotka",
@@ -5671,7 +5671,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_kotka/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-kotka.json",
       "dataSizeBytes": 6062562,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fi"
     },
     {
       "id": "donkey-republic-kouvola",
@@ -6103,7 +6103,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_schleswig/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-schleswig.json",
       "dataSizeBytes": 19966646,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-de"
     },
     {
       "id": "donkey-republic-the-hague",
@@ -6157,7 +6157,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_den_haag/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-the-hague.json",
       "dataSizeBytes": 75343855,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-nl"
     },
     {
       "id": "donkey-republic-thun",
@@ -6265,7 +6265,7 @@
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_turku/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-turku.json",
       "dataSizeBytes": 21954306,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fi"
     },
     {
       "id": "donkey-republic-utrecht",
@@ -6535,7 +6535,7 @@
       "gbfsDiscoveryUrl": "https://api.cyclocity.fr/contracts/dublin/gbfs/v3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-dublinbikes.json",
       "dataSizeBytes": 16456165,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-ie"
     },
     {
       "id": "edeka",
@@ -6643,7 +6643,7 @@
       "gbfsDiscoveryUrl": "https://buenosaires.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ecobici-buenos-aires.json",
       "dataSizeBytes": 21152159,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-ar"
     },
     {
       "id": "ecobici",
@@ -6967,7 +6967,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_fa/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-fa-mo-se.json",
       "dataSizeBytes": 4200193,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-it"
     },
     {
       "id": "frelo",
@@ -7237,7 +7237,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_gt/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-grad.json",
       "dataSizeBytes": 13315899,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-hr"
     },
     {
       "id": "graoulib",
@@ -7399,7 +7399,7 @@
       "gbfsDiscoveryUrl": "https://kona.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-hibike.json",
       "dataSizeBytes": 7447406,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "hamilton-bike-share",
@@ -8047,7 +8047,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/karu/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-karu-velo.json",
       "dataSizeBytes": 11433611,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "koninski-rower-miejski-poland",
@@ -8317,7 +8317,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/labaule/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-le-velo-baulois.json",
       "dataSizeBytes": 5156579,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "le-velo-tbm",
@@ -8425,7 +8425,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.omega.fifteen.eu/gbfs/2.2/marseille/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-levelo.json",
       "dataSizeBytes": 23908284,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "les-petites-reines",
@@ -8479,7 +8479,7 @@
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/petitesreines/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-les-petites-reines.json",
       "dataSizeBytes": 6215692,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "li-bia-velo",
@@ -8641,7 +8641,7 @@
       "gbfsDiscoveryUrl": "https://www.longbeachbikeshare.com/opendata/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-long-beach-ca-bikeshare.json",
       "dataSizeBytes": 31792333,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "lovesharing",
@@ -8695,7 +8695,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ls/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-lovesharing.json",
       "dataSizeBytes": 27112187,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "lovelo",
@@ -8857,7 +8857,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.lyftbikes.com/gbfs/2.3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-lyft-bike.json",
       "dataSizeBytes": 181531207,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "lyft-bikes-scooters",
@@ -9073,7 +9073,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/rowermevo.pl/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-mevo.json",
       "dataSizeBytes": 125318955,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-pl"
     },
     {
       "id": "mobibike",
@@ -9235,7 +9235,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_lametro/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-metro-bike-share.json",
       "dataSizeBytes": 125012756,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "mi-bici-tu-bici",
@@ -9397,7 +9397,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.kappa.fifteen.eu/gbfs/2.2/mobi/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-mobi-by-rogers.json",
       "dataSizeBytes": 19110094,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-ca"
     },
     {
       "id": "monabike",
@@ -9451,7 +9451,7 @@
       "gbfsDiscoveryUrl": "https://monaco.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-monabike.json",
       "dataSizeBytes": 2723614,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-mc"
     },
     {
       "id": "montenvelo",
@@ -10369,7 +10369,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/oslobysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-oslo-bysykkel.json",
       "dataSizeBytes": 23412992,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-no"
     },
     {
       "id": "otwocki-rower-miejski",
@@ -11017,7 +11017,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ra/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-roquebike.json",
       "dataSizeBytes": 3836035,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "rubis-velo",
@@ -11233,7 +11233,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_santabarbara/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-santa-barbara-bcycle.json",
       "dataSizeBytes": 5824513,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "santa-cruz-bcycle",
@@ -11287,7 +11287,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_santacruz/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-santa-cruz-bcycle.json",
       "dataSizeBytes": 5632675,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "semo",
@@ -11611,7 +11611,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ug/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-stadtrad-universitats-und-hansestadt-greifswald.json",
       "dataSizeBytes": 4448324,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-de"
     },
     {
       "id": "stadtrad",
@@ -11881,7 +11881,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ek/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-tuebici.json",
       "dataSizeBytes": 5794316,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "tanlib",
@@ -12043,7 +12043,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/landerneau/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ti-velo.json",
       "dataSizeBytes": 5151855,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "fortworth",
@@ -12151,7 +12151,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/trondheimbysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-trondheim-bysykkel.json",
       "dataSizeBytes": 10722327,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-no"
     },
     {
       "id": "truckee-bcycle",
@@ -12259,7 +12259,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/caen/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-twisto-velolib.json",
       "dataSizeBytes": 24968541,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "usedomrad",
@@ -12313,7 +12313,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ur/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-usedomrad.json",
       "dataSizeBytes": 14558138,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-de"
     },
     {
       "id": "vlille",
@@ -12637,7 +12637,7 @@
       "gbfsDiscoveryUrl": "https://api.cyclocity.fr/contracts/valence/gbfs/v3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-valenbisi.json",
       "dataSizeBytes": 13829842,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "valladolid",
@@ -12745,7 +12745,7 @@
       "gbfsDiscoveryUrl": "https://stce.transdev-hdf.fr/gbfs/",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-vel-in.json",
       "dataSizeBytes": 10490454,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "velo-antwerpen",
@@ -13717,7 +13717,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/modalis-royan/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velo-modalis-royan.json",
       "dataSizeBytes": 9440243,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "velo-modalis-saintes",
@@ -13825,7 +13825,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/saintbrieuc/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velo-baie.json",
       "dataSizeBytes": 6475992,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "velo-cite",
@@ -14203,7 +14203,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/brest/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velozef.json",
       "dataSizeBytes": 16755350,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "velomagg",
@@ -14257,7 +14257,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.theta.fifteen.eu/gbfs/montpellier/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velomagg.json",
       "dataSizeBytes": 19156216,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-fr"
     },
     {
       "id": "velotoulouse",
@@ -14797,7 +14797,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_aa/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-biciarteixo.json",
       "dataSizeBytes": 4810774,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "bicimad",
@@ -14959,7 +14959,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bw/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bizkaibizi.json",
       "dataSizeBytes": 14732706,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "city-bike",
@@ -15067,7 +15067,7 @@
       "gbfsDiscoveryUrl": "https://api-public.odpt.org/api/v4/gbfs/docomo-cycle-tokyo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-docomo-bike-share-service.json",
       "dataSizeBytes": 155707769,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-jp"
     },
     {
       "id": "emobi",
@@ -15499,7 +15499,7 @@
       "gbfsDiscoveryUrl": "https://stonybrook.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-east-setauket.json",
       "dataSizeBytes": 3659062,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "kitchen-honolulu",
@@ -15553,7 +15553,7 @@
       "gbfsDiscoveryUrl": "https://honolulu.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-honolulu.json",
       "dataSizeBytes": 4387508,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-us"
     },
     {
       "id": "kitchen-rio-de-janeiro",
@@ -15607,7 +15607,7 @@
       "gbfsDiscoveryUrl": "https://riodejaneiro.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-rio-de-janeiro.json",
       "dataSizeBytes": 25268877,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-br"
     },
     {
       "id": "kitchen-salvador",
@@ -15661,7 +15661,7 @@
       "gbfsDiscoveryUrl": "https://salvador.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-salvador.json",
       "dataSizeBytes": 10980991,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-br"
     },
     {
       "id": "kitchen-sao-paulo",
@@ -16039,7 +16039,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_el/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-moxsi.json",
       "dataSizeBytes": 5563936,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-es"
     },
     {
       "id": "nextbike-benesov",
@@ -17767,7 +17767,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_cy/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-nicosia.json",
       "dataSizeBytes": 89243567,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-cy"
     },
     {
       "id": "nextbike-norderstedt",
@@ -18793,7 +18793,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_hr/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-zagreb.json",
       "dataSizeBytes": 655968133,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-hr"
     },
     {
       "id": "nextbike-zlin",
@@ -19009,7 +19009,7 @@
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_lv/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-lv.json",
       "dataSizeBytes": 26417356,
-      "releaseTag": "data-2026-12"
+      "releaseTag": "data-2026-12-lv"
     },
     {
       "id": "nextbike-mladoboleslavsko",
