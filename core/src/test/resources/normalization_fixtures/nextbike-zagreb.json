@@ -56,46 +56,418 @@
       "name": "galovic selo"
     },
     {
-      "input": "Pišćine",
-      "normalized": "piscine",
+      "input": "Mišina ulica",
+      "normalized": "misina ulica",
       "type": null,
-      "name": "piscine"
+      "name": "misina ulica"
     },
     {
-      "input": "Kamik",
-      "normalized": "kamik",
-      "type": null,
-      "name": "kamik"
+      "input": "Put Fratašćine",
+      "normalized": "put fratascine",
+      "type": "put",
+      "name": "fratascine"
     },
     {
-      "input": "Krapinska ulica",
-      "normalized": "krapinska ulica",
+      "input": "Novačko polje",
+      "normalized": "novacko polje",
       "type": null,
-      "name": "krapinska ulica"
+      "name": "novacko polje"
     },
     {
-      "input": "Treščak",
-      "normalized": "trescak",
-      "type": null,
-      "name": "trescak"
+      "input": "Ulica Viktora Vide",
+      "normalized": "ulica viktora vide",
+      "type": "ulica",
+      "name": "viktora vide"
     },
     {
-      "input": "Komarija",
-      "normalized": "komarija",
+      "input": "Šestani",
+      "normalized": "sestani",
       "type": null,
-      "name": "komarija"
+      "name": "sestani"
     },
     {
-      "input": "Dlakovac",
-      "normalized": "dlakovac",
+      "input": "Gumnička ulica",
+      "normalized": "gumnicka ulica",
       "type": null,
-      "name": "dlakovac"
+      "name": "gumnicka ulica"
     },
     {
-      "input": "Trg izgnancev",
-      "normalized": "trg izgnancev",
-      "type": "trg",
-      "name": "izgnancev"
+      "input": "Šentviška pot",
+      "normalized": "sentviska pot",
+      "type": null,
+      "name": "sentviska pot"
+    },
+    {
+      "input": "Ulica Kotarskog narodnog odbora Velika Gorica",
+      "normalized": "ulica kotarskog narodnog odbora velika gorica",
+      "type": "ulica",
+      "name": "kotarskog narodnog odbora velika gorica"
+    },
+    {
+      "input": "Kroz borići",
+      "normalized": "kroz borici",
+      "type": null,
+      "name": "kroz borici"
+    },
+    {
+      "input": "Ulica dr. Marijana Karlovića",
+      "normalized": "ulica doktor marijana karlovica",
+      "type": "ulica",
+      "name": "doktor marijana karlovica"
+    },
+    {
+      "input": "Via Col di Lana",
+      "normalized": "via col di lana",
+      "type": null,
+      "name": "via col di lana"
+    },
+    {
+      "input": "Lubenička Ulica",
+      "normalized": "lubenicka ulica",
+      "type": null,
+      "name": "lubenicka ulica"
+    },
+    {
+      "input": "Ulica doktora Milana Rojca",
+      "normalized": "ulica doktora milana rojca",
+      "type": "ulica",
+      "name": "doktora milana rojca"
+    },
+    {
+      "input": "Vinogradarska",
+      "normalized": "vinogradarska",
+      "type": null,
+      "name": "vinogradarska"
+    },
+    {
+      "input": "Ulica Hrvatskih Vitezova",
+      "normalized": "ulica hrvatskih vitezova",
+      "type": "ulica",
+      "name": "hrvatskih vitezova"
+    },
+    {
+      "input": "Vojvode Živojina Mišića",
+      "normalized": "vojvode zivojina misica",
+      "type": null,
+      "name": "vojvode zivojina misica"
+    },
+    {
+      "input": "Ivšani",
+      "normalized": "ivsani",
+      "type": null,
+      "name": "ivsani"
+    },
+    {
+      "input": "Ulica Domovinskog rata",
+      "normalized": "ulica domovinskog rata",
+      "type": "ulica",
+      "name": "domovinskog rata"
+    },
+    {
+      "input": "Lipnjak",
+      "normalized": "lipnjak",
+      "type": null,
+      "name": "lipnjak"
+    },
+    {
+      "input": "Vladimira Nazora",
+      "normalized": "vladimira nazora",
+      "type": null,
+      "name": "vladimira nazora"
+    },
+    {
+      "input": "Vojakovačka ulica",
+      "normalized": "vojakovacka ulica",
+      "type": null,
+      "name": "vojakovacka ulica"
+    },
+    {
+      "input": "Купрешка",
+      "normalized": "купрешка",
+      "type": null,
+      "name": "купрешка"
+    },
+    {
+      "input": "Žitna ulica",
+      "normalized": "zitna ulica",
+      "type": null,
+      "name": "zitna ulica"
+    },
+    {
+      "input": "Strossmayerovo šetalište",
+      "normalized": "strossmayerovo setaliste",
+      "type": null,
+      "name": "strossmayerovo setaliste"
+    },
+    {
+      "input": "Staza 12",
+      "normalized": "staza 12",
+      "type": null,
+      "name": "staza 12"
+    },
+    {
+      "input": "Banica",
+      "normalized": "banica",
+      "type": null,
+      "name": "banica"
+    },
+    {
+      "input": "Envera Krupića",
+      "normalized": "envera krupica",
+      "type": null,
+      "name": "envera krupica"
+    },
+    {
+      "input": "Fabrika",
+      "normalized": "fabrika",
+      "type": null,
+      "name": "fabrika"
+    },
+    {
+      "input": "Zaprešićka",
+      "normalized": "zapresicka",
+      "type": null,
+      "name": "zapresicka"
+    },
+    {
+      "input": "Ulica don Petra Šimića",
+      "normalized": "ulica don petra simica",
+      "type": "ulica",
+      "name": "don petra simica"
+    },
+    {
+      "input": "Bartola Kašića",
+      "normalized": "bartola kasica",
+      "type": null,
+      "name": "bartola kasica"
+    },
+    {
+      "input": "Riva pape Ivana Pavla II",
+      "normalized": "riva pape ivana pavla ii",
+      "type": null,
+      "name": "riva pape ivana pavla ii"
+    },
+    {
+      "input": "Vladimira Nazora",
+      "normalized": "vladimira nazora",
+      "type": null,
+      "name": "vladimira nazora"
+    },
+    {
+      "input": "Koludrovac",
+      "normalized": "koludrovac",
+      "type": null,
+      "name": "koludrovac"
+    },
+    {
+      "input": "Beljačka ulica",
+      "normalized": "beljacka ulica",
+      "type": null,
+      "name": "beljacka ulica"
+    },
+    {
+      "input": "Krbavska ulica",
+      "normalized": "krbavska ulica",
+      "type": null,
+      "name": "krbavska ulica"
+    },
+    {
+      "input": "Gorjansko",
+      "normalized": "gorjansko",
+      "type": null,
+      "name": "gorjansko"
+    },
+    {
+      "input": "Pobeška cesta / Strada di Pobeghi",
+      "normalized": "pobeska cesta strada di pobeghi",
+      "type": null,
+      "name": "pobeska cesta strada di pobeghi"
+    },
+    {
+      "input": "Randići",
+      "normalized": "randici",
+      "type": null,
+      "name": "randici"
+    },
+    {
+      "input": "Kolnik",
+      "normalized": "kolnik",
+      "type": null,
+      "name": "kolnik"
+    },
+    {
+      "input": "Rančića ulica",
+      "normalized": "rancica ulica",
+      "type": null,
+      "name": "rancica ulica"
+    },
+    {
+      "input": "Slobode",
+      "normalized": "slobode",
+      "type": null,
+      "name": "slobode"
+    },
+    {
+      "input": "Lipnička cesta",
+      "normalized": "lipnicka cesta",
+      "type": null,
+      "name": "lipnicka cesta"
+    },
+    {
+      "input": "II. novački odvojak",
+      "normalized": "ii novacki odvojak",
+      "type": null,
+      "name": "ii novacki odvojak"
+    },
+    {
+      "input": "Mahala",
+      "normalized": "mahala",
+      "type": null,
+      "name": "mahala"
+    },
+    {
+      "input": "Dražica",
+      "normalized": "drazica",
+      "type": null,
+      "name": "drazica"
+    },
+    {
+      "input": "Lungomare",
+      "normalized": "lungomare",
+      "type": null,
+      "name": "lungomare"
+    },
+    {
+      "input": "Dobranska ulica",
+      "normalized": "dobranska ulica",
+      "type": null,
+      "name": "dobranska ulica"
+    },
+    {
+      "input": "Generala Blaga Zadre",
+      "normalized": "generala blaga zadre",
+      "type": null,
+      "name": "generala blaga zadre"
+    },
+    {
+      "input": "Straža VIII.",
+      "normalized": "straza viii",
+      "type": null,
+      "name": "straza viii"
+    },
+    {
+      "input": "Švalbina ulica",
+      "normalized": "svalbina ulica",
+      "type": null,
+      "name": "svalbina ulica"
+    },
+    {
+      "input": "Ulica Mihovila Pleše",
+      "normalized": "ulica mihovila plese",
+      "type": "ulica",
+      "name": "mihovila plese"
+    },
+    {
+      "input": "Zadvorje",
+      "normalized": "zadvorje",
+      "type": null,
+      "name": "zadvorje"
+    },
+    {
+      "input": "Ŝetaliŝte Antuna Koste",
+      "normalized": "setaliste antuna koste",
+      "type": "setaliste",
+      "name": "antuna koste"
+    },
+    {
+      "input": "Lišanjska ulica",
+      "normalized": "lisanjska ulica",
+      "type": null,
+      "name": "lisanjska ulica"
+    },
+    {
+      "input": "Ulica Ivane Oblak",
+      "normalized": "ulica ivane oblak",
+      "type": "ulica",
+      "name": "ivane oblak"
+    },
+    {
+      "input": "Osoje 8",
+      "normalized": "osoje 8",
+      "type": null,
+      "name": "osoje 8"
+    },
+    {
+      "input": "Oranice",
+      "normalized": "oranice",
+      "type": null,
+      "name": "oranice"
+    },
+    {
+      "input": "Millennia Of Olive Growing",
+      "normalized": "millennia of olive growing",
+      "type": null,
+      "name": "millennia of olive growing"
+    },
+    {
+      "input": "Franz von Suppè",
+      "normalized": "franz von suppe",
+      "type": null,
+      "name": "franz von suppe"
+    },
+    {
+      "input": "Zorin dom",
+      "normalized": "zorin dom",
+      "type": null,
+      "name": "zorin dom"
+    },
+    {
+      "input": "Akademija dramskih umjetnosti",
+      "normalized": "akademija dramskih umjetnosti",
+      "type": null,
+      "name": "akademija dramskih umjetnosti"
+    },
+    {
+      "input": "Dobova",
+      "normalized": "dobova",
+      "type": null,
+      "name": "dobova"
+    },
+    {
+      "input": "Karlovačka cesta",
+      "normalized": "karlovacka cesta",
+      "type": null,
+      "name": "karlovacka cesta"
+    },
+    {
+      "input": "Panjani",
+      "normalized": "panjani",
+      "type": null,
+      "name": "panjani"
+    },
+    {
+      "input": "Belinin put",
+      "normalized": "belinin put",
+      "type": null,
+      "name": "belinin put"
+    },
+    {
+      "input": "Put Kokanovice",
+      "normalized": "put kokanovice",
+      "type": "put",
+      "name": "kokanovice"
+    },
+    {
+      "input": "Stari Grad v Podbočju",
+      "normalized": "stari grad v podbocju",
+      "type": null,
+      "name": "stari grad v podbocju"
+    },
+    {
+      "input": "Bedenikova",
+      "normalized": "bedenikova",
+      "type": null,
+      "name": "bedenikova"
     },
     {
       "input": "Zagrebačka ulica",
@@ -104,670 +476,298 @@
       "name": "zagrebacka ulica"
     },
     {
-      "input": "Pod stranicun",
-      "normalized": "pod stranicun",
-      "type": null,
-      "name": "pod stranicun"
-    },
-    {
-      "input": "Izvor Čikole",
-      "normalized": "izvor cikole",
-      "type": null,
-      "name": "izvor cikole"
-    },
-    {
-      "input": "Via Fontanella",
-      "normalized": "via fontanella",
-      "type": null,
-      "name": "via fontanella"
-    },
-    {
-      "input": "Gorica braće Cvetić",
-      "normalized": "gorica brace cvetic",
-      "type": null,
-      "name": "gorica brace cvetic"
-    },
-    {
-      "input": "Micudaji",
-      "normalized": "micudaji",
-      "type": null,
-      "name": "micudaji"
-    },
-    {
-      "input": "Lujzijanska cesta",
-      "normalized": "lujzijanska cesta",
-      "type": null,
-      "name": "lujzijanska cesta"
-    },
-    {
-      "input": "Dolnje Kamence",
-      "normalized": "dolnje kamence",
-      "type": null,
-      "name": "dolnje kamence"
-    },
-    {
-      "input": "Dvoriška",
-      "normalized": "dvoriska",
-      "type": null,
-      "name": "dvoriska"
-    },
-    {
-      "input": "Dračevica-CrnaKorita",
-      "normalized": "dracevica crnakorita",
-      "type": null,
-      "name": "dracevica crnakorita"
-    },
-    {
-      "input": "Put heliodroma",
-      "normalized": "put heliodroma",
+      "input": "Put Marjana",
+      "normalized": "put marjana",
       "type": "put",
-      "name": "heliodroma"
+      "name": "marjana"
     },
     {
-      "input": "Rugvička",
-      "normalized": "rugvicka",
+      "input": "Sudišće",
+      "normalized": "sudisce",
       "type": null,
-      "name": "rugvicka"
+      "name": "sudisce"
     },
     {
-      "input": "Piazzale Carducci",
-      "normalized": "piazzale carducci",
+      "input": "Dušana Timarca",
+      "normalized": "dusana timarca",
       "type": null,
-      "name": "piazzale carducci"
+      "name": "dusana timarca"
     },
     {
-      "input": "Domaslovečka ulica",
-      "normalized": "domaslovecka ulica",
+      "input": "Žarka Zgonjanina",
+      "normalized": "zarka zgonjanina",
       "type": null,
-      "name": "domaslovecka ulica"
+      "name": "zarka zgonjanina"
     },
     {
-      "input": "Toplička ulica",
-      "normalized": "toplicka ulica",
+      "input": "Pučki I. odvojak",
+      "normalized": "pucki i odvojak",
       "type": null,
-      "name": "toplicka ulica"
+      "name": "pucki i odvojak"
     },
     {
-      "input": "Komora",
-      "normalized": "komora",
+      "input": "Sisplac",
+      "normalized": "sisplac",
       "type": null,
-      "name": "komora"
+      "name": "sisplac"
     },
     {
-      "input": "XVI ulica",
-      "normalized": "xvi ulica",
+      "input": "Senjska ulica",
+      "normalized": "senjska ulica",
       "type": null,
-      "name": "xvi ulica"
+      "name": "senjska ulica"
     },
     {
-      "input": "Močunigi",
-      "normalized": "mocunigi",
+      "input": "Gornji Viduševac",
+      "normalized": "gornji vidusevac",
       "type": null,
-      "name": "mocunigi"
+      "name": "gornji vidusevac"
     },
     {
-      "input": "Trg Eugena Buktenice",
-      "normalized": "trg eugena buktenice",
-      "type": "trg",
-      "name": "eugena buktenice"
-    },
-    {
-      "input": "Hojče",
-      "normalized": "hojce",
+      "input": "Cvetkov trg",
+      "normalized": "cvetkov trg",
       "type": null,
-      "name": "hojce"
+      "name": "cvetkov trg"
     },
     {
-      "input": "Obala Riva",
-      "normalized": "obala riva",
+      "input": "Corso Vittorio Emanuele",
+      "normalized": "corso vittorio emanuele",
+      "type": null,
+      "name": "corso vittorio emanuele"
+    },
+    {
+      "input": "Anina grana",
+      "normalized": "anina grana",
+      "type": null,
+      "name": "anina grana"
+    },
+    {
+      "input": "Kolodvorska ulica",
+      "normalized": "kolodvorska ulica",
+      "type": null,
+      "name": "kolodvorska ulica"
+    },
+    {
+      "input": "Via Venti Settembre",
+      "normalized": "via venti settembre",
+      "type": null,
+      "name": "via venti settembre"
+    },
+    {
+      "input": "Contrada Mossa",
+      "normalized": "contrada mossa",
+      "type": null,
+      "name": "contrada mossa"
+    },
+    {
+      "input": "Spodnja Kašča",
+      "normalized": "spodnja kasca",
+      "type": null,
+      "name": "spodnja kasca"
+    },
+    {
+      "input": "Plitvička ulica",
+      "normalized": "plitvicka ulica",
+      "type": null,
+      "name": "plitvicka ulica"
+    },
+    {
+      "input": "Obala Franje Tuđmana",
+      "normalized": "obala franje tudmana",
       "type": "obala",
-      "name": "riva"
+      "name": "franje tudmana"
     },
     {
-      "input": "Marofska ulica",
-      "normalized": "marofska ulica",
-      "type": null,
-      "name": "marofska ulica"
-    },
-    {
-      "input": "Prilipje",
-      "normalized": "prilipje",
-      "type": null,
-      "name": "prilipje"
-    },
-    {
-      "input": "Rebrovac",
-      "normalized": "rebrovac",
-      "type": null,
-      "name": "rebrovac"
-    },
-    {
-      "input": "Mate Filjaka odvojak II",
-      "normalized": "mate filjaka odvojak ii",
-      "type": null,
-      "name": "mate filjaka odvojak ii"
-    },
-    {
-      "input": "Brnini",
-      "normalized": "brnini",
-      "type": null,
-      "name": "brnini"
-    },
-    {
-      "input": "Cesta pape Ivana Pavla II.",
-      "normalized": "cesta pape ivana pavla ii",
-      "type": "cesta",
-      "name": "pape ivana pavla ii"
-    },
-    {
-      "input": "Franjići",
-      "normalized": "franjici",
-      "type": null,
-      "name": "franjici"
-    },
-    {
-      "input": "Velebitska ulica",
-      "normalized": "velebitska ulica",
-      "type": null,
-      "name": "velebitska ulica"
-    },
-    {
-      "input": "Ulica Filozofa Petrića",
-      "normalized": "ulica filozofa petrica",
+      "input": "Ulica Ante Starčevića",
+      "normalized": "ulica ante starcevica",
       "type": "ulica",
-      "name": "filozofa petrica"
+      "name": "ante starcevica"
     },
     {
-      "input": "Put Tičje sitnice",
-      "normalized": "put ticje sitnice",
-      "type": "put",
-      "name": "ticje sitnice"
-    },
-    {
-      "input": "IV. Radnički put",
-      "normalized": "iv radnicki put",
+      "input": "Don Mate",
+      "normalized": "don mate",
       "type": null,
-      "name": "iv radnicki put"
+      "name": "don mate"
     },
     {
-      "input": "Ulica Mata Valjata",
-      "normalized": "ulica mata valjata",
+      "input": "Mostarska ulica",
+      "normalized": "mostarska ulica",
+      "type": null,
+      "name": "mostarska ulica"
+    },
+    {
+      "input": "Kaštelanova",
+      "normalized": "kastelanova",
+      "type": null,
+      "name": "kastelanova"
+    },
+    {
+      "input": "Ljubina",
+      "normalized": "ljubina",
+      "type": null,
+      "name": "ljubina"
+    },
+    {
+      "input": "Gotalovečka ulica",
+      "normalized": "gotalovecka ulica",
+      "type": null,
+      "name": "gotalovecka ulica"
+    },
+    {
+      "input": "Ražanačka ulica",
+      "normalized": "razanacka ulica",
+      "type": null,
+      "name": "razanacka ulica"
+    },
+    {
+      "input": "Ulica Ante Starčevića",
+      "normalized": "ulica ante starcevica",
       "type": "ulica",
-      "name": "mata valjata"
+      "name": "ante starcevica"
     },
     {
-      "input": "Kuntaš",
-      "normalized": "kuntas",
-      "type": null,
-      "name": "kuntas"
-    },
-    {
-      "input": "Via Filippo Corridoni",
-      "normalized": "via filippo corridoni",
-      "type": null,
-      "name": "via filippo corridoni"
-    },
-    {
-      "input": "Vrh",
-      "normalized": "vrh",
-      "type": null,
-      "name": "vrh"
-    },
-    {
-      "input": "Lučica XV.",
-      "normalized": "lucica xv",
-      "type": null,
-      "name": "lucica xv"
-    },
-    {
-      "input": "Ulica Marcela Gorupa",
-      "normalized": "ulica marcela gorupa",
+      "input": "Ulica Kipara Ivana Rendića",
+      "normalized": "ulica kipara ivana rendica",
       "type": "ulica",
-      "name": "marcela gorupa"
+      "name": "kipara ivana rendica"
     },
     {
-      "input": "15. aprila",
-      "normalized": "15 aprila",
-      "type": null,
-      "name": "15 aprila"
-    },
-    {
-      "input": "Via Modena",
-      "normalized": "via modena",
-      "type": null,
-      "name": "via modena"
-    },
-    {
-      "input": "Ulica bana Josipa Jelačića",
-      "normalized": "ulica bana josipa jelacica",
+      "input": "Ulica kotlina",
+      "normalized": "ulica kotlina",
       "type": "ulica",
-      "name": "bana josipa jelacica"
+      "name": "kotlina"
     },
     {
-      "input": "Vrh Marjana",
-      "normalized": "vrh marjana",
-      "type": null,
-      "name": "vrh marjana"
-    },
-    {
-      "input": "Ulica Miljkovica XIX.",
-      "normalized": "ulica miljkovica xix",
+      "input": "Ulica Mihovila Pavleka Miškine",
+      "normalized": "ulica mihovila pavleka miskine",
       "type": "ulica",
-      "name": "miljkovica xix"
+      "name": "mihovila pavleka miskine"
     },
     {
-      "input": "Via Cassero",
-      "normalized": "via cassero",
+      "input": "Donja riva",
+      "normalized": "donja riva",
       "type": null,
-      "name": "via cassero"
+      "name": "donja riva"
     },
     {
-      "input": "Calle dei Senesi",
-      "normalized": "calle dei senesi",
+      "input": "Via Aldo Brandolin",
+      "normalized": "via aldo brandolin",
       "type": null,
-      "name": "calle dei senesi"
+      "name": "via aldo brandolin"
     },
     {
-      "input": "Jalševečki odvojak",
-      "normalized": "jalsevecki odvojak",
+      "input": "Via del Pratello",
+      "normalized": "via del pratello",
       "type": null,
-      "name": "jalsevecki odvojak"
+      "name": "via del pratello"
     },
     {
-      "input": "Sveta Trojica",
-      "normalized": "sveta trojica",
+      "input": "Via Giuseppe Bruni",
+      "normalized": "via giuseppe bruni",
       "type": null,
-      "name": "sveta trojica"
+      "name": "via giuseppe bruni"
     },
     {
-      "input": "Zatrep",
-      "normalized": "zatrep",
+      "input": "Via Severi",
+      "normalized": "via severi",
       "type": null,
-      "name": "zatrep"
+      "name": "via severi"
     },
     {
-      "input": "Ribićke patriotske lige",
-      "normalized": "ribicke patriotske lige",
+      "input": "Špira Puovića II",
+      "normalized": "spira puovica ii",
       "type": null,
-      "name": "ribicke patriotske lige"
+      "name": "spira puovica ii"
     },
     {
-      "input": "Krožna cesta / Strada Circolare",
-      "normalized": "krozna cesta strada circolare",
+      "input": "Unčani",
+      "normalized": "uncani",
       "type": null,
-      "name": "krozna cesta strada circolare"
+      "name": "uncani"
     },
     {
-      "input": "Ulica Ivana Gundulića",
-      "normalized": "ulica ivana gundulica",
+      "input": "Land art staza na Učki",
+      "normalized": "land art staza na ucki",
+      "type": null,
+      "name": "land art staza na ucki"
+    },
+    {
+      "input": "Male Lašče",
+      "normalized": "male lasce",
+      "type": null,
+      "name": "male lasce"
+    },
+    {
+      "input": "Lučinov III",
+      "normalized": "lucinov iii",
+      "type": null,
+      "name": "lucinov iii"
+    },
+    {
+      "input": "Vladimira Nazora",
+      "normalized": "vladimira nazora",
+      "type": null,
+      "name": "vladimira nazora"
+    },
+    {
+      "input": "Ulica doktora Ivana Poščića",
+      "normalized": "ulica doktora ivana poscica",
       "type": "ulica",
-      "name": "ivana gundulica"
+      "name": "doktora ivana poscica"
     },
     {
-      "input": "Piazzale Marinai d'Italia",
-      "normalized": "piazzale marinai d italia",
-      "type": null,
-      "name": "piazzale marinai d italia"
-    },
-    {
-      "input": "Muzej novca Moneterra",
-      "normalized": "muzej novca moneterra",
-      "type": null,
-      "name": "muzej novca moneterra"
-    },
-    {
-      "input": "Juršići",
-      "normalized": "jursici",
-      "type": null,
-      "name": "jursici"
-    },
-    {
-      "input": "Biblioteca dell'Istituto tecnico industriale Alessandro Volta",
-      "normalized": "biblioteca dell istituto tecnico industriale alessandro volta",
-      "type": null,
-      "name": "biblioteca dell istituto tecnico industriale alessandro volta"
-    },
-    {
-      "input": "Fakultet kemijskog inženjerstva i tehnologije",
-      "normalized": "fakultet kemijskog inzenjerstva i tehnologije",
-      "type": null,
-      "name": "fakultet kemijskog inzenjerstva i tehnologije"
-    },
-    {
-      "input": "Padriciano",
-      "normalized": "padriciano",
-      "type": null,
-      "name": "padriciano"
-    },
-    {
-      "input": "Put Vortića",
-      "normalized": "put vortica",
-      "type": "put",
-      "name": "vortica"
-    },
-    {
-      "input": "Bednjanska ulica",
-      "normalized": "bednjanska ulica",
-      "type": null,
-      "name": "bednjanska ulica"
-    },
-    {
-      "input": "Juršče",
-      "normalized": "jursce",
-      "type": null,
-      "name": "jursce"
-    },
-    {
-      "input": "Male Loče",
-      "normalized": "male loce",
-      "type": null,
-      "name": "male loce"
-    },
-    {
-      "input": "Odvojak Tomuradi",
-      "normalized": "odvojak tomuradi",
-      "type": "odvojak",
-      "name": "tomuradi"
-    },
-    {
-      "input": "Via Benedetto Cairoli",
-      "normalized": "via benedetto cairoli",
-      "type": null,
-      "name": "via benedetto cairoli"
-    },
-    {
-      "input": "Razdrto",
-      "normalized": "razdrto",
-      "type": null,
-      "name": "razdrto"
-    },
-    {
-      "input": "Velika Radovica",
-      "normalized": "velika radovica",
-      "type": null,
-      "name": "velika radovica"
-    },
-    {
-      "input": "Ključka",
-      "normalized": "kljucka",
-      "type": null,
-      "name": "kljucka"
-    },
-    {
-      "input": "Ul. 17",
-      "normalized": "ulica 17",
+      "input": "Ulica Saliz",
+      "normalized": "ulica saliz",
       "type": "ulica",
-      "name": "17"
+      "name": "saliz"
     },
     {
-      "input": "Cesta prekomorskih brigada",
-      "normalized": "cesta prekomorskih brigada",
-      "type": "cesta",
-      "name": "prekomorskih brigada"
-    },
-    {
-      "input": "Valbruna",
-      "normalized": "valbruna",
+      "input": "Savudrijska ulica",
+      "normalized": "savudrijska ulica",
       "type": null,
-      "name": "valbruna"
+      "name": "savudrijska ulica"
     },
     {
-      "input": "Donja Čemernica",
-      "normalized": "donja cemernica",
+      "input": "Vinkovačka ulica",
+      "normalized": "vinkovacka ulica",
       "type": null,
-      "name": "donja cemernica"
+      "name": "vinkovacka ulica"
     },
     {
-      "input": "Ulica Ljudevita Gaja",
-      "normalized": "ulica ljudevita gaja",
+      "input": "II. Ravnice",
+      "normalized": "ii ravnice",
+      "type": null,
+      "name": "ii ravnice"
+    },
+    {
+      "input": "Podsusedski trg",
+      "normalized": "podsusedski trg",
+      "type": null,
+      "name": "podsusedski trg"
+    },
+    {
+      "input": "Ulica braće Cvijića",
+      "normalized": "ulica brace cvijica",
       "type": "ulica",
-      "name": "ljudevita gaja"
+      "name": "brace cvijica"
     },
     {
-      "input": "Luki",
-      "normalized": "luki",
-      "type": null,
-      "name": "luki"
-    },
-    {
-      "input": "Rob",
-      "normalized": "rob",
-      "type": null,
-      "name": "rob"
-    },
-    {
-      "input": "Vručine II",
-      "normalized": "vrucine ii",
-      "type": null,
-      "name": "vrucine ii"
-    },
-    {
-      "input": "Ulica Hrvoja Vukčića Hrvatinića",
-      "normalized": "ulica hrvoja vukcica hrvatinica",
+      "input": "Ulica Velimira Škorpika",
+      "normalized": "ulica velimira skorpika",
       "type": "ulica",
-      "name": "hrvoja vukcica hrvatinica"
+      "name": "velimira skorpika"
     },
     {
-      "input": "Strada Provinciale 2 Altidona",
-      "normalized": "strada provinciale 2 altidona",
+      "input": "Tina Ujevića",
+      "normalized": "tina ujevica",
       "type": null,
-      "name": "strada provinciale 2 altidona"
+      "name": "tina ujevica"
     },
     {
-      "input": "Ulica Ivana Granđe",
-      "normalized": "ulica ivana grande",
-      "type": "ulica",
-      "name": "ivana grande"
-    },
-    {
-      "input": "Ulica zad magistrata",
-      "normalized": "ulica zad magistrata",
-      "type": "ulica",
-      "name": "zad magistrata"
-    },
-    {
-      "input": "Ulica Ivice Naglića",
-      "normalized": "ulica ivice naglica",
-      "type": "ulica",
-      "name": "ivice naglica"
-    },
-    {
-      "input": "Ulica kralja Tomislava",
-      "normalized": "ulica kralja tomislava",
-      "type": "ulica",
-      "name": "kralja tomislava"
-    },
-    {
-      "input": "Antuna Acingera",
-      "normalized": "antuna acingera",
+      "input": "Vratečko",
+      "normalized": "vratecko",
       "type": null,
-      "name": "antuna acingera"
-    },
-    {
-      "input": "Salopek Most",
-      "normalized": "salopek most",
-      "type": null,
-      "name": "salopek most"
-    },
-    {
-      "input": "Solinak",
-      "normalized": "solinak",
-      "type": null,
-      "name": "solinak"
-    },
-    {
-      "input": "Nazorov prilaz",
-      "normalized": "nazorov prilaz",
-      "type": null,
-      "name": "nazorov prilaz"
-    },
-    {
-      "input": "UL. Sridnje Kučice XII",
-      "normalized": "ulica sridnje kucice xii",
-      "type": "ulica",
-      "name": "sridnje kucice xii"
-    },
-    {
-      "input": "Braće Biankini",
-      "normalized": "brace biankini",
-      "type": null,
-      "name": "brace biankini"
-    },
-    {
-      "input": "Bukovec",
-      "normalized": "bukovec",
-      "type": null,
-      "name": "bukovec"
-    },
-    {
-      "input": "Novoselska cesta",
-      "normalized": "novoselska cesta",
-      "type": null,
-      "name": "novoselska cesta"
-    },
-    {
-      "input": "Ive Marinkovića",
-      "normalized": "ive marinkovica",
-      "type": null,
-      "name": "ive marinkovica"
-    },
-    {
-      "input": "Ulica kneza Mislava",
-      "normalized": "ulica kneza mislava",
-      "type": "ulica",
-      "name": "kneza mislava"
-    },
-    {
-      "input": "Trg bana Josipa Jelačića",
-      "normalized": "trg bana josipa jelacica",
-      "type": "trg",
-      "name": "bana josipa jelacica"
-    },
-    {
-      "input": "Androna Sant'Eufemia",
-      "normalized": "androna sant eufemia",
-      "type": null,
-      "name": "androna sant eufemia"
-    },
-    {
-      "input": "Via Arcangelo Corelli",
-      "normalized": "via arcangelo corelli",
-      "type": null,
-      "name": "via arcangelo corelli"
-    },
-    {
-      "input": "Via della Muda Vecchia",
-      "normalized": "via della muda vecchia",
-      "type": null,
-      "name": "via della muda vecchia"
-    },
-    {
-      "input": "Via Limitanea",
-      "normalized": "via limitanea",
-      "type": null,
-      "name": "via limitanea"
-    },
-    {
-      "input": "Via Vittoria Colonna",
-      "normalized": "via vittoria colonna",
-      "type": null,
-      "name": "via vittoria colonna"
-    },
-    {
-      "input": "Školska",
-      "normalized": "skolska",
-      "type": null,
-      "name": "skolska"
-    },
-    {
-      "input": "Kvart Mimoza",
-      "normalized": "kvart mimoza",
-      "type": null,
-      "name": "kvart mimoza"
-    },
-    {
-      "input": "Varetonova stancija",
-      "normalized": "varetonova stancija",
-      "type": null,
-      "name": "varetonova stancija"
-    },
-    {
-      "input": "Veliko Budaševo",
-      "normalized": "veliko budasevo",
-      "type": null,
-      "name": "veliko budasevo"
-    },
-    {
-      "input": "Mulo",
-      "normalized": "mulo",
-      "type": null,
-      "name": "mulo"
-    },
-    {
-      "input": "don Ante Jurićeva Police",
-      "normalized": "don ante juriceva police",
-      "type": null,
-      "name": "don ante juriceva police"
-    },
-    {
-      "input": "Frane Alfirevića",
-      "normalized": "frane alfirevica",
-      "type": null,
-      "name": "frane alfirevica"
-    },
-    {
-      "input": "Vrčići",
-      "normalized": "vrcici",
-      "type": null,
-      "name": "vrcici"
-    },
-    {
-      "input": "Mala Gradusa",
-      "normalized": "mala gradusa",
-      "type": null,
-      "name": "mala gradusa"
-    },
-    {
-      "input": "Ulica Bjaniżov",
-      "normalized": "ulica bjanizov",
-      "type": "ulica",
-      "name": "bjanizov"
-    },
-    {
-      "input": "Južna obala II.",
-      "normalized": "juzna obala ii",
-      "type": null,
-      "name": "juzna obala ii"
-    },
-    {
-      "input": "Remetinečki gaj",
-      "normalized": "remetinecki gaj",
-      "type": null,
-      "name": "remetinecki gaj"
-    },
-    {
-      "input": "Ulica grada Vukovara",
-      "normalized": "ulica grada vukovara",
-      "type": "ulica",
-      "name": "grada vukovara"
-    },
-    {
-      "input": "Vile Velebita",
-      "normalized": "vile velebita",
-      "type": null,
-      "name": "vile velebita"
-    },
-    {
-      "input": "Vlade Prišćana",
-      "normalized": "vlade priscana",
-      "type": null,
-      "name": "vlade priscana"
-    },
-    {
-      "input": "Žitna XXVII",
-      "normalized": "zitna xxvii",
-      "type": null,
-      "name": "zitna xxvii"
+      "name": "vratecko"
     }
   ]
 }

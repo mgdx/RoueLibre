@@ -92,88 +92,520 @@
       "name": "passeig de l albereda"
     },
     {
-      "input": "Carrer de Santa Cecília",
-      "normalized": "carrer de santa cecilia",
+      "input": "Carrer de les Palmeres",
+      "normalized": "carrer de les palmeres",
       "type": null,
-      "name": "carrer de santa cecilia"
+      "name": "carrer de les palmeres"
     },
     {
-      "input": "Avinguda Mare Nostrum",
-      "normalized": "avinguda mare nostrum",
+      "input": "Carrer José Lerma Martínez",
+      "normalized": "carrer jose lerma martinez",
       "type": null,
-      "name": "avinguda mare nostrum"
+      "name": "carrer jose lerma martinez"
     },
     {
-      "input": "Carrer de Salvador Giner",
-      "normalized": "carrer de salvador giner",
+      "input": "Carrer de Cervantes",
+      "normalized": "carrer de cervantes",
       "type": null,
-      "name": "carrer de salvador giner"
+      "name": "carrer de cervantes"
     },
     {
-      "input": "Carrer dels Vimeters",
-      "normalized": "carrer dels vimeters",
+      "input": "Carrer del Doctor Lanuza",
+      "normalized": "carrer del doctor lanuza",
       "type": null,
-      "name": "carrer dels vimeters"
+      "name": "carrer del doctor lanuza"
     },
     {
-      "input": "Carrer de Joaquín Sorolla",
-      "normalized": "carrer de joaquin sorolla",
+      "input": "Plaça del Carme",
+      "normalized": "placa del carme",
       "type": null,
-      "name": "carrer de joaquin sorolla"
+      "name": "placa del carme"
     },
     {
-      "input": "Carrer Sèquia de Faitanar",
-      "normalized": "carrer sequia de faitanar",
+      "input": "Carrer Lluís Vives",
+      "normalized": "carrer lluis vives",
       "type": null,
-      "name": "carrer sequia de faitanar"
+      "name": "carrer lluis vives"
     },
     {
-      "input": "Carrer Conde Ronree",
-      "normalized": "carrer conde ronree",
+      "input": "Carrer de José Antequera",
+      "normalized": "carrer de jose antequera",
       "type": null,
-      "name": "carrer conde ronree"
+      "name": "carrer de jose antequera"
     },
     {
-      "input": "Carrer del Cid Campeador",
-      "normalized": "carrer del cid campeador",
+      "input": "Carrer dels Furs",
+      "normalized": "carrer dels furs",
       "type": null,
-      "name": "carrer del cid campeador"
+      "name": "carrer dels furs"
     },
     {
-      "input": "Carrer de Belisario Betancur",
-      "normalized": "carrer de belisario betancur",
+      "input": "Carrer de Joaquín Rodrigo Vidre",
+      "normalized": "carrer de joaquin rodrigo vidre",
       "type": null,
-      "name": "carrer de belisario betancur"
+      "name": "carrer de joaquin rodrigo vidre"
     },
     {
-      "input": "Carrer del Doctor García Donato",
-      "normalized": "carrer del doctor garcia donato",
-      "type": null,
-      "name": "carrer del doctor garcia donato"
+      "input": "Carretera Sorlí",
+      "normalized": "carretera sorli",
+      "type": "carretera",
+      "name": "sorli"
     },
     {
-      "input": "Carrer de El Toro",
-      "normalized": "carrer de el toro",
+      "input": "Carrer de Villarta de San Juan",
+      "normalized": "carrer de villarta de san juan",
       "type": null,
-      "name": "carrer de el toro"
+      "name": "carrer de villarta de san juan"
     },
     {
-      "input": "Anell Verd Metropolità",
-      "normalized": "anell verd metropolita",
+      "input": "Carrer d'Isabel de Villena",
+      "normalized": "carrer d isabel de villena",
       "type": null,
-      "name": "anell verd metropolita"
+      "name": "carrer d isabel de villena"
     },
     {
-      "input": "Carrer del Mestre José Medina Ferrer",
-      "normalized": "carrer del mestre jose medina ferrer",
+      "input": "Avinguda del Mediterrani",
+      "normalized": "avinguda del mediterrani",
       "type": null,
-      "name": "carrer del mestre jose medina ferrer"
+      "name": "avinguda del mediterrani"
     },
     {
-      "input": "Carrer de l'Alcalde Juan García Milán",
-      "normalized": "carrer de l alcalde juan garcia milan",
+      "input": "Carrer de Massanassa",
+      "normalized": "carrer de massanassa",
       "type": null,
-      "name": "carrer de l alcalde juan garcia milan"
+      "name": "carrer de massanassa"
+    },
+    {
+      "input": "Passatge de Saragossa",
+      "normalized": "passatge de saragossa",
+      "type": null,
+      "name": "passatge de saragossa"
+    },
+    {
+      "input": "Carrer de Fernando Dicenta de Vera (Acadèmic)",
+      "normalized": "carrer de fernando dicenta de vera academic",
+      "type": null,
+      "name": "carrer de fernando dicenta de vera academic"
+    },
+    {
+      "input": "Carrer de Vicent Canet",
+      "normalized": "carrer de vicent canet",
+      "type": null,
+      "name": "carrer de vicent canet"
+    },
+    {
+      "input": "Carrer de la Marina Baixa",
+      "normalized": "carrer de la marina baixa",
+      "type": null,
+      "name": "carrer de la marina baixa"
+    },
+    {
+      "input": "Carrer de la Vila de l'Alcora",
+      "normalized": "carrer de la vila de l alcora",
+      "type": null,
+      "name": "carrer de la vila de l alcora"
+    },
+    {
+      "input": "Carrer d'Almassora",
+      "normalized": "carrer d almassora",
+      "type": null,
+      "name": "carrer d almassora"
+    },
+    {
+      "input": "Carrer de Navarrés",
+      "normalized": "carrer de navarres",
+      "type": null,
+      "name": "carrer de navarres"
+    },
+    {
+      "input": "Carrer 25 d'abril",
+      "normalized": "carrer 25 d abril",
+      "type": null,
+      "name": "carrer 25 d abril"
+    },
+    {
+      "input": "Plaça de la Llar",
+      "normalized": "placa de la llar",
+      "type": null,
+      "name": "placa de la llar"
+    },
+    {
+      "input": "Calle Maestro Fernando Martín",
+      "normalized": "calle maestro fernando martin",
+      "type": "calle",
+      "name": "maestro fernando martin"
+    },
+    {
+      "input": "Carrer de la Mare de Déu dels Desemparats",
+      "normalized": "carrer de la mare de deu dels desemparats",
+      "type": null,
+      "name": "carrer de la mare de deu dels desemparats"
+    },
+    {
+      "input": "Carrer del General Prim",
+      "normalized": "carrer del general prim",
+      "type": null,
+      "name": "carrer del general prim"
+    },
+    {
+      "input": "Camí de Penya-roja",
+      "normalized": "cami de penya roja",
+      "type": null,
+      "name": "cami de penya roja"
+    },
+    {
+      "input": "Carrer del Riu Arcos",
+      "normalized": "carrer del riu arcos",
+      "type": null,
+      "name": "carrer del riu arcos"
+    },
+    {
+      "input": "Carrer de Catadau",
+      "normalized": "carrer de catadau",
+      "type": null,
+      "name": "carrer de catadau"
+    },
+    {
+      "input": "Carrer del Cuirassat",
+      "normalized": "carrer del cuirassat",
+      "type": null,
+      "name": "carrer del cuirassat"
+    },
+    {
+      "input": "Plaça de Vicente Gil Ros (Medallista Paralímpic)",
+      "normalized": "placa de vicente gil ros medallista paralimpic",
+      "type": null,
+      "name": "placa de vicente gil ros medallista paralimpic"
+    },
+    {
+      "input": "Carrer de l'Àngel Custodi",
+      "normalized": "carrer de l angel custodi",
+      "type": null,
+      "name": "carrer de l angel custodi"
+    },
+    {
+      "input": "Carrer de Mendoza",
+      "normalized": "carrer de mendoza",
+      "type": null,
+      "name": "carrer de mendoza"
+    },
+    {
+      "input": "Carrer del Historiador Beuter",
+      "normalized": "carrer del historiador beuter",
+      "type": null,
+      "name": "carrer del historiador beuter"
+    },
+    {
+      "input": "Passatge d'Emili Maria Aparicio Olmos",
+      "normalized": "passatge d emili maria aparicio olmos",
+      "type": null,
+      "name": "passatge d emili maria aparicio olmos"
+    },
+    {
+      "input": "Carrer de l'Escultor Aixa",
+      "normalized": "carrer de l escultor aixa",
+      "type": null,
+      "name": "carrer de l escultor aixa"
+    },
+    {
+      "input": "Carrer d'Alfonso de Córdoba",
+      "normalized": "carrer d alfonso de cordoba",
+      "type": null,
+      "name": "carrer d alfonso de cordoba"
+    },
+    {
+      "input": "Plaça del Professor Tamarit Olmos",
+      "normalized": "placa del professor tamarit olmos",
+      "type": null,
+      "name": "placa del professor tamarit olmos"
+    },
+    {
+      "input": "Carrer de Busot",
+      "normalized": "carrer de busot",
+      "type": null,
+      "name": "carrer de busot"
+    },
+    {
+      "input": "Carrer del Mestre Sosa",
+      "normalized": "carrer del mestre sosa",
+      "type": null,
+      "name": "carrer del mestre sosa"
+    },
+    {
+      "input": "Avinguda de Pi i Margall",
+      "normalized": "avinguda de pi i margall",
+      "type": null,
+      "name": "avinguda de pi i margall"
+    },
+    {
+      "input": "Carrer de Severo Ochoa",
+      "normalized": "carrer de severo ochoa",
+      "type": null,
+      "name": "carrer de severo ochoa"
+    },
+    {
+      "input": "Carrer Victòria",
+      "normalized": "carrer victoria",
+      "type": null,
+      "name": "carrer victoria"
+    },
+    {
+      "input": "Carrer de Beethoven",
+      "normalized": "carrer de beethoven",
+      "type": null,
+      "name": "carrer de beethoven"
+    },
+    {
+      "input": "Carrer de Sant Llàtzer",
+      "normalized": "carrer de sant llatzer",
+      "type": null,
+      "name": "carrer de sant llatzer"
+    },
+    {
+      "input": "Avenida Amado Granell Mesado",
+      "normalized": "avenida amado granell mesado",
+      "type": "avenida",
+      "name": "amado granell mesado"
+    },
+    {
+      "input": "Plaça de Sor Guillermina (filla de la caritat)",
+      "normalized": "placa de sor guillermina filla de la caritat",
+      "type": null,
+      "name": "placa de sor guillermina filla de la caritat"
+    },
+    {
+      "input": "Carrer de los Isidros",
+      "normalized": "carrer de los isidros",
+      "type": null,
+      "name": "carrer de los isidros"
+    },
+    {
+      "input": "Avinguda dels Rosers",
+      "normalized": "avinguda dels rosers",
+      "type": null,
+      "name": "avinguda dels rosers"
+    },
+    {
+      "input": "Carrer del Ravanell",
+      "normalized": "carrer del ravanell",
+      "type": null,
+      "name": "carrer del ravanell"
+    },
+    {
+      "input": "Carrer de Felipe Rinaldi",
+      "normalized": "carrer de felipe rinaldi",
+      "type": null,
+      "name": "carrer de felipe rinaldi"
+    },
+    {
+      "input": "Carrer del Convent",
+      "normalized": "carrer del convent",
+      "type": null,
+      "name": "carrer del convent"
+    },
+    {
+      "input": "Carrer de la Ciutat de l'Aprenent",
+      "normalized": "carrer de la ciutat de l aprenent",
+      "type": null,
+      "name": "carrer de la ciutat de l aprenent"
+    },
+    {
+      "input": "Carrer de Ramón y Cajal",
+      "normalized": "carrer de ramon y cajal",
+      "type": null,
+      "name": "carrer de ramon y cajal"
+    },
+    {
+      "input": "Entrada del Punxo",
+      "normalized": "entrada del punxo",
+      "type": null,
+      "name": "entrada del punxo"
+    },
+    {
+      "input": "Plaça del Camp de Morvedre",
+      "normalized": "placa del camp de morvedre",
+      "type": null,
+      "name": "placa del camp de morvedre"
+    },
+    {
+      "input": "Carrer de l'Assut",
+      "normalized": "carrer de l assut",
+      "type": null,
+      "name": "carrer de l assut"
+    },
+    {
+      "input": "Carrer de Santa Teresa",
+      "normalized": "carrer de santa teresa",
+      "type": null,
+      "name": "carrer de santa teresa"
+    },
+    {
+      "input": "Passeig del Doctor José Mir Pallardp",
+      "normalized": "passeig del doctor jose mir pallardp",
+      "type": null,
+      "name": "passeig del doctor jose mir pallardp"
+    },
+    {
+      "input": "Sant Miquel dels Reis",
+      "normalized": "sant miquel dels reis",
+      "type": null,
+      "name": "sant miquel dels reis"
+    },
+    {
+      "input": "Els guardians del pont",
+      "normalized": "els guardians del pont",
+      "type": null,
+      "name": "els guardians del pont"
+    },
+    {
+      "input": "Tortugas marinas",
+      "normalized": "tortugas marinas",
+      "type": null,
+      "name": "tortugas marinas"
+    },
+    {
+      "input": "Biblioteca Municipal Joanot Martorell",
+      "normalized": "biblioteca municipal joanot martorell",
+      "type": null,
+      "name": "biblioteca municipal joanot martorell"
+    },
+    {
+      "input": "Facultats - Manuel Broseta",
+      "normalized": "facultats manuel broseta",
+      "type": null,
+      "name": "facultats manuel broseta"
+    },
+    {
+      "input": "Carrer de Foios",
+      "normalized": "carrer de foios",
+      "type": null,
+      "name": "carrer de foios"
+    },
+    {
+      "input": "Carrer del Mestre Palau",
+      "normalized": "carrer del mestre palau",
+      "type": null,
+      "name": "carrer del mestre palau"
+    },
+    {
+      "input": "Carrer Sant Joan de Ribera",
+      "normalized": "carrer sant joan de ribera",
+      "type": null,
+      "name": "carrer sant joan de ribera"
+    },
+    {
+      "input": "Calle de las Eras",
+      "normalized": "calle de las eras",
+      "type": "calle",
+      "name": "de las eras"
+    },
+    {
+      "input": "Carrer de Godella",
+      "normalized": "carrer de godella",
+      "type": null,
+      "name": "carrer de godella"
+    },
+    {
+      "input": "Carrer de Rabosar",
+      "normalized": "carrer de rabosar",
+      "type": null,
+      "name": "carrer de rabosar"
+    },
+    {
+      "input": "Carrer del Pintor Vicent Borrás",
+      "normalized": "carrer del pintor vicent borras",
+      "type": null,
+      "name": "carrer del pintor vicent borras"
+    },
+    {
+      "input": "Carrer Sant Gil",
+      "normalized": "carrer sant gil",
+      "type": null,
+      "name": "carrer sant gil"
+    },
+    {
+      "input": "Carrer de Folch de Cardona",
+      "normalized": "carrer de folch de cardona",
+      "type": null,
+      "name": "carrer de folch de cardona"
+    },
+    {
+      "input": "Carrer del Marqués de Campo",
+      "normalized": "carrer del marques de campo",
+      "type": null,
+      "name": "carrer del marques de campo"
+    },
+    {
+      "input": "Camí de Faitanar",
+      "normalized": "cami de faitanar",
+      "type": null,
+      "name": "cami de faitanar"
+    },
+    {
+      "input": "Carrer de la Mare de Déu de l'Olivar",
+      "normalized": "carrer de la mare de deu de l olivar",
+      "type": null,
+      "name": "carrer de la mare de deu de l olivar"
+    },
+    {
+      "input": "Carrer de Violant d'Hongria",
+      "normalized": "carrer de violant d hongria",
+      "type": null,
+      "name": "carrer de violant d hongria"
+    },
+    {
+      "input": "Carril Bici Picanya - Barranc de Xiva",
+      "normalized": "carril bici picanya barranc de xiva",
+      "type": null,
+      "name": "carril bici picanya barranc de xiva"
+    },
+    {
+      "input": "Entrada del Rullo",
+      "normalized": "entrada del rullo",
+      "type": null,
+      "name": "entrada del rullo"
+    },
+    {
+      "input": "Carrer de Francisco de Bellvís",
+      "normalized": "carrer de francisco de bellvis",
+      "type": null,
+      "name": "carrer de francisco de bellvis"
+    },
+    {
+      "input": "Carrer de Pere Maça",
+      "normalized": "carrer de pere maca",
+      "type": null,
+      "name": "carrer de pere maca"
+    },
+    {
+      "input": "Carrer del Sol",
+      "normalized": "carrer del sol",
+      "type": null,
+      "name": "carrer del sol"
+    },
+    {
+      "input": "Camí Vell de Carpesa a Borbotó",
+      "normalized": "cami vell de carpesa a borboto",
+      "type": null,
+      "name": "cami vell de carpesa a borboto"
+    },
+    {
+      "input": "Avinguda de Manuel Vilar",
+      "normalized": "avinguda de manuel vilar",
+      "type": null,
+      "name": "avinguda de manuel vilar"
+    },
+    {
+      "input": "Carrer de Gabriel López Catalá",
+      "normalized": "carrer de gabriel lopez catala",
+      "type": null,
+      "name": "carrer de gabriel lopez catala"
+    },
+    {
+      "input": "Carrer de Quart",
+      "normalized": "carrer de quart",
+      "type": null,
+      "name": "carrer de quart"
     },
     {
       "input": "Carrer del Pintor Sorolla",
@@ -182,628 +614,196 @@
       "name": "carrer del pintor sorolla"
     },
     {
-      "input": "Carrer d'en Guillem Ferrer",
-      "normalized": "carrer d en guillem ferrer",
+      "input": "Carrer Primer de Maig",
+      "normalized": "carrer primer de maig",
       "type": null,
-      "name": "carrer d en guillem ferrer"
+      "name": "carrer primer de maig"
     },
     {
-      "input": "Carrer de Manuel Peris Gómez",
-      "normalized": "carrer de manuel peris gomez",
+      "input": "Camí de Valladar",
+      "normalized": "cami de valladar",
       "type": null,
-      "name": "carrer de manuel peris gomez"
+      "name": "cami de valladar"
     },
     {
-      "input": "Avenida de las Cortes Valencianas",
-      "normalized": "avenida de las cortes valencianas",
-      "type": "avenida",
-      "name": "de las cortes valencianas"
-    },
-    {
-      "input": "C/ del Baró de San Petrillo",
-      "normalized": "calle del baro de san petrillo",
-      "type": "calle",
-      "name": "del baro de san petrillo"
-    },
-    {
-      "input": "Plaça de l'Urbanista Antonio Sancho",
-      "normalized": "placa de l urbanista antonio sancho",
-      "type": null,
-      "name": "placa de l urbanista antonio sancho"
-    },
-    {
-      "input": "Carrer de Gavarda",
-      "normalized": "carrer de gavarda",
-      "type": null,
-      "name": "carrer de gavarda"
-    },
-    {
-      "input": "Carrer del Pouet de la Pedrereta",
-      "normalized": "carrer del pouet de la pedrereta",
-      "type": null,
-      "name": "carrer del pouet de la pedrereta"
-    },
-    {
-      "input": "Carrer del Barranc",
-      "normalized": "carrer del barranc",
-      "type": null,
-      "name": "carrer del barranc"
-    },
-    {
-      "input": "Avenida de Ausias March",
-      "normalized": "avenida de ausias march",
-      "type": "avenida",
-      "name": "de ausias march"
-    },
-    {
-      "input": "Calle Lauri Volpi",
-      "normalized": "calle lauri volpi",
-      "type": "calle",
-      "name": "lauri volpi"
-    },
-    {
-      "input": "Carrer de Mariano Aser",
-      "normalized": "carrer de mariano aser",
-      "type": null,
-      "name": "carrer de mariano aser"
-    },
-    {
-      "input": "Carrer L'Almara",
-      "normalized": "carrer l almara",
-      "type": null,
-      "name": "carrer l almara"
-    },
-    {
-      "input": "Carrer de Julio Chornet López",
-      "normalized": "carrer de julio chornet lopez",
-      "type": null,
-      "name": "carrer de julio chornet lopez"
-    },
-    {
-      "input": "Avenida de Campanar",
-      "normalized": "avenida de campanar",
-      "type": "avenida",
-      "name": "de campanar"
-    },
-    {
-      "input": "Carrer de Joan Aguilar",
-      "normalized": "carrer de joan aguilar",
-      "type": null,
-      "name": "carrer de joan aguilar"
-    },
-    {
-      "input": "Carrer del Poeta Antonino Chocomeli",
-      "normalized": "carrer del poeta antonino chocomeli",
-      "type": null,
-      "name": "carrer del poeta antonino chocomeli"
-    },
-    {
-      "input": "Carrer d'Eixarchs",
-      "normalized": "carrer d eixarchs",
-      "type": null,
-      "name": "carrer d eixarchs"
-    },
-    {
-      "input": "Carrer de la Creu Nova",
-      "normalized": "carrer de la creu nova",
-      "type": null,
-      "name": "carrer de la creu nova"
-    },
-    {
-      "input": "Carrer de Sant Cristòfol",
-      "normalized": "carrer de sant cristofol",
-      "type": null,
-      "name": "carrer de sant cristofol"
-    },
-    {
-      "input": "Carrer del Tossalet",
-      "normalized": "carrer del tossalet",
-      "type": null,
-      "name": "carrer del tossalet"
-    },
-    {
-      "input": "Plaça del Col·legi del Patriarca",
-      "normalized": "placa del col·legi del patriarca",
-      "type": null,
-      "name": "placa del col·legi del patriarca"
-    },
-    {
-      "input": "Assagador de la Torre",
-      "normalized": "assagador de la torre",
-      "type": null,
-      "name": "assagador de la torre"
-    },
-    {
-      "input": "Carrer del Doctor Fleming",
-      "normalized": "carrer del doctor fleming",
-      "type": null,
-      "name": "carrer del doctor fleming"
-    },
-    {
-      "input": "Assagador de la Torre",
-      "normalized": "assagador de la torre",
-      "type": null,
-      "name": "assagador de la torre"
-    },
-    {
-      "input": "Carrer de l'Asil de la Infància",
-      "normalized": "carrer de l asil de la infancia",
-      "type": null,
-      "name": "carrer de l asil de la infancia"
-    },
-    {
-      "input": "Carril Bici Grans Vies",
-      "normalized": "carril bici grans vies",
-      "type": null,
-      "name": "carril bici grans vies"
-    },
-    {
-      "input": "Calle Reverendo Agustín Sancho Bargues",
-      "normalized": "calle reverendo agustin sancho bargues",
-      "type": "calle",
-      "name": "reverendo agustin sancho bargues"
-    },
-    {
-      "input": "Carrer de Sant Valero",
-      "normalized": "carrer de sant valero",
-      "type": null,
-      "name": "carrer de sant valero"
-    },
-    {
-      "input": "Carrer Sant Blai",
-      "normalized": "carrer sant blai",
-      "type": null,
-      "name": "carrer sant blai"
-    },
-    {
-      "input": "Carrer d'Agustina d'Aragó",
-      "normalized": "carrer d agustina d arago",
-      "type": null,
-      "name": "carrer d agustina d arago"
-    },
-    {
-      "input": "Carrer de Pere Andreu",
-      "normalized": "carrer de pere andreu",
-      "type": null,
-      "name": "carrer de pere andreu"
-    },
-    {
-      "input": "Plaça del Pintor Rigoberto Soler",
-      "normalized": "placa del pintor rigoberto soler",
-      "type": null,
-      "name": "placa del pintor rigoberto soler"
-    },
-    {
-      "input": "Carrer Finestrat",
-      "normalized": "carrer finestrat",
-      "type": null,
-      "name": "carrer finestrat"
-    },
-    {
-      "input": "Carrer de la Mare de Déu del Rebollet",
-      "normalized": "carrer de la mare de deu del rebollet",
-      "type": null,
-      "name": "carrer de la mare de deu del rebollet"
-    },
-    {
-      "input": "Plaça de Roma",
-      "normalized": "placa de roma",
-      "type": null,
-      "name": "placa de roma"
-    },
-    {
-      "input": "Carrer de Sant Antoni Perpendicular",
-      "normalized": "carrer de sant antoni perpendicular",
-      "type": null,
-      "name": "carrer de sant antoni perpendicular"
-    },
-    {
-      "input": "Carrer d'Agustí Centelles Ossó (Fotògraf)",
-      "normalized": "carrer d agusti centelles osso fotograf",
-      "type": null,
-      "name": "carrer d agusti centelles osso fotograf"
-    },
-    {
-      "input": "Carrer de Sant Joan de la Creu",
-      "normalized": "carrer de sant joan de la creu",
-      "type": null,
-      "name": "carrer de sant joan de la creu"
-    },
-    {
-      "input": "Avinguda de Federico García Lorca",
-      "normalized": "avinguda de federico garcia lorca",
+      "input": "Carrer de Sollana",
+      "normalized": "carrer de sollana",
       "type": null,
-      "name": "avinguda de federico garcia lorca"
+      "name": "carrer de sollana"
     },
     {
-      "input": "Carrer de Colom",
-      "normalized": "carrer de colom",
+      "input": "Entrada de Tamarit",
+      "normalized": "entrada de tamarit",
       "type": null,
-      "name": "carrer de colom"
+      "name": "entrada de tamarit"
     },
     {
-      "input": "Camí de les Vinyes",
-      "normalized": "cami de les vinyes",
+      "input": "Carrer de Meliana",
+      "normalized": "carrer de meliana",
       "type": null,
-      "name": "cami de les vinyes"
+      "name": "carrer de meliana"
     },
     {
-      "input": "Polígono Numero Cuatro",
-      "normalized": "poligono numero cuatro",
+      "input": "Carrer d'Alacant",
+      "normalized": "carrer d alacant",
       "type": null,
-      "name": "poligono numero cuatro"
+      "name": "carrer d alacant"
     },
     {
-      "input": "Carrer de Cervantes",
-      "normalized": "carrer de cervantes",
+      "input": "Carrer Juan Puertes",
+      "normalized": "carrer juan puertes",
       "type": null,
-      "name": "carrer de cervantes"
+      "name": "carrer juan puertes"
     },
     {
-      "input": "Carrer de Salvador Giner",
-      "normalized": "carrer de salvador giner",
+      "input": "Carrer de la Basseta de Barber",
+      "normalized": "carrer de la basseta de barber",
       "type": null,
-      "name": "carrer de salvador giner"
+      "name": "carrer de la basseta de barber"
     },
     {
-      "input": "Carrer Particular (Avinguda del Cid 152)",
-      "normalized": "carrer particular avinguda del cid 152",
+      "input": "Carrer de l'Arxiprest Navarro Nogueroles",
+      "normalized": "carrer de l arxiprest navarro nogueroles",
       "type": null,
-      "name": "carrer particular avinguda del cid 152"
+      "name": "carrer de l arxiprest navarro nogueroles"
     },
     {
-      "input": "Benicalap",
-      "normalized": "benicalap",
+      "input": "Carrer dels Forners de Castellar",
+      "normalized": "carrer dels forners de castellar",
       "type": null,
-      "name": "benicalap"
+      "name": "carrer dels forners de castellar"
     },
     {
-      "input": "Museu de la Universitat de València d'Història Natural",
-      "normalized": "museu de la universitat de valencia d historia natural",
+      "input": "Avinguda del Cardenal Benlloch",
+      "normalized": "avinguda del cardenal benlloch",
       "type": null,
-      "name": "museu de la universitat de valencia d historia natural"
+      "name": "avinguda del cardenal benlloch"
     },
     {
-      "input": "C/ Palleter",
-      "normalized": "calle palleter",
-      "type": "calle",
-      "name": "palleter"
-    },
-    {
-      "input": "Sala Russafa",
-      "normalized": "sala russafa",
-      "type": null,
-      "name": "sala russafa"
-    },
-    {
-      "input": "Mislata",
-      "normalized": "mislata",
-      "type": null,
-      "name": "mislata"
-    },
-    {
-      "input": "Carrer de José Ruiz Azorín",
-      "normalized": "carrer de jose ruiz azorin",
-      "type": null,
-      "name": "carrer de jose ruiz azorin"
-    },
-    {
-      "input": "Carrer Doctor López Trigo",
-      "normalized": "carrer doctor lopez trigo",
-      "type": null,
-      "name": "carrer doctor lopez trigo"
-    },
-    {
-      "input": "Plaça d'Àustria",
-      "normalized": "placa d austria",
-      "type": null,
-      "name": "placa d austria"
-    },
-    {
-      "input": "Calle Mayor",
-      "normalized": "calle mayor",
-      "type": "calle",
-      "name": "mayor"
-    },
-    {
-      "input": "Carrer de l'Algepser",
-      "normalized": "carrer de l algepser",
-      "type": null,
-      "name": "carrer de l algepser"
-    },
-    {
-      "input": "Carrer de Sant Robert",
-      "normalized": "carrer de sant robert",
-      "type": null,
-      "name": "carrer de sant robert"
-    },
-    {
-      "input": "Carrer dels Forners",
-      "normalized": "carrer dels forners",
-      "type": null,
-      "name": "carrer dels forners"
-    },
-    {
-      "input": "Plaça de Gerardo Salvador i Moros",
-      "normalized": "placa de gerardo salvador i moros",
-      "type": null,
-      "name": "placa de gerardo salvador i moros"
-    },
-    {
-      "input": "Carrer de l'Assagador de les Monges",
-      "normalized": "carrer de l assagador de les monges",
-      "type": null,
-      "name": "carrer de l assagador de les monges"
-    },
-    {
-      "input": "Carrer dels Escudillers",
-      "normalized": "carrer dels escudillers",
-      "type": null,
-      "name": "carrer dels escudillers"
-    },
-    {
-      "input": "Camí del Realenc",
-      "normalized": "cami del realenc",
-      "type": null,
-      "name": "cami del realenc"
-    },
-    {
-      "input": "Carrer de la Pau",
-      "normalized": "carrer de la pau",
-      "type": null,
-      "name": "carrer de la pau"
-    },
-    {
-      "input": "Carrer del Cardenal Cisneros",
-      "normalized": "carrer del cardenal cisneros",
-      "type": null,
-      "name": "carrer del cardenal cisneros"
-    },
-    {
-      "input": "Distribuïdor Sud",
-      "normalized": "distribuidor sud",
-      "type": null,
-      "name": "distribuidor sud"
-    },
-    {
-      "input": "Salida 5",
-      "normalized": "salida 5",
-      "type": null,
-      "name": "salida 5"
-    },
-    {
-      "input": "Carrer de José Belenguer Cuenca",
-      "normalized": "carrer de jose belenguer cuenca",
-      "type": null,
-      "name": "carrer de jose belenguer cuenca"
-    },
-    {
-      "input": "Carrer de Sant Josep de l'Horta",
-      "normalized": "carrer de sant josep de l horta",
-      "type": null,
-      "name": "carrer de sant josep de l horta"
-    },
-    {
-      "input": "Carrer dels Pescadors",
-      "normalized": "carrer dels pescadors",
-      "type": null,
-      "name": "carrer dels pescadors"
-    },
-    {
-      "input": "Carrer de Ferrer i Bigné",
-      "normalized": "carrer de ferrer i bigne",
-      "type": null,
-      "name": "carrer de ferrer i bigne"
-    },
-    {
-      "input": "Avinguda de la Generalitat Valenciana",
-      "normalized": "avinguda de la generalitat valenciana",
-      "type": null,
-      "name": "avinguda de la generalitat valenciana"
-    },
-    {
-      "input": "Carrer de Ciscar",
-      "normalized": "carrer de ciscar",
-      "type": null,
-      "name": "carrer de ciscar"
-    },
-    {
-      "input": "Carrer de les Tretze Roses",
-      "normalized": "carrer de les tretze roses",
-      "type": null,
-      "name": "carrer de les tretze roses"
-    },
-    {
-      "input": "Carrer del Doctor José Sarrió Muñoz",
-      "normalized": "carrer del doctor jose sarrio munoz",
-      "type": null,
-      "name": "carrer del doctor jose sarrio munoz"
-    },
-    {
-      "input": "Carrer Mare de Déu de la Llum",
-      "normalized": "carrer mare de deu de la llum",
-      "type": null,
-      "name": "carrer mare de deu de la llum"
-    },
-    {
-      "input": "Plaça del País Valencià",
-      "normalized": "placa del pais valencia",
-      "type": null,
-      "name": "placa del pais valencia"
-    },
-    {
-      "input": "Carrer de Luis Simarro",
-      "normalized": "carrer de luis simarro",
-      "type": null,
-      "name": "carrer de luis simarro"
-    },
-    {
-      "input": "Entrada de la Casa de l'Hombre",
-      "normalized": "entrada de la casa de l hombre",
-      "type": null,
-      "name": "entrada de la casa de l hombre"
-    },
-    {
-      "input": "Carrer de l'Historiador Chabret",
-      "normalized": "carrer de l historiador chabret",
-      "type": null,
-      "name": "carrer de l historiador chabret"
-    },
-    {
-      "input": "Avenida del Doctor Gómez Ferrer",
-      "normalized": "avenida del doctor gomez ferrer",
-      "type": "avenida",
-      "name": "del doctor gomez ferrer"
-    },
-    {
-      "input": "Carrer del Mig",
-      "normalized": "carrer del mig",
-      "type": null,
-      "name": "carrer del mig"
-    },
-    {
-      "input": "Carrer de Colon",
-      "normalized": "carrer de colon",
+      "input": "Camí de Vera",
+      "normalized": "cami de vera",
       "type": null,
-      "name": "carrer de colon"
+      "name": "cami de vera"
     },
     {
-      "input": "Carrer de Cervantes",
-      "normalized": "carrer de cervantes",
+      "input": "Carrer d'Emili Baró",
+      "normalized": "carrer d emili baro",
       "type": null,
-      "name": "carrer de cervantes"
+      "name": "carrer d emili baro"
     },
     {
-      "input": "Carrer del Pare Presentat",
-      "normalized": "carrer del pare presentat",
+      "input": "Carrer de Borrull",
+      "normalized": "carrer de borrull",
       "type": null,
-      "name": "carrer del pare presentat"
+      "name": "carrer de borrull"
     },
     {
-      "input": "Avinguda de Pio Baroja",
-      "normalized": "avinguda de pio baroja",
+      "input": "Carrer de Félix del Río (activista veïnal)",
+      "normalized": "carrer de felix del rio activista veinal",
       "type": null,
-      "name": "avinguda de pio baroja"
+      "name": "carrer de felix del rio activista veinal"
     },
     {
-      "input": "C. del Hospital",
-      "normalized": "calle del hospital",
-      "type": "calle",
-      "name": "del hospital"
-    },
-    {
-      "input": "Carrer d'Alcanyís",
-      "normalized": "carrer d alcanyis",
-      "type": null,
-      "name": "carrer d alcanyis"
-    },
-    {
-      "input": "Carrer d'Oltà",
-      "normalized": "carrer d olta",
+      "input": "Carrer de Juan de Garay",
+      "normalized": "carrer de juan de garay",
       "type": null,
-      "name": "carrer d olta"
+      "name": "carrer de juan de garay"
     },
     {
-      "input": "Carrer de Conca",
-      "normalized": "carrer de conca",
+      "input": "Carrer de l'Horta Nord",
+      "normalized": "carrer de l horta nord",
       "type": null,
-      "name": "carrer de conca"
+      "name": "carrer de l horta nord"
     },
     {
-      "input": "Carrer de Joaquín Ballester",
-      "normalized": "carrer de joaquin ballester",
+      "input": "Carrer de la Nau",
+      "normalized": "carrer de la nau",
       "type": null,
-      "name": "carrer de joaquin ballester"
+      "name": "carrer de la nau"
     },
     {
-      "input": "Carrer de l'Escultor Alfons Gabino",
-      "normalized": "carrer de l escultor alfons gabino",
+      "input": "Carrer de Luis Bolinches Compañ",
+      "normalized": "carrer de luis bolinches compan",
       "type": null,
-      "name": "carrer de l escultor alfons gabino"
+      "name": "carrer de luis bolinches compan"
     },
     {
-      "input": "Carrer de la Mare de Déu dels Reis",
-      "normalized": "carrer de la mare de deu dels reis",
+      "input": "Carrer de Pedro Cámara (Pintor)",
+      "normalized": "carrer de pedro camara pintor",
       "type": null,
-      "name": "carrer de la mare de deu dels reis"
+      "name": "carrer de pedro camara pintor"
     },
     {
-      "input": "Carrer de Los Pedrones",
-      "normalized": "carrer de los pedrones",
+      "input": "Carrer de Russafa",
+      "normalized": "carrer de russafa",
       "type": null,
-      "name": "carrer de los pedrones"
+      "name": "carrer de russafa"
     },
     {
-      "input": "Carrer de Pere Cabanes",
-      "normalized": "carrer de pere cabanes",
+      "input": "Carrer de Trafalgar",
+      "normalized": "carrer de trafalgar",
       "type": null,
-      "name": "carrer de pere cabanes"
+      "name": "carrer de trafalgar"
     },
     {
-      "input": "Carrer de Sant Domènec Savio",
-      "normalized": "carrer de sant domenec savio",
+      "input": "Carrer del Clariano",
+      "normalized": "carrer del clariano",
       "type": null,
-      "name": "carrer de sant domenec savio"
+      "name": "carrer del clariano"
     },
     {
-      "input": "Carrer de Vilanova de Castelló",
-      "normalized": "carrer de vilanova de castello",
+      "input": "Carrer del Justícia",
+      "normalized": "carrer del justicia",
       "type": null,
-      "name": "carrer de vilanova de castello"
+      "name": "carrer del justicia"
     },
     {
-      "input": "Carrer del Doctor Gómez Ferrer",
-      "normalized": "carrer del doctor gomez ferrer",
+      "input": "Carrer del Pare Vicent",
+      "normalized": "carrer del pare vicent",
       "type": null,
-      "name": "carrer del doctor gomez ferrer"
+      "name": "carrer del pare vicent"
     },
     {
-      "input": "Carrer del Moro Zeid",
-      "normalized": "carrer del moro zeid",
+      "input": "Carrer del Reverend Rafael Tramoyeres",
+      "normalized": "carrer del reverend rafael tramoyeres",
       "type": null,
-      "name": "carrer del moro zeid"
+      "name": "carrer del reverend rafael tramoyeres"
     },
     {
-      "input": "Carrer del Poeta Iranzo Simón",
-      "normalized": "carrer del poeta iranzo simon",
+      "input": "Carrer dels Traginers;Traginers",
+      "normalized": "carrer dels traginers traginers",
       "type": null,
-      "name": "carrer del poeta iranzo simon"
+      "name": "carrer dels traginers traginers"
     },
     {
-      "input": "Carrer dels Drets",
-      "normalized": "carrer dels drets",
+      "input": "Plaça de Cánovas del Castillo",
+      "normalized": "placa de canovas del castillo",
       "type": null,
-      "name": "carrer dels drets"
-    },
-    {
-      "input": "Gran Via del Marqués del Túria",
-      "normalized": "gran via del marques del turia",
-      "type": "gran via",
-      "name": "del marques del turia"
+      "name": "placa de canovas del castillo"
     },
     {
-      "input": "Plaça de Mossén Sorell",
-      "normalized": "placa de mossen sorell",
+      "input": "Plaça del Doctor Berenguer Ferrer",
+      "normalized": "placa del doctor berenguer ferrer",
       "type": null,
-      "name": "placa de mossen sorell"
+      "name": "placa del doctor berenguer ferrer"
     },
     {
-      "input": "Sant Jordi",
-      "normalized": "sant jordi",
+      "input": "Carrer de Bolbait",
+      "normalized": "carrer de bolbait",
       "type": null,
-      "name": "sant jordi"
+      "name": "carrer de bolbait"
     },
     {
-      "input": "Carrer del Vent de Llebeig",
-      "normalized": "carrer del vent de llebeig",
+      "input": "Travessera de Vera",
+      "normalized": "travessera de vera",
       "type": null,
-      "name": "carrer del vent de llebeig"
+      "name": "travessera de vera"
     },
     {
-      "input": "Carrer d'Aldaia",
-      "normalized": "carrer d aldaia",
+      "input": "Carrer de Joan Fuster",
+      "normalized": "carrer de joan fuster",
       "type": null,
-      "name": "carrer d aldaia"
+      "name": "carrer de joan fuster"
     }
   ]
 }

@@ -108,8 +108,8 @@
       "centreLongitude": -8.415629,
       "gbfsDiscoveryUrl": "https://acoruna.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-acoruna.json",
-      "dataSizeBytes": 6191902,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 6454247,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "ambici",
@@ -162,8 +162,8 @@
       "centreLongitude": 2.10556,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ambici.json",
-      "dataSizeBytes": 48277595,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 49268143,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "aqta",
@@ -216,8 +216,8 @@
       "centreLongitude": -2.983985,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/auray-quiberon/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-aqta.json",
-      "dataSizeBytes": 3228680,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 3270253,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "acces-velo",
@@ -333,7 +333,7 @@
       "operator": "Ecovelo",
       "mainCity": "Saint-Pierre",
       "country": "FR",
-      "stationCount": 35,
+      "stationCount": 36,
       "stationSamples": [
         [
           -21.33161,
@@ -378,8 +378,8 @@
       "centreLongitude": 55.430334,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/altervelo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-altervelo.json",
-      "dataSizeBytes": 11135447,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 11300231,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "auch-velo-c",
@@ -765,7 +765,7 @@
       "operator": "UIP Bauer Media Outdoor Norge AS",
       "mainCity": "Bergen",
       "country": "NO",
-      "stationCount": 98,
+      "stationCount": 97,
       "stationSamples": [
         [
           60.38115,
@@ -810,8 +810,8 @@
       "centreLongitude": 5.323859,
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/bergenbysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bergen-bysykkel.json",
-      "dataSizeBytes": 9360148,
-      "releaseTag": "data-2026-08-no"
+      "dataSizeBytes": 9545034,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bergisches-e-bike",
@@ -873,7 +873,7 @@
       "operator": "205",
       "mainCity": "Belfast",
       "country": "IE",
-      "stationCount": 64,
+      "stationCount": 65,
       "stationSamples": [
         [
           54.59819,
@@ -918,8 +918,8 @@
       "centreLongitude": -5.923221,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Belfast/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-belfast.json",
-      "dataSizeBytes": 12815424,
-      "releaseTag": "data-2026-08-ie"
+      "dataSizeBytes": 13544205,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-birmingham",
@@ -1035,7 +1035,7 @@
       "operator": "205",
       "mainCity": "Bournemouth",
       "country": "GB",
-      "stationCount": 398,
+      "stationCount": 399,
       "stationSamples": [
         [
           50.71655,
@@ -1080,8 +1080,8 @@
       "centreLongitude": -1.871028,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/BCP/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl.json",
-      "dataSizeBytes": 19197774,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 19637537,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-bradford",
@@ -1143,7 +1143,7 @@
       "operator": "205",
       "mainCity": "Brighton",
       "country": "GB",
-      "stationCount": 111,
+      "stationCount": 119,
       "stationSamples": [
         [
           50.82799,
@@ -1188,8 +1188,8 @@
       "centreLongitude": -0.134241,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Brighton/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-brighton.json",
-      "dataSizeBytes": 13859288,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 14032303,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-canterbury",
@@ -1512,8 +1512,8 @@
       "centreLongitude": -1.22134,
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Isle_of_Wight/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-newport.json",
-      "dataSizeBytes": 12432861,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 12757028,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-norwich",
@@ -1620,8 +1620,8 @@
       "centreLongitude": -4.133021,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Plymouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-plymouth.json",
-      "dataSizeBytes": 13441573,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 13708420,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-portsmouth",
@@ -1629,7 +1629,7 @@
       "operator": "205",
       "mainCity": "Portsmouth",
       "country": "GB",
-      "stationCount": 104,
+      "stationCount": 100,
       "stationSamples": [
         [
           50.79719,
@@ -1674,8 +1674,8 @@
       "centreLongitude": -1.07347,
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Portsmouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-portsmouth.json",
-      "dataSizeBytes": 8033866,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 8235542,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-redruth",
@@ -1683,7 +1683,7 @@
       "operator": "205",
       "mainCity": "Redruth",
       "country": "GB",
-      "stationCount": 102,
+      "stationCount": 105,
       "stationSamples": [
         [
           50.17115,
@@ -1728,8 +1728,8 @@
       "centreLongitude": -5.143485,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Cornwall/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-redruth.json",
-      "dataSizeBytes": 34640521,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 37825818,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-southampton",
@@ -1782,8 +1782,8 @@
       "centreLongitude": -1.40829,
       "gbfsDiscoveryUrl": "https://gbfs.beryl.cc/v2_2/Southampton/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-southampton.json",
-      "dataSizeBytes": 16739314,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 16895706,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-stevenage",
@@ -1899,7 +1899,7 @@
       "operator": "205",
       "mainCity": "Weymouth",
       "country": "GB",
-      "stationCount": 32,
+      "stationCount": 33,
       "stationSamples": [
         [
           50.61147,
@@ -1937,15 +1937,15 @@
       "boundingBox": {
         "south": 50.541011,
         "west": -2.540225,
-        "north": 50.742671,
+        "north": 50.743164,
         "east": -2.377702
       },
       "centreLatitude": 50.641841,
       "centreLongitude": -2.458964,
       "gbfsDiscoveryUrl": "https://beryl-gbfs-production.web.app/v2_2/Weymouth/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-beryl-weymouth.json",
-      "dataSizeBytes": 5350902,
-      "releaseTag": "data-2026-08-gb"
+      "dataSizeBytes": 5474226,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "beryl-worcester",
@@ -2052,8 +2052,8 @@
       "centreLongitude": -0.38715,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ad/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bicimislata.json",
-      "dataSizeBytes": 12575128,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 12685535,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bicipalma",
@@ -2061,7 +2061,7 @@
       "operator": "Societat Municipal d’Aparcaments i Projectes",
       "mainCity": "Palma",
       "country": "ES",
-      "stationCount": 98,
+      "stationCount": 106,
       "stationSamples": [
         [
           39.56606,
@@ -2097,17 +2097,17 @@
         ]
       ],
       "boundingBox": {
-        "south": 39.524995,
-        "west": 2.581765,
+        "south": 39.511467,
+        "west": 2.577973,
         "north": 39.670715,
-        "east": 2.750089
+        "east": 2.750085
       },
       "centreLatitude": 39.597855,
       "centreLongitude": 2.665927,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ea/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bicipalma.json",
-      "dataSizeBytes": 7833933,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 8398661,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bicikelj",
@@ -2223,7 +2223,7 @@
       "operator": "Bike",
       "mainCity": "Barcelona",
       "country": "ES",
-      "stationCount": 540,
+      "stationCount": 547,
       "stationSamples": [
         [
           41.39798,
@@ -2268,8 +2268,8 @@
       "centreLongitude": 2.164922,
       "gbfsDiscoveryUrl": "https://barcelona.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bike.json",
-      "dataSizeBytes": 27359912,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 27875872,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bike-chattanooga",
@@ -2493,7 +2493,7 @@
       "operator": "Bike Itaú",
       "mainCity": "Recife",
       "country": "BR",
-      "stationCount": 90,
+      "stationCount": 116,
       "stationSamples": [
         [
           -8.05535,
@@ -2538,8 +2538,8 @@
       "centreLongitude": -34.895788,
       "gbfsDiscoveryUrl": "https://recife.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bike-itau.json",
-      "dataSizeBytes": 18652980,
-      "releaseTag": "data-2026-08-br"
+      "dataSizeBytes": 18811173,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bike-nordelta",
@@ -2871,7 +2871,7 @@
       "operator": "Bilbao Bizi",
       "mainCity": "Bilbao",
       "country": "ES",
-      "stationCount": 65,
+      "stationCount": 67,
       "stationSamples": [
         [
           43.28218,
@@ -2916,8 +2916,8 @@
       "centreLongitude": -2.936663,
       "gbfsDiscoveryUrl": "https://bilbao.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bilbao-bizi.json",
-      "dataSizeBytes": 8302496,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 8303937,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bizi",
@@ -2979,7 +2979,7 @@
       "operator": "Blue-bike",
       "mainCity": "Brussels",
       "country": "BE",
-      "stationCount": 322,
+      "stationCount": 337,
       "stationSamples": [
         [
           51.21761,
@@ -3016,16 +3016,16 @@
       ],
       "boundingBox": {
         "south": 49.893077,
-        "west": 2.559071,
-        "north": 51.489125,
+        "west": 2.55907,
+        "north": 51.490117,
         "east": 5.831037
       },
-      "centreLatitude": 51.043935,
-      "centreLongitude": 4.262117,
+      "centreLatitude": 50.979753,
+      "centreLongitude": 4.613315,
       "gbfsDiscoveryUrl": "https://api.delijn.be/gbfs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-blue-bike.json",
-      "dataSizeBytes": 1563872941,
-      "releaseTag": "data-2026-08-be"
+      "dataSizeBytes": 1575388456,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bluebikes",
@@ -3033,7 +3033,7 @@
       "operator": "Lyft",
       "mainCity": "Boston",
       "country": "US",
-      "stationCount": 613,
+      "stationCount": 595,
       "stationSamples": [
         [
           42.52399,
@@ -3078,8 +3078,8 @@
       "centreLongitude": -71.058987,
       "gbfsDiscoveryUrl": "https://gbfs.bluebikes.com/gbfs/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bluebikes.json",
-      "dataSizeBytes": 83388586,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 84059602,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bora",
@@ -3195,7 +3195,7 @@
       "operator": "nextbike GmbH",
       "mainCity": "Bremen",
       "country": "DE",
-      "stationCount": 117,
+      "stationCount": 131,
       "stationSamples": [
         [
           53.09174,
@@ -3232,22 +3232,22 @@
       ],
       "boundingBox": {
         "south": 53.000672,
-        "west": 8.512148,
+        "west": 8.497693,
         "north": 53.223568,
-        "east": 8.988716
+        "east": 9.008877
       },
       "centreLatitude": 53.11212,
       "centreLongitude": 8.750432,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bq/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bre-bike.json",
-      "dataSizeBytes": 40124575,
-      "releaseTag": "data-2026-08-de"
+      "dataSizeBytes": 41767173,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "breizhgo",
       "displayName": "BreizhGo",
       "operator": "Ecovelo",
-      "mainCity": "Quimper",
+      "mainCity": "Bretagne",
       "country": "FR",
       "stationCount": 14,
       "stationSamples": [
@@ -3294,8 +3294,8 @@
       "centreLongitude": -3.366349,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/breizhgo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-breizhgo.json",
-      "dataSizeBytes": 514156440,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 518215576,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "brennus-a-velo",
@@ -3780,8 +3780,8 @@
       "centreLongitude": -1.600454,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/capcotentin/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-cap-cotentin-velo.json",
-      "dataSizeBytes": 15205948,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 15319164,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "capmetro",
@@ -3897,7 +3897,7 @@
       "operator": "Careem BIKE",
       "mainCity": "Dubai",
       "country": "AE",
-      "stationCount": 206,
+      "stationCount": 221,
       "stationSamples": [
         [
           25.23629,
@@ -3942,8 +3942,8 @@
       "centreLongitude": 55.257875,
       "gbfsDiscoveryUrl": "https://careem.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-careem-bike.json",
-      "dataSizeBytes": 39421392,
-      "releaseTag": "data-2026-08-ae"
+      "dataSizeBytes": 40113854,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "chelmski-rower",
@@ -4059,7 +4059,7 @@
       "operator": "Lyft",
       "mainCity": "New York City",
       "country": "US",
-      "stationCount": 2509,
+      "stationCount": 2520,
       "stationSamples": [
         [
           40.62354,
@@ -4104,8 +4104,8 @@
       "centreLongitude": -73.965185,
       "gbfsDiscoveryUrl": "https://gbfs.citibikenyc.com/gbfs/2.3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-citi-bike.json",
-      "dataSizeBytes": 120260878,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 120833284,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "city-bikes",
@@ -4158,8 +4158,8 @@
       "centreLongitude": 24.940357,
       "gbfsDiscoveryUrl": "https://gbfs.theta.fifteen.eu/gbfs/2.2/helsinki/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-city-bikes.json",
-      "dataSizeBytes": 59108306,
-      "releaseTag": "data-2026-08-fi"
+      "dataSizeBytes": 61021965,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "clemson-bikeshare",
@@ -4536,8 +4536,8 @@
       "centreLongitude": -1.969618,
       "gbfsDiscoveryUrl": "https://sansebastian.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-dbizi.json",
-      "dataSizeBytes": 6123275,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 6326199,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "dej-bikecity",
@@ -4761,7 +4761,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Barcelona",
       "country": "ES",
-      "stationCount": 1510,
+      "stationCount": 1501,
       "stationSamples": [
         [
           41.39258,
@@ -4797,17 +4797,17 @@
         ]
       ],
       "boundingBox": {
-        "south": 41.330666,
-        "west": 2.075326,
+        "south": 41.340682,
+        "west": 2.075324,
         "north": 41.456322,
-        "east": 2.257842
+        "east": 2.257845
       },
       "centreLatitude": 41.393494,
       "centreLongitude": 2.166584,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_barcelona/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey.json",
-      "dataSizeBytes": 22909717,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 22760064,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-dordrecht",
@@ -4869,7 +4869,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Helsinki",
       "country": "FI",
-      "stationCount": 314,
+      "stationCount": 323,
       "stationSamples": [
         [
           60.17046,
@@ -4906,16 +4906,16 @@
       ],
       "boundingBox": {
         "south": 60.122412,
-        "west": 24.740941,
-        "north": 60.243383,
-        "east": 25.084996
+        "west": 24.822505,
+        "north": 60.23479,
+        "east": 25.068081
       },
       "centreLatitude": 60.182897,
       "centreLongitude": 24.912968,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_helsinki/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-helsinki.json",
-      "dataSizeBytes": 29034060,
-      "releaseTag": "data-2026-08-fi"
+      "dataSizeBytes": 19662215,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-kelheim",
@@ -5076,8 +5076,8 @@
       "centreLongitude": 4.349875,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_antwerp/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-antwerp.json",
-      "dataSizeBytes": 192436831,
-      "releaseTag": "data-2026-08-be"
+      "dataSizeBytes": 193739729,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-arhus",
@@ -5085,7 +5085,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Århus",
       "country": "DK",
-      "stationCount": 471,
+      "stationCount": 470,
       "stationSamples": [
         [
           56.15251,
@@ -5130,8 +5130,8 @@
       "centreLongitude": 10.197125,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_aarhus/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-arhus.json",
-      "dataSizeBytes": 14864864,
-      "releaseTag": "data-2026-08-dk"
+      "dataSizeBytes": 15066813,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-augsburg",
@@ -5193,7 +5193,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Copenhagen",
       "country": "DK",
-      "stationCount": 2703,
+      "stationCount": 2653,
       "stationSamples": [
         [
           55.68258,
@@ -5230,7 +5230,7 @@
       ],
       "boundingBox": {
         "south": 55.589441,
-        "west": 12.306187,
+        "west": 12.262685,
         "north": 55.960713,
         "east": 12.702906
       },
@@ -5238,8 +5238,8 @@
       "centreLongitude": 12.504546,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_copenhagen/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-copenhagen.json",
-      "dataSizeBytes": 55926085,
-      "releaseTag": "data-2026-08-dk"
+      "dataSizeBytes": 61733682,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-geneva",
@@ -5463,7 +5463,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Rotterdam",
       "country": "NL",
-      "stationCount": 382,
+      "stationCount": 412,
       "stationSamples": [
         [
           52.19794,
@@ -5499,17 +5499,17 @@
         ]
       ],
       "boundingBox": {
-        "south": 51.89593,
-        "west": 4.341861,
+        "south": 51.867211,
+        "west": 4.341875,
         "north": 52.323668,
-        "east": 4.897708
+        "east": 4.902887
       },
       "centreLatitude": 52.109799,
       "centreLongitude": 4.619784,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_katwijk/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-rotterdam.json",
-      "dataSizeBytes": 169143352,
-      "releaseTag": "data-2026-08-nl"
+      "dataSizeBytes": 184809102,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-kiel",
@@ -5517,7 +5517,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Kiel",
       "country": "DE",
-      "stationCount": 203,
+      "stationCount": 197,
       "stationSamples": [
         [
           54.29014,
@@ -5562,8 +5562,8 @@
       "centreLongitude": 10.012124,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_kiel/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-kiel.json",
-      "dataSizeBytes": 55157941,
-      "releaseTag": "data-2026-08-de"
+      "dataSizeBytes": 56520119,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-koksijde",
@@ -5616,8 +5616,8 @@
       "centreLongitude": 2.633087,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_westhoek/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-koksijde.json",
-      "dataSizeBytes": 8470601,
-      "releaseTag": "data-2026-08-be"
+      "dataSizeBytes": 8514284,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-kotka",
@@ -5670,8 +5670,8 @@
       "centreLongitude": 26.913037,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_kotka/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-kotka.json",
-      "dataSizeBytes": 5598001,
-      "releaseTag": "data-2026-08-fi"
+      "dataSizeBytes": 6062562,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-kouvola",
@@ -6102,8 +6102,8 @@
       "centreLongitude": 9.562377,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_schleswig/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-schleswig.json",
-      "dataSizeBytes": 19872438,
-      "releaseTag": "data-2026-08-de"
+      "dataSizeBytes": 19966646,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-the-hague",
@@ -6111,7 +6111,7 @@
       "operator": "Donkey Republic",
       "mainCity": "The Hague",
       "country": "NL",
-      "stationCount": 691,
+      "stationCount": 702,
       "stationSamples": [
         [
           52.07468,
@@ -6150,14 +6150,14 @@
         "south": 51.954122,
         "west": 4.170655,
         "north": 52.147958,
-        "east": 4.563797
+        "east": 4.572949
       },
       "centreLatitude": 52.05104,
       "centreLongitude": 4.367226,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_den_haag/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-the-hague.json",
-      "dataSizeBytes": 74239474,
-      "releaseTag": "data-2026-08-nl"
+      "dataSizeBytes": 75343855,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-thun",
@@ -6219,7 +6219,7 @@
       "operator": "Donkey Republic",
       "mainCity": "Turku",
       "country": "FI",
-      "stationCount": 255,
+      "stationCount": 253,
       "stationSamples": [
         [
           60.45267,
@@ -6264,8 +6264,8 @@
       "centreLongitude": 22.228915,
       "gbfsDiscoveryUrl": "https://stables.donkey.bike/api/public/gbfs/3.0/donkey_turku/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-donkey-republic-turku.json",
-      "dataSizeBytes": 21285130,
-      "releaseTag": "data-2026-08-fi"
+      "dataSizeBytes": 21954306,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "donkey-republic-utrecht",
@@ -6489,7 +6489,7 @@
       "operator": "Dublinbikes",
       "mainCity": "Dublin",
       "country": "IE",
-      "stationCount": 116,
+      "stationCount": 114,
       "stationSamples": [
         [
           53.34093,
@@ -6534,8 +6534,8 @@
       "centreLongitude": -6.270433,
       "gbfsDiscoveryUrl": "https://api.cyclocity.fr/contracts/dublin/gbfs/v3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-dublinbikes.json",
-      "dataSizeBytes": 16365802,
-      "releaseTag": "data-2026-08-ie"
+      "dataSizeBytes": 16456165,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "edeka",
@@ -6597,7 +6597,7 @@
       "operator": "Ecobici",
       "mainCity": "Buenos Aires",
       "country": "AR",
-      "stationCount": 393,
+      "stationCount": 390,
       "stationSamples": [
         [
           -34.59242,
@@ -6642,8 +6642,8 @@
       "centreLongitude": -58.441743,
       "gbfsDiscoveryUrl": "https://buenosaires.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ecobici-buenos-aires.json",
-      "dataSizeBytes": 20931713,
-      "releaseTag": "data-2026-08-ar"
+      "dataSizeBytes": 21152159,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "ecobici",
@@ -6966,8 +6966,8 @@
       "centreLongitude": 13.19226,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_fa/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-fa-mo-se.json",
-      "dataSizeBytes": 4080498,
-      "releaseTag": "data-2026-08-it"
+      "dataSizeBytes": 4200193,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "frelo",
@@ -7191,7 +7191,7 @@
       "operator": "nextbike GmbH",
       "mainCity": "Split",
       "country": "HR",
-      "stationCount": 100,
+      "stationCount": 99,
       "stationSamples": [
         [
           43.58201,
@@ -7236,8 +7236,8 @@
       "centreLongitude": 16.448099,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_gt/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-grad.json",
-      "dataSizeBytes": 12973251,
-      "releaseTag": "data-2026-08-hr"
+      "dataSizeBytes": 13315899,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "graoulib",
@@ -7398,8 +7398,8 @@
       "centreLongitude": -155.962453,
       "gbfsDiscoveryUrl": "https://kona.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-hibike.json",
-      "dataSizeBytes": 7236680,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 7447406,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "hamilton-bike-share",
@@ -8046,8 +8046,8 @@
       "centreLongitude": -61.429226,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/karu/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-karu-velo.json",
-      "dataSizeBytes": 11038991,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 11433611,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "koninski-rower-miejski-poland",
@@ -8271,7 +8271,7 @@
       "operator": "CapAtlantique La Baule-Guérande Agglo",
       "mainCity": "La Baule-Escoublac",
       "country": "FR",
-      "stationCount": 14,
+      "stationCount": 13,
       "stationSamples": [
         [
           47.27351,
@@ -8316,8 +8316,8 @@
       "centreLongitude": -2.378926,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/labaule/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-le-velo-baulois.json",
-      "dataSizeBytes": 5021763,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 5156579,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "le-velo-tbm",
@@ -8415,17 +8415,17 @@
         ]
       ],
       "boundingBox": {
-        "south": 43.184861,
-        "west": 5.309004,
+        "south": 43.198667,
+        "west": 5.312686,
         "north": 43.368303,
-        "east": 5.520888
+        "east": 5.520892
       },
       "centreLatitude": 43.276582,
       "centreLongitude": 5.414946,
       "gbfsDiscoveryUrl": "https://gbfs.omega.fifteen.eu/gbfs/2.2/marseille/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-levelo.json",
-      "dataSizeBytes": 23729106,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 23908284,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "les-petites-reines",
@@ -8478,8 +8478,8 @@
       "centreLongitude": -1.767521,
       "gbfsDiscoveryUrl": "https://api.gbfs.v3.0.ecovelo.mobi/petitesreines/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-les-petites-reines.json",
-      "dataSizeBytes": 6094030,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 6215692,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "li-bia-velo",
@@ -8595,7 +8595,7 @@
       "operator": "Long Beach CA Bikeshare",
       "mainCity": "Long Beach",
       "country": "US",
-      "stationCount": 107,
+      "stationCount": 106,
       "stationSamples": [
         [
           33.76315,
@@ -8640,8 +8640,8 @@
       "centreLongitude": -118.176563,
       "gbfsDiscoveryUrl": "https://www.longbeachbikeshare.com/opendata/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-long-beach-ca-bikeshare.json",
-      "dataSizeBytes": 31682824,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 31792333,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "lovesharing",
@@ -8649,7 +8649,7 @@
       "operator": "lovesharing",
       "mainCity": "Las Palmas de Gran Canaria",
       "country": "ES",
-      "stationCount": 13,
+      "stationCount": 9,
       "stationSamples": [
         [
           27.82462,
@@ -8686,16 +8686,16 @@
       ],
       "boundingBox": {
         "south": 27.713634,
-        "west": -15.788818,
-        "north": 28.417073,
-        "east": -13.832678
+        "west": -15.68029,
+        "north": 28.21906,
+        "east": -14.088266
       },
       "centreLatitude": 27.824618,
       "centreLongitude": -15.572444,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ls/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-lovesharing.json",
-      "dataSizeBytes": 31987843,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 27112187,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "lovelo",
@@ -8811,7 +8811,7 @@
       "operator": "Lyft",
       "mainCity": "San Jose",
       "country": "US",
-      "stationCount": 633,
+      "stationCount": 661,
       "stationSamples": [
         [
           37.36,
@@ -8856,8 +8856,8 @@
       "centreLongitude": -122.187429,
       "gbfsDiscoveryUrl": "https://gbfs.lyftbikes.com/gbfs/2.3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-lyft-bike.json",
-      "dataSizeBytes": 179152256,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 181531207,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "lyft-bikes-scooters",
@@ -9027,7 +9027,7 @@
       "operator": "Inurba",
       "mainCity": "Gdańsk",
       "country": "PL",
-      "stationCount": 843,
+      "stationCount": 880,
       "stationSamples": [
         [
           54.47171,
@@ -9072,8 +9072,8 @@
       "centreLongitude": 18.363956,
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/rowermevo.pl/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-mevo.json",
-      "dataSizeBytes": 122731663,
-      "releaseTag": "data-2026-08-pl"
+      "dataSizeBytes": 125318955,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "mobibike",
@@ -9189,7 +9189,7 @@
       "operator": "Metro Bike Share",
       "mainCity": "Los Angeles",
       "country": "US",
-      "stationCount": 224,
+      "stationCount": 225,
       "stationSamples": [
         [
           34.0485,
@@ -9234,8 +9234,8 @@
       "centreLongitude": -118.29179,
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_lametro/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-metro-bike-share.json",
-      "dataSizeBytes": 124695685,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 125012756,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "mi-bici-tu-bici",
@@ -9351,7 +9351,7 @@
       "operator": "Vancouver Bike Share",
       "mainCity": "Vancouver",
       "country": "CA",
-      "stationCount": 263,
+      "stationCount": 262,
       "stationSamples": [
         [
           49.28868,
@@ -9390,14 +9390,14 @@
         "south": 49.211212,
         "west": -123.299982,
         "north": 49.329526,
-        "east": -123.003328
+        "east": -123.015607
       },
       "centreLatitude": 49.270369,
       "centreLongitude": -123.151655,
       "gbfsDiscoveryUrl": "https://gbfs.kappa.fifteen.eu/gbfs/2.2/mobi/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-mobi-by-rogers.json",
-      "dataSizeBytes": 19802912,
-      "releaseTag": "data-2026-08-ca"
+      "dataSizeBytes": 19110094,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "monabike",
@@ -9450,8 +9450,8 @@
       "centreLongitude": 7.428061,
       "gbfsDiscoveryUrl": "https://monaco.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-monabike.json",
-      "dataSizeBytes": 2652853,
-      "releaseTag": "data-2026-08-mc"
+      "dataSizeBytes": 2723614,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "montenvelo",
@@ -10323,7 +10323,7 @@
       "operator": "UIP Bauer Media Outdoor Norge AS",
       "mainCity": "Oslo",
       "country": "NO",
-      "stationCount": 267,
+      "stationCount": 252,
       "stationSamples": [
         [
           59.9105,
@@ -10361,15 +10361,15 @@
       "boundingBox": {
         "south": 59.87149,
         "west": 10.59734,
-        "north": 59.980361,
-        "east": 10.868093
+        "north": 59.979817,
+        "east": 10.867591
       },
       "centreLatitude": 59.920553,
       "centreLongitude": 10.747282,
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/oslobysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-oslo-bysykkel.json",
-      "dataSizeBytes": 23284190,
-      "releaseTag": "data-2026-08-no"
+      "dataSizeBytes": 23412992,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "otwocki-rower-miejski",
@@ -11016,8 +11016,8 @@
       "centreLongitude": -2.60691,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ra/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-roquebike.json",
-      "dataSizeBytes": 3770499,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 3836035,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "rubis-velo",
@@ -11187,7 +11187,7 @@
       "operator": "Santa Barbara BCycle",
       "mainCity": "Santa Barbara",
       "country": "US",
-      "stationCount": 103,
+      "stationCount": 104,
       "stationSamples": [
         [
           34.4179,
@@ -11232,8 +11232,8 @@
       "centreLongitude": -119.70116,
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_santabarbara/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-santa-barbara-bcycle.json",
-      "dataSizeBytes": 5677409,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 5824513,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "santa-cruz-bcycle",
@@ -11241,7 +11241,7 @@
       "operator": "Santa Cruz BCycle",
       "mainCity": "Santa Cruz",
       "country": "US",
-      "stationCount": 72,
+      "stationCount": 68,
       "stationSamples": [
         [
           36.98856,
@@ -11277,17 +11277,17 @@
         ]
       ],
       "boundingBox": {
-        "south": 36.900021,
-        "west": -122.100538,
+        "south": 36.922881,
+        "west": -122.100543,
         "north": 37.028759,
-        "east": -121.729952
+        "east": -121.916537
       },
       "centreLatitude": 36.97517,
       "centreLongitude": -122.049545,
       "gbfsDiscoveryUrl": "https://gbfs.bcycle.com/bcycle_santacruz/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-santa-cruz-bcycle.json",
-      "dataSizeBytes": 9537957,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 5632675,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "semo",
@@ -11610,8 +11610,8 @@
       "centreLongitude": 13.401663,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ug/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-stadtrad-universitats-und-hansestadt-greifswald.json",
-      "dataSizeBytes": 4385291,
-      "releaseTag": "data-2026-08-de"
+      "dataSizeBytes": 4448324,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "stadtrad",
@@ -11880,8 +11880,8 @@
       "centreLongitude": -3.823656,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ek/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-tuebici.json",
-      "dataSizeBytes": 5676926,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 5794316,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "tanlib",
@@ -12042,8 +12042,8 @@
       "centreLongitude": -4.274018,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/landerneau/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-ti-velo.json",
-      "dataSizeBytes": 5142444,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 5151855,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "fortworth",
@@ -12150,8 +12150,8 @@
       "centreLongitude": 10.403337,
       "gbfsDiscoveryUrl": "https://gbfs.urbansharing.com/trondheimbysykkel.no/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-trondheim-bysykkel.json",
-      "dataSizeBytes": 10608463,
-      "releaseTag": "data-2026-08-no"
+      "dataSizeBytes": 10722327,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "truckee-bcycle",
@@ -12213,7 +12213,7 @@
       "operator": "Vélogik",
       "mainCity": "Caen",
       "country": "FR",
-      "stationCount": 76,
+      "stationCount": 77,
       "stationSamples": [
         [
           49.18154,
@@ -12252,14 +12252,14 @@
         "south": 49.113441,
         "west": -0.482081,
         "north": 49.329589,
-        "east": -0.216289
+        "east": -0.212527
       },
       "centreLatitude": 49.221515,
       "centreLongitude": -0.349185,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/caen/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-twisto-velolib.json",
-      "dataSizeBytes": 24399371,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 24968541,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "usedomrad",
@@ -12267,7 +12267,7 @@
       "operator": "UsedomRad GmbH",
       "mainCity": "Wolgast",
       "country": "DE",
-      "stationCount": 97,
+      "stationCount": 96,
       "stationSamples": [
         [
           53.96942,
@@ -12312,8 +12312,8 @@
       "centreLongitude": 14.018288,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_ur/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-usedomrad.json",
-      "dataSizeBytes": 14088591,
-      "releaseTag": "data-2026-08-de"
+      "dataSizeBytes": 14558138,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "vlille",
@@ -12591,7 +12591,7 @@
       "operator": "Valenbisi",
       "mainCity": "Valencia",
       "country": "ES",
-      "stationCount": 278,
+      "stationCount": 277,
       "stationSamples": [
         [
           39.48001,
@@ -12636,8 +12636,8 @@
       "centreLongitude": -0.374923,
       "gbfsDiscoveryUrl": "https://api.cyclocity.fr/contracts/valence/gbfs/v3/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-valenbisi.json",
-      "dataSizeBytes": 13702992,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 13829842,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "valladolid",
@@ -12744,8 +12744,8 @@
       "centreLongitude": 1.857014,
       "gbfsDiscoveryUrl": "https://stce.transdev-hdf.fr/gbfs/",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-vel-in.json",
-      "dataSizeBytes": 10251077,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 10490454,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "velo-antwerpen",
@@ -13716,8 +13716,8 @@
       "centreLongitude": -1.007,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/modalis-royan/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velo-modalis-royan.json",
-      "dataSizeBytes": 9379848,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 9440243,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "velo-modalis-saintes",
@@ -13779,7 +13779,7 @@
       "operator": "Saint-Brieuc Armor Agglomération",
       "mainCity": "Saint-Brieuc",
       "country": "FR",
-      "stationCount": 12,
+      "stationCount": 13,
       "stationSamples": [
         [
           48.51126,
@@ -13824,8 +13824,8 @@
       "centreLongitude": -2.760944,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/saintbrieuc/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velo-baie.json",
-      "dataSizeBytes": 6426465,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 6475992,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "velo-cite",
@@ -14157,7 +14157,7 @@
       "operator": "vélogik / Brest métropole",
       "mainCity": "Brest",
       "country": "FR",
-      "stationCount": 47,
+      "stationCount": 46,
       "stationSamples": [
         [
           48.39009,
@@ -14196,14 +14196,14 @@
         "south": 48.333451,
         "west": -4.661555,
         "north": 48.477499,
-        "east": -4.309575
+        "east": -4.329685
       },
       "centreLatitude": 48.405475,
       "centreLongitude": -4.485565,
       "gbfsDiscoveryUrl": "https://gbfs.partners.fifteen.eu/gbfs/2.2/brest/en/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velozef.json",
-      "dataSizeBytes": 17152909,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 16755350,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "velomagg",
@@ -14211,7 +14211,7 @@
       "operator": "TaM / Montpellier Méditerranée Métropole",
       "mainCity": "Montpellier",
       "country": "FR",
-      "stationCount": 52,
+      "stationCount": 50,
       "stationSamples": [
         [
           43.61677,
@@ -14256,8 +14256,8 @@
       "centreLongitude": 3.895805,
       "gbfsDiscoveryUrl": "https://gbfs.theta.fifteen.eu/gbfs/montpellier/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-velomagg.json",
-      "dataSizeBytes": 18955817,
-      "releaseTag": "data-2026-08-fr"
+      "dataSizeBytes": 19156216,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "velotoulouse",
@@ -14751,7 +14751,7 @@
       "operator": "Nave de SUMARTE",
       "mainCity": "Arteixo",
       "country": "ES",
-      "stationCount": 14,
+      "stationCount": 15,
       "stationSamples": [
         [
           43.307,
@@ -14788,16 +14788,16 @@
       ],
       "boundingBox": {
         "south": 43.267244,
-        "west": -8.588852,
-        "north": 43.371796,
-        "east": -8.412077
+        "west": -8.588853,
+        "north": 43.375029,
+        "east": -8.407182
       },
       "centreLatitude": 43.31952,
       "centreLongitude": -8.500464,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_aa/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-biciarteixo.json",
-      "dataSizeBytes": 4094132,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 4810774,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "bicimad",
@@ -14913,7 +14913,7 @@
       "operator": "UTE Bizkaiabizi LEIOA",
       "mainCity": "Bilbao",
       "country": "ES",
-      "stationCount": 103,
+      "stationCount": 109,
       "stationSamples": [
         [
           43.26171,
@@ -14958,8 +14958,8 @@
       "centreLongitude": -2.986597,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_bw/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-bizkaibizi.json",
-      "dataSizeBytes": 14558821,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 14732706,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "city-bike",
@@ -15021,7 +15021,7 @@
       "operator": "docomo bike share service",
       "mainCity": "Tokyo",
       "country": "JP",
-      "stationCount": 1890,
+      "stationCount": 1942,
       "stationSamples": [
         [
           35.76094,
@@ -15066,8 +15066,8 @@
       "centreLongitude": 139.765269,
       "gbfsDiscoveryUrl": "https://api-public.odpt.org/api/v4/gbfs/docomo-cycle-tokyo/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-docomo-bike-share-service.json",
-      "dataSizeBytes": 124513639,
-      "releaseTag": "data-2026-08-jp"
+      "dataSizeBytes": 155707769,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "emobi",
@@ -15498,8 +15498,8 @@
       "centreLongitude": -73.126306,
       "gbfsDiscoveryUrl": "https://stonybrook.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-east-setauket.json",
-      "dataSizeBytes": 3637030,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 3659062,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "kitchen-honolulu",
@@ -15552,8 +15552,8 @@
       "centreLongitude": -157.834709,
       "gbfsDiscoveryUrl": "https://honolulu.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-honolulu.json",
-      "dataSizeBytes": 4232622,
-      "releaseTag": "data-2026-08-us"
+      "dataSizeBytes": 4387508,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "kitchen-rio-de-janeiro",
@@ -15561,7 +15561,7 @@
       "operator": "kitchen",
       "mainCity": "Rio de Janeiro",
       "country": "BR",
-      "stationCount": 404,
+      "stationCount": 402,
       "stationSamples": [
         [
           -22.90415,
@@ -15606,8 +15606,8 @@
       "centreLongitude": -43.322207,
       "gbfsDiscoveryUrl": "https://riodejaneiro.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-rio-de-janeiro.json",
-      "dataSizeBytes": 24805167,
-      "releaseTag": "data-2026-08-br"
+      "dataSizeBytes": 25268877,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "kitchen-salvador",
@@ -15615,7 +15615,7 @@
       "operator": "kitchen",
       "mainCity": "Salvador",
       "country": "BR",
-      "stationCount": 76,
+      "stationCount": 73,
       "stationSamples": [
         [
           -12.99797,
@@ -15651,7 +15651,7 @@
         ]
       ],
       "boundingBox": {
-        "south": -13.040697,
+        "south": -13.040627,
         "west": -38.560549,
         "north": -12.909501,
         "east": -38.299355
@@ -15660,8 +15660,8 @@
       "centreLongitude": -38.429952,
       "gbfsDiscoveryUrl": "https://salvador.publicbikesystem.net/customer/gbfs/v3.0/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-kitchen-salvador.json",
-      "dataSizeBytes": 10658208,
-      "releaseTag": "data-2026-08-br"
+      "dataSizeBytes": 10980991,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "kitchen-sao-paulo",
@@ -15993,7 +15993,7 @@
       "operator": "Avenida Alcalde José Ramirez Betancourt 33",
       "mainCity": "Las Palmas de Gran Canaria",
       "country": "ES",
-      "stationCount": 65,
+      "stationCount": 66,
       "stationSamples": [
         [
           28.15009,
@@ -16038,8 +16038,8 @@
       "centreLongitude": -15.446021,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_el/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-moxsi.json",
-      "dataSizeBytes": 5449036,
-      "releaseTag": "data-2026-08-es"
+      "dataSizeBytes": 5563936,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "nextbike-benesov",
@@ -17721,7 +17721,7 @@
       "operator": "nextbike GmbH",
       "mainCity": "Nicosia",
       "country": "CY",
-      "stationCount": 313,
+      "stationCount": 322,
       "stationSamples": [
         [
           34.67193,
@@ -17766,8 +17766,8 @@
       "centreLongitude": 33.35837,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_cy/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-nicosia.json",
-      "dataSizeBytes": 85064582,
-      "releaseTag": "data-2026-08-cy"
+      "dataSizeBytes": 89243567,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "nextbike-norderstedt",
@@ -18792,8 +18792,8 @@
       "centreLongitude": 13.851051,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_hr/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-zagreb.json",
-      "dataSizeBytes": 631676695,
-      "releaseTag": "data-2026-08-hr"
+      "dataSizeBytes": 655968133,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "nextbike-zlin",
@@ -19008,8 +19008,8 @@
       "centreLongitude": 24.131217,
       "gbfsDiscoveryUrl": "https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_lv/gbfs.json",
       "manifestUrl": "https://github.com/mgdx/RoueLibre-data/releases/latest/download/manifest-nextbike-lv.json",
-      "dataSizeBytes": 25932924,
-      "releaseTag": "data-2026-08-lv"
+      "dataSizeBytes": 26417356,
+      "releaseTag": "data-2026-12"
     },
     {
       "id": "nextbike-mladoboleslavsko",

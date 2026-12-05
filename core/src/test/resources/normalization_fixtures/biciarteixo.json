@@ -86,52 +86,22 @@
       "name": "canada real"
     },
     {
-      "input": "Barral",
-      "normalized": "barral",
-      "type": null,
-      "name": "barral"
-    },
-    {
-      "input": "Rúa Pintor Urbano Lugrís",
-      "normalized": "rua pintor urbano lugris",
-      "type": null,
-      "name": "rua pintor urbano lugris"
-    },
-    {
-      "input": "Avenida dos Bosques",
-      "normalized": "avenida dos bosques",
+      "input": "Avenida de Santo Estevo de Morás",
+      "normalized": "avenida de santo estevo de moras",
       "type": "avenida",
-      "name": "dos bosques"
+      "name": "de santo estevo de moras"
     },
     {
-      "input": "Rúa Aguceira",
-      "normalized": "rua aguceira",
-      "type": null,
-      "name": "rua aguceira"
+      "input": "Avenida da Praia",
+      "normalized": "avenida da praia",
+      "type": "avenida",
+      "name": "da praia"
     },
     {
-      "input": "Rúa de Ponte",
-      "normalized": "rua de ponte",
-      "type": null,
-      "name": "rua de ponte"
-    },
-    {
-      "input": "Rúa Médico Faustino Pazos",
-      "normalized": "rua medico faustino pazos",
-      "type": null,
-      "name": "rua medico faustino pazos"
-    },
-    {
-      "input": "Rúa Ría do Ferrol",
-      "normalized": "rua ria do ferrol",
-      "type": null,
-      "name": "rua ria do ferrol"
-    },
-    {
-      "input": "Travesía de Pastoriza",
-      "normalized": "travesia de pastoriza",
-      "type": "travesia",
-      "name": "de pastoriza"
+      "input": "Camiño da Serreira",
+      "normalized": "camino da serreira",
+      "type": "camino",
+      "name": "da serreira"
     },
     {
       "input": "Rúa Alcalde Francisco Mosquera",
@@ -140,40 +110,46 @@
       "name": "rua alcalde francisco mosquera"
     },
     {
-      "input": "Rúa Vila de Negreira",
-      "normalized": "rua vila de negreira",
+      "input": "Rúa Fonte da Horta",
+      "normalized": "rua fonte da horta",
       "type": null,
-      "name": "rua vila de negreira"
+      "name": "rua fonte da horta"
     },
     {
-      "input": "Rúa Dereitos Humanos",
-      "normalized": "rua dereitos humanos",
+      "input": "Rúa Ría de Foz",
+      "normalized": "rua ria de foz",
       "type": null,
-      "name": "rua dereitos humanos"
+      "name": "rua ria de foz"
     },
     {
-      "input": "Camiño do Cepo",
-      "normalized": "camino do cepo",
-      "type": "camino",
-      "name": "do cepo"
+      "input": "Travesía da Coruña",
+      "normalized": "travesia da coruna",
+      "type": "travesia",
+      "name": "da coruna"
     },
     {
-      "input": "Rúa Aurelio Aguirre",
-      "normalized": "rua aurelio aguirre",
+      "input": "Rúa Carmen Conde",
+      "normalized": "rua carmen conde",
       "type": null,
-      "name": "rua aurelio aguirre"
+      "name": "rua carmen conde"
     },
     {
-      "input": "Rúa Costa Rica",
-      "normalized": "rua costa rica",
+      "input": "Rúa Guerra da Independencia",
+      "normalized": "rua guerra da independencia",
       "type": null,
-      "name": "rua costa rica"
+      "name": "rua guerra da independencia"
     },
     {
-      "input": "Rúa Fermín Bouza Brey",
-      "normalized": "rua fermin bouza brey",
+      "input": "Rúa das Pedras",
+      "normalized": "rua das pedras",
       "type": null,
-      "name": "rua fermin bouza brey"
+      "name": "rua das pedras"
+    },
+    {
+      "input": "Avenida de Figueiroa",
+      "normalized": "avenida de figueiroa",
+      "type": "avenida",
+      "name": "de figueiroa"
     },
     {
       "input": "Rúa Nicaragua",
@@ -182,478 +158,28 @@
       "name": "rua nicaragua"
     },
     {
-      "input": "Rúa República de México",
-      "normalized": "rua republica de mexico",
+      "input": "Rúa de Ínsua",
+      "normalized": "rua de insua",
       "type": null,
-      "name": "rua republica de mexico"
+      "name": "rua de insua"
     },
     {
-      "input": "Rúa Traslagar",
-      "normalized": "rua traslagar",
+      "input": "Rúa das Frenllas",
+      "normalized": "rua das frenllas",
       "type": null,
-      "name": "rua traslagar"
+      "name": "rua das frenllas"
     },
     {
-      "input": "Rúa Punta das Antas",
-      "normalized": "rua punta das antas",
-      "type": null,
-      "name": "rua punta das antas"
-    },
-    {
-      "input": "Rúa Doadores de Sangue",
-      "normalized": "rua doadores de sangue",
-      "type": null,
-      "name": "rua doadores de sangue"
-    },
-    {
-      "input": "Rúa Río Xallas",
-      "normalized": "rua rio xallas",
-      "type": null,
-      "name": "rua rio xallas"
-    },
-    {
-      "input": "Avenida da Habana",
-      "normalized": "avenida da habana",
+      "input": "Avenida da Ponte",
+      "normalized": "avenida da ponte",
       "type": "avenida",
-      "name": "da habana"
+      "name": "da ponte"
     },
     {
-      "input": "Avenida de Gran Canaria",
-      "normalized": "avenida de gran canaria",
+      "input": "Avenida das Conchiñas",
+      "normalized": "avenida das conchinas",
       "type": "avenida",
-      "name": "de gran canaria"
-    },
-    {
-      "input": "Avenida Pablo Picasso",
-      "normalized": "avenida pablo picasso",
-      "type": "avenida",
-      "name": "pablo picasso"
-    },
-    {
-      "input": "Camiño de Cadeiras",
-      "normalized": "camino de cadeiras",
-      "type": "camino",
-      "name": "de cadeiras"
-    },
-    {
-      "input": "Camiño do Terreo",
-      "normalized": "camino do terreo",
-      "type": "camino",
-      "name": "do terreo"
-    },
-    {
-      "input": "Estrada dos Baños de Arteixo",
-      "normalized": "estrada dos banos de arteixo",
-      "type": null,
-      "name": "estrada dos banos de arteixo"
-    },
-    {
-      "input": "Lugar Casillas Vías e Obras Estación San Cristovo",
-      "normalized": "lugar casillas vias e obras estacion san cristovo",
-      "type": null,
-      "name": "lugar casillas vias e obras estacion san cristovo"
-    },
-    {
-      "input": "Lugar de Monte Patelo",
-      "normalized": "lugar de monte patelo",
-      "type": null,
-      "name": "lugar de monte patelo"
-    },
-    {
-      "input": "Lugar do Martinete Residencial O Birloque",
-      "normalized": "lugar do martinete residencial o birloque",
-      "type": null,
-      "name": "lugar do martinete residencial o birloque"
-    },
-    {
-      "input": "Paseo de Ronda",
-      "normalized": "paseo de ronda",
-      "type": "paseo",
-      "name": "de ronda"
-    },
-    {
-      "input": "Polígono de Pocomaco Rúa 4",
-      "normalized": "poligono de pocomaco rua 4",
-      "type": null,
-      "name": "poligono de pocomaco rua 4"
-    },
-    {
-      "input": "Praza Alcalde López Menéndez",
-      "normalized": "praza alcalde lopez menendez",
-      "type": null,
-      "name": "praza alcalde lopez menendez"
-    },
-    {
-      "input": "Praza Escultor Mon Vasco",
-      "normalized": "praza escultor mon vasco",
-      "type": null,
-      "name": "praza escultor mon vasco"
-    },
-    {
-      "input": "Prolongación Juan de la Cierva",
-      "normalized": "prolongacion juan de la cierva",
-      "type": "prolongacion",
-      "name": "juan de la cierva"
-    },
-    {
-      "input": "Rúa Agra do Orzán",
-      "normalized": "rua agra do orzan",
-      "type": null,
-      "name": "rua agra do orzan"
-    },
-    {
-      "input": "Rúa Alcalde Peñamaría de Llano",
-      "normalized": "rua alcalde penamaria de llano",
-      "type": null,
-      "name": "rua alcalde penamaria de llano"
-    },
-    {
-      "input": "Rúa Almirante Mourelle",
-      "normalized": "rua almirante mourelle",
-      "type": null,
-      "name": "rua almirante mourelle"
-    },
-    {
-      "input": "Rúa Antonio Pedreira Ríos",
-      "normalized": "rua antonio pedreira rios",
-      "type": null,
-      "name": "rua antonio pedreira rios"
-    },
-    {
-      "input": "Rúa Barcelona",
-      "normalized": "rua barcelona",
-      "type": null,
-      "name": "rua barcelona"
-    },
-    {
-      "input": "Rúa Calera",
-      "normalized": "rua calera",
-      "type": null,
-      "name": "rua calera"
-    },
-    {
-      "input": "Rúa Comuneros de Castilla",
-      "normalized": "rua comuneros de castilla",
-      "type": null,
-      "name": "rua comuneros de castilla"
-    },
-    {
-      "input": "Rúa Cultura",
-      "normalized": "rua cultura",
-      "type": null,
-      "name": "rua cultura"
-    },
-    {
-      "input": "Rúa do Souto",
-      "normalized": "rua do souto",
-      "type": null,
-      "name": "rua do souto"
-    },
-    {
-      "input": "Rúa Eladio Rodríguez González",
-      "normalized": "rua eladio rodriguez gonzalez",
-      "type": null,
-      "name": "rua eladio rodriguez gonzalez"
-    },
-    {
-      "input": "Rúa Eugenio Carré Aldao",
-      "normalized": "rua eugenio carre aldao",
-      "type": null,
-      "name": "rua eugenio carre aldao"
-    },
-    {
-      "input": "Rúa Fernando Macías",
-      "normalized": "rua fernando macias",
-      "type": null,
-      "name": "rua fernando macias"
-    },
-    {
-      "input": "Rúa Fonte Pequena",
-      "normalized": "rua fonte pequena",
-      "type": null,
-      "name": "rua fonte pequena"
-    },
-    {
-      "input": "Rúa Galerías de Santa Margarida",
-      "normalized": "rua galerias de santa margarida",
-      "type": null,
-      "name": "rua galerias de santa margarida"
-    },
-    {
-      "input": "Rúa Gutenberg",
-      "normalized": "rua gutenberg",
-      "type": null,
-      "name": "rua gutenberg"
-    },
-    {
-      "input": "Rúa Isaac Peral",
-      "normalized": "rua isaac peral",
-      "type": null,
-      "name": "rua isaac peral"
-    },
-    {
-      "input": "Rúa José Goyanes Capdevila",
-      "normalized": "rua jose goyanes capdevila",
-      "type": null,
-      "name": "rua jose goyanes capdevila"
-    },
-    {
-      "input": "Rúa Juan González Rodríguez",
-      "normalized": "rua juan gonzalez rodriguez",
-      "type": null,
-      "name": "rua juan gonzalez rodriguez"
-    },
-    {
-      "input": "Rúa Loureiro",
-      "normalized": "rua loureiro",
-      "type": null,
-      "name": "rua loureiro"
-    },
-    {
-      "input": "Rúa Luxemburgo",
-      "normalized": "rua luxemburgo",
-      "type": null,
-      "name": "rua luxemburgo"
-    },
-    {
-      "input": "Rúa Marcelino Pedreira Fernández",
-      "normalized": "rua marcelino pedreira fernandez",
-      "type": null,
-      "name": "rua marcelino pedreira fernandez"
-    },
-    {
-      "input": "Rúa Moscú",
-      "normalized": "rua moscu",
-      "type": null,
-      "name": "rua moscu"
-    },
-    {
-      "input": "Rúa Mosteiro de Xubia",
-      "normalized": "rua mosteiro de xubia",
-      "type": null,
-      "name": "rua mosteiro de xubia"
-    },
-    {
-      "input": "Rúa Neno Xesús",
-      "normalized": "rua neno xesus",
-      "type": null,
-      "name": "rua neno xesus"
-    },
-    {
-      "input": "Rúa O Gean",
-      "normalized": "rua o gean",
-      "type": null,
-      "name": "rua o gean"
-    },
-    {
-      "input": "Rúa Panamá",
-      "normalized": "rua panama",
-      "type": null,
-      "name": "rua panama"
-    },
-    {
-      "input": "Rúa Pequena",
-      "normalized": "rua pequena",
-      "type": null,
-      "name": "rua pequena"
-    },
-    {
-      "input": "Rúa Porto Rico",
-      "normalized": "rua porto rico",
-      "type": null,
-      "name": "rua porto rico"
-    },
-    {
-      "input": "Rúa Reverendo P. José Álvarez Cabeza",
-      "normalized": "rua reverendo p jose alvarez cabeza",
-      "type": null,
-      "name": "rua reverendo p jose alvarez cabeza"
-    },
-    {
-      "input": "Rúa Río Lérez",
-      "normalized": "rua rio lerez",
-      "type": null,
-      "name": "rua rio lerez"
-    },
-    {
-      "input": "Rúa Rotterdam",
-      "normalized": "rua rotterdam",
-      "type": null,
-      "name": "rua rotterdam"
-    },
-    {
-      "input": "Rúa San Lucas",
-      "normalized": "rua san lucas",
-      "type": null,
-      "name": "rua san lucas"
-    },
-    {
-      "input": "Rúa Santiago de la Iglesia",
-      "normalized": "rua santiago de la iglesia",
-      "type": null,
-      "name": "rua santiago de la iglesia"
-    },
-    {
-      "input": "Rúa Urbano González Varela",
-      "normalized": "rua urbano gonzalez varela",
-      "type": null,
-      "name": "rua urbano gonzalez varela"
-    },
-    {
-      "input": "Rúa Virrey Osorio",
-      "normalized": "rua virrey osorio",
-      "type": null,
-      "name": "rua virrey osorio"
-    },
-    {
-      "input": "Travesía Cardenal Cisneros",
-      "normalized": "travesia cardenal cisneros",
-      "type": "travesia",
-      "name": "cardenal cisneros"
-    },
-    {
-      "input": "Rúa Pombales",
-      "normalized": "rua pombales",
-      "type": null,
-      "name": "rua pombales"
-    },
-    {
-      "input": "Avenida da Deputación",
-      "normalized": "avenida da deputacion",
-      "type": "avenida",
-      "name": "da deputacion"
-    },
-    {
-      "input": "Rúa Teresa de Calcuta",
-      "normalized": "rua teresa de calcuta",
-      "type": null,
-      "name": "rua teresa de calcuta"
-    },
-    {
-      "input": "Rúa Pedras do Esteiro",
-      "normalized": "rua pedras do esteiro",
-      "type": null,
-      "name": "rua pedras do esteiro"
-    },
-    {
-      "input": "Estrada do Clube de Golf",
-      "normalized": "estrada do clube de golf",
-      "type": null,
-      "name": "estrada do clube de golf"
-    },
-    {
-      "input": "Praza da Escola",
-      "normalized": "praza da escola",
-      "type": null,
-      "name": "praza da escola"
-    },
-    {
-      "input": "Rúa Gregorio Hernández",
-      "normalized": "rua gregorio hernandez",
-      "type": null,
-      "name": "rua gregorio hernandez"
-    },
-    {
-      "input": "Rúa Mon Vasco",
-      "normalized": "rua mon vasco",
-      "type": null,
-      "name": "rua mon vasco"
-    },
-    {
-      "input": "Avenida de Borroa",
-      "normalized": "avenida de borroa",
-      "type": "avenida",
-      "name": "de borroa"
-    },
-    {
-      "input": "Rúa A Redonda",
-      "normalized": "rua a redonda",
-      "type": null,
-      "name": "rua a redonda"
-    },
-    {
-      "input": "Rúa Porto da Bendición",
-      "normalized": "rua porto da bendicion",
-      "type": null,
-      "name": "rua porto da bendicion"
-    },
-    {
-      "input": "Feáns",
-      "normalized": "feans",
-      "type": null,
-      "name": "feans"
-    },
-    {
-      "input": "Rúa de Laxobre",
-      "normalized": "rua de laxobre",
-      "type": null,
-      "name": "rua de laxobre"
-    },
-    {
-      "input": "Rúa Pedra Ácima",
-      "normalized": "rua pedra acima",
-      "type": null,
-      "name": "rua pedra acima"
-    },
-    {
-      "input": "Praza da Constitución",
-      "normalized": "praza da constitucion",
-      "type": null,
-      "name": "praza da constitucion"
-    },
-    {
-      "input": "Rúa Caracas",
-      "normalized": "rua caracas",
-      "type": null,
-      "name": "rua caracas"
-    },
-    {
-      "input": "Rúa do Brañal",
-      "normalized": "rua do branal",
-      "type": null,
-      "name": "rua do branal"
-    },
-    {
-      "input": "Rúa Malpica",
-      "normalized": "rua malpica",
-      "type": null,
-      "name": "rua malpica"
-    },
-    {
-      "input": "Rúa Ribadavia",
-      "normalized": "rua ribadavia",
-      "type": null,
-      "name": "rua ribadavia"
-    },
-    {
-      "input": "Travesía de Meirás",
-      "normalized": "travesia de meiras",
-      "type": "travesia",
-      "name": "de meiras"
-    },
-    {
-      "input": "Rúa Birdie",
-      "normalized": "rua birdie",
-      "type": null,
-      "name": "rua birdie"
-    },
-    {
-      "input": "Rúa Maruxa Mallo",
-      "normalized": "rua maruxa mallo",
-      "type": null,
-      "name": "rua maruxa mallo"
-    },
-    {
-      "input": "Travesía do Monte das Arcas",
-      "normalized": "travesia do monte das arcas",
-      "type": "travesia",
-      "name": "do monte das arcas"
-    },
-    {
-      "input": "Rúa dos Alciprestes",
-      "normalized": "rua dos alciprestes",
-      "type": null,
-      "name": "rua dos alciprestes"
+      "name": "das conchinas"
     },
     {
       "input": "Avenida de San Cristovo",
@@ -662,76 +188,568 @@
       "name": "de san cristovo"
     },
     {
-      "input": "Paseo Marítimo",
-      "normalized": "paseo maritimo",
-      "type": "paseo",
-      "name": "maritimo"
+      "input": "Avenida Pedro Barrié de la Maza",
+      "normalized": "avenida pedro barrie de la maza",
+      "type": "avenida",
+      "name": "pedro barrie de la maza"
     },
     {
-      "input": "Rúa Montillos",
-      "normalized": "rua montillos",
+      "input": "Camiño das Penas da Agrela",
+      "normalized": "camino das penas da agrela",
+      "type": "camino",
+      "name": "das penas da agrela"
+    },
+    {
+      "input": "Camiño do Lagar de Castro",
+      "normalized": "camino do lagar de castro",
+      "type": "camino",
+      "name": "do lagar de castro"
+    },
+    {
+      "input": "Estrada do Cemiterio de Feáns",
+      "normalized": "estrada do cemiterio de feans",
       "type": null,
-      "name": "rua montillos"
+      "name": "estrada do cemiterio de feans"
     },
     {
-      "input": "Rúa das Figueiras",
-      "normalized": "rua das figueiras",
+      "input": "Grupo de Vivendas María Pita",
+      "normalized": "grupo de vivendas maria pita",
       "type": null,
-      "name": "rua das figueiras"
+      "name": "grupo de vivendas maria pita"
     },
     {
-      "input": "Lugar Martinete",
-      "normalized": "lugar martinete",
+      "input": "Lugar de Bens",
+      "normalized": "lugar de bens",
       "type": null,
-      "name": "lugar martinete"
+      "name": "lugar de bens"
     },
     {
-      "input": "Rúa Eva Perón",
-      "normalized": "rua eva peron",
+      "input": "Lugar do Martinete",
+      "normalized": "lugar do martinete",
       "type": null,
-      "name": "rua eva peron"
+      "name": "lugar do martinete"
     },
     {
-      "input": "Grupo Nosa Señora do Carme",
-      "normalized": "grupo nosa senora do carme",
+      "input": "Parque de Santa Margarida",
+      "normalized": "parque de santa margarida",
+      "type": "parque",
+      "name": "de santa margarida"
+    },
+    {
+      "input": "Polígono de Pocomaco Rúa 3",
+      "normalized": "poligono de pocomaco rua 3",
       "type": null,
-      "name": "grupo nosa senora do carme"
+      "name": "poligono de pocomaco rua 3"
     },
     {
-      "input": "Rúa Punta do Campelo",
-      "normalized": "rua punta do campelo",
+      "input": "Praza Alfonso XIII",
+      "normalized": "praza alfonso xiii",
       "type": null,
-      "name": "rua punta do campelo"
+      "name": "praza alfonso xiii"
     },
     {
-      "input": "Rúa Punta da Trabe",
-      "normalized": "rua punta da trabe",
+      "input": "Praza de Portugal",
+      "normalized": "praza de portugal",
       "type": null,
-      "name": "rua punta da trabe"
+      "name": "praza de portugal"
     },
     {
-      "input": "Rúa Monte de San Tirso",
-      "normalized": "rua monte de san tirso",
+      "input": "Praza Isaac Díaz Pardo",
+      "normalized": "praza isaac diaz pardo",
       "type": null,
-      "name": "rua monte de san tirso"
+      "name": "praza isaac diaz pardo"
     },
     {
-      "input": "Travesía do Rañal",
-      "normalized": "travesia do ranal",
+      "input": "Praza Varsovia",
+      "normalized": "praza varsovia",
+      "type": null,
+      "name": "praza varsovia"
+    },
+    {
+      "input": "Rúa Agueira",
+      "normalized": "rua agueira",
+      "type": null,
+      "name": "rua agueira"
+    },
+    {
+      "input": "Rúa Alcalde Salorio Suárez",
+      "normalized": "rua alcalde salorio suarez",
+      "type": null,
+      "name": "rua alcalde salorio suarez"
+    },
+    {
+      "input": "Rúa Almirante Cadarso",
+      "normalized": "rua almirante cadarso",
+      "type": null,
+      "name": "rua almirante cadarso"
+    },
+    {
+      "input": "Rúa Antón Vilar Ponte",
+      "normalized": "rua anton vilar ponte",
+      "type": null,
+      "name": "rua anton vilar ponte"
+    },
+    {
+      "input": "Rúa Aristóteles",
+      "normalized": "rua aristoteles",
+      "type": null,
+      "name": "rua aristoteles"
+    },
+    {
+      "input": "Rúa Belén",
+      "normalized": "rua belen",
+      "type": null,
+      "name": "rua belen"
+    },
+    {
+      "input": "Rúa Calera",
+      "normalized": "rua calera",
+      "type": null,
+      "name": "rua calera"
+    },
+    {
+      "input": "Rúa Cidade de Lugo",
+      "normalized": "rua cidade de lugo",
+      "type": null,
+      "name": "rua cidade de lugo"
+    },
+    {
+      "input": "Rúa Cristino Álvarez",
+      "normalized": "rua cristino alvarez",
+      "type": null,
+      "name": "rua cristino alvarez"
+    },
+    {
+      "input": "Rúa da Marea",
+      "normalized": "rua da marea",
+      "type": null,
+      "name": "rua da marea"
+    },
+    {
+      "input": "Rúa do Hostal",
+      "normalized": "rua do hostal",
+      "type": null,
+      "name": "rua do hostal"
+    },
+    {
+      "input": "Rúa Doutor Joaquín Cotarelo",
+      "normalized": "rua doutor joaquin cotarelo",
+      "type": null,
+      "name": "rua doutor joaquin cotarelo"
+    },
+    {
+      "input": "Rúa Enrique Dequidt Hevia",
+      "normalized": "rua enrique dequidt hevia",
+      "type": null,
+      "name": "rua enrique dequidt hevia"
+    },
+    {
+      "input": "Rúa Fanny Garrido",
+      "normalized": "rua fanny garrido",
+      "type": null,
+      "name": "rua fanny garrido"
+    },
+    {
+      "input": "Rúa Ferrol",
+      "normalized": "rua ferrol",
+      "type": null,
+      "name": "rua ferrol"
+    },
+    {
+      "input": "Rúa Fonte Tomé",
+      "normalized": "rua fonte tome",
+      "type": null,
+      "name": "rua fonte tome"
+    },
+    {
+      "input": "Rúa Fraternidade",
+      "normalized": "rua fraternidade",
+      "type": null,
+      "name": "rua fraternidade"
+    },
+    {
+      "input": "Rúa Historiador Vedia",
+      "normalized": "rua historiador vedia",
+      "type": null,
+      "name": "rua historiador vedia"
+    },
+    {
+      "input": "Rúa Irmandiños",
+      "normalized": "rua irmandinos",
+      "type": null,
+      "name": "rua irmandinos"
+    },
+    {
+      "input": "Rúa José Luis Bugallal Marchesi",
+      "normalized": "rua jose luis bugallal marchesi",
+      "type": null,
+      "name": "rua jose luis bugallal marchesi"
+    },
+    {
+      "input": "Rúa Juan Darriba",
+      "normalized": "rua juan darriba",
+      "type": null,
+      "name": "rua juan darriba"
+    },
+    {
+      "input": "Rúa Laxe",
+      "normalized": "rua laxe",
+      "type": null,
+      "name": "rua laxe"
+    },
+    {
+      "input": "Rúa Luis Iglesias Iglesias",
+      "normalized": "rua luis iglesias iglesias",
+      "type": null,
+      "name": "rua luis iglesias iglesias"
+    },
+    {
+      "input": "Rúa Marabillas",
+      "normalized": "rua marabillas",
+      "type": null,
+      "name": "rua marabillas"
+    },
+    {
+      "input": "Rúa Médico Devesa Núñez",
+      "normalized": "rua medico devesa nunez",
+      "type": null,
+      "name": "rua medico devesa nunez"
+    },
+    {
+      "input": "Rúa Moscú",
+      "normalized": "rua moscu",
+      "type": null,
+      "name": "rua moscu"
+    },
+    {
+      "input": "Rúa Muíño do Vento",
+      "normalized": "rua muino do vento",
+      "type": null,
+      "name": "rua muino do vento"
+    },
+    {
+      "input": "Rúa Nosa Señora da Luz",
+      "normalized": "rua nosa senora da luz",
+      "type": null,
+      "name": "rua nosa senora da luz"
+    },
+    {
+      "input": "Rúa Oslo",
+      "normalized": "rua oslo",
+      "type": null,
+      "name": "rua oslo"
+    },
+    {
+      "input": "Rúa Pasteur",
+      "normalized": "rua pasteur",
+      "type": null,
+      "name": "rua pasteur"
+    },
+    {
+      "input": "Rúa Pintor Francisco Lloréns",
+      "normalized": "rua pintor francisco llorens",
+      "type": null,
+      "name": "rua pintor francisco llorens"
+    },
+    {
+      "input": "Rúa Presidente Salvador Allende",
+      "normalized": "rua presidente salvador allende",
+      "type": null,
+      "name": "rua presidente salvador allende"
+    },
+    {
+      "input": "Rúa Ría do Burgo",
+      "normalized": "rua ria do burgo",
+      "type": null,
+      "name": "rua ria do burgo"
+    },
+    {
+      "input": "Rúa Río Deza",
+      "normalized": "rua rio deza",
+      "type": null,
+      "name": "rua rio deza"
+    },
+    {
+      "input": "Rúa Río Sarela",
+      "normalized": "rua rio sarela",
+      "type": null,
+      "name": "rua rio sarela"
+    },
+    {
+      "input": "Rúa Rufana",
+      "normalized": "rua rufana",
+      "type": null,
+      "name": "rua rufana"
+    },
+    {
+      "input": "Rúa San Pedro de Mezonzo",
+      "normalized": "rua san pedro de mezonzo",
+      "type": null,
+      "name": "rua san pedro de mezonzo"
+    },
+    {
+      "input": "Rúa Simón Bolívar",
+      "normalized": "rua simon bolivar",
+      "type": null,
+      "name": "rua simon bolivar"
+    },
+    {
+      "input": "Rúa Torrente Ballester",
+      "normalized": "rua torrente ballester",
+      "type": null,
+      "name": "rua torrente ballester"
+    },
+    {
+      "input": "Rúa Víctor López Seoane",
+      "normalized": "rua victor lopez seoane",
+      "type": null,
+      "name": "rua victor lopez seoane"
+    },
+    {
+      "input": "Rúa Xénova",
+      "normalized": "rua xenova",
+      "type": null,
+      "name": "rua xenova"
+    },
+    {
+      "input": "Travesía Modesta Goicouría",
+      "normalized": "travesia modesta goicouria",
       "type": "travesia",
-      "name": "do ranal"
+      "name": "modesta goicouria"
     },
     {
-      "input": "Rúa Uxío Carré Aldao",
-      "normalized": "rua uxio carre aldao",
+      "input": "Rúa Hórreos",
+      "normalized": "rua horreos",
       "type": null,
-      "name": "rua uxio carre aldao"
+      "name": "rua horreos"
     },
     {
-      "input": "Rúa George Stephenson",
-      "normalized": "rua george stephenson",
+      "input": "Avenida da Moda",
+      "normalized": "avenida da moda",
+      "type": "avenida",
+      "name": "da moda"
+    },
+    {
+      "input": "La Artística",
+      "normalized": "la artistica",
       "type": null,
-      "name": "rua george stephenson"
+      "name": "la artistica"
+    },
+    {
+      "input": "Rúa do Muíño de Cancelo",
+      "normalized": "rua do muino de cancelo",
+      "type": null,
+      "name": "rua do muino de cancelo"
+    },
+    {
+      "input": "Rúa das Mestras",
+      "normalized": "rua das mestras",
+      "type": null,
+      "name": "rua das mestras"
+    },
+    {
+      "input": "Rúa Fraternidade Campesiña",
+      "normalized": "rua fraternidade campesina",
+      "type": null,
+      "name": "rua fraternidade campesina"
+    },
+    {
+      "input": "Rúa Martín Codax",
+      "normalized": "rua martin codax",
+      "type": null,
+      "name": "rua martin codax"
+    },
+    {
+      "input": "Rúa Río Ulla",
+      "normalized": "rua rio ulla",
+      "type": null,
+      "name": "rua rio ulla"
+    },
+    {
+      "input": "Praza da Atalaia",
+      "normalized": "praza da atalaia",
+      "type": null,
+      "name": "praza da atalaia"
+    },
+    {
+      "input": "Rúa Joan Miró",
+      "normalized": "rua joan miro",
+      "type": null,
+      "name": "rua joan miro"
+    },
+    {
+      "input": "Rúa Salcillo",
+      "normalized": "rua salcillo",
+      "type": null,
+      "name": "rua salcillo"
+    },
+    {
+      "input": "Rúa Espiga",
+      "normalized": "rua espiga",
+      "type": null,
+      "name": "rua espiga"
+    },
+    {
+      "input": "Rúa Rosalía de Castro",
+      "normalized": "rua rosalia de castro",
+      "type": null,
+      "name": "rua rosalia de castro"
+    },
+    {
+      "input": "Rúa Santa Marta",
+      "normalized": "rua santa marta",
+      "type": null,
+      "name": "rua santa marta"
+    },
+    {
+      "input": "Orro",
+      "normalized": "orro",
+      "type": null,
+      "name": "orro"
+    },
+    {
+      "input": "Rúa Manancial",
+      "normalized": "rua manancial",
+      "type": null,
+      "name": "rua manancial"
+    },
+    {
+      "input": "Rúa Uruguai",
+      "normalized": "rua uruguai",
+      "type": null,
+      "name": "rua uruguai"
+    },
+    {
+      "input": "Rúa das Fillas",
+      "normalized": "rua das fillas",
+      "type": null,
+      "name": "rua das fillas"
+    },
+    {
+      "input": "Praza da Constitución",
+      "normalized": "praza da constitucion",
+      "type": null,
+      "name": "praza da constitucion"
+    },
+    {
+      "input": "Rúa Valladolid",
+      "normalized": "rua valladolid",
+      "type": null,
+      "name": "rua valladolid"
+    },
+    {
+      "input": "Rúa das Amendoeiras",
+      "normalized": "rua das amendoeiras",
+      "type": null,
+      "name": "rua das amendoeiras"
+    },
+    {
+      "input": "Estrada de San Cristovo das Viñas",
+      "normalized": "estrada de san cristovo das vinas",
+      "type": null,
+      "name": "estrada de san cristovo das vinas"
+    },
+    {
+      "input": "Rúa Teresa de Calcuta",
+      "normalized": "rua teresa de calcuta",
+      "type": null,
+      "name": "rua teresa de calcuta"
+    },
+    {
+      "input": "Rúa Arcebispo Xelmírez",
+      "normalized": "rua arcebispo xelmirez",
+      "type": null,
+      "name": "rua arcebispo xelmirez"
+    },
+    {
+      "input": "Rúa Fernando de Andrade e Pérez das Mariñas",
+      "normalized": "rua fernando de andrade e perez das marinas",
+      "type": null,
+      "name": "rua fernando de andrade e perez das marinas"
+    },
+    {
+      "input": "Rúa Traslagar",
+      "normalized": "rua traslagar",
+      "type": null,
+      "name": "rua traslagar"
+    },
+    {
+      "input": "Rúa de Santander",
+      "normalized": "rua de santander",
+      "type": null,
+      "name": "rua de santander"
+    },
+    {
+      "input": "Rúa Eduardo Blanco Amor",
+      "normalized": "rua eduardo blanco amor",
+      "type": null,
+      "name": "rua eduardo blanco amor"
+    },
+    {
+      "input": "Praza do Cruceiro",
+      "normalized": "praza do cruceiro",
+      "type": null,
+      "name": "praza do cruceiro"
+    },
+    {
+      "input": "Rúa Albatros",
+      "normalized": "rua albatros",
+      "type": null,
+      "name": "rua albatros"
+    },
+    {
+      "input": "Rúa Vixiadoira",
+      "normalized": "rua vixiadoira",
+      "type": null,
+      "name": "rua vixiadoira"
+    },
+    {
+      "input": "Rúa da Codeseira",
+      "normalized": "rua da codeseira",
+      "type": null,
+      "name": "rua da codeseira"
+    },
+    {
+      "input": "Rúa Punta de Augadoce",
+      "normalized": "rua punta de augadoce",
+      "type": null,
+      "name": "rua punta de augadoce"
+    },
+    {
+      "input": "Rúa Illote Pedra da Herba",
+      "normalized": "rua illote pedra da herba",
+      "type": null,
+      "name": "rua illote pedra da herba"
+    },
+    {
+      "input": "Rúa Porto dos Cabalos",
+      "normalized": "rua porto dos cabalos",
+      "type": null,
+      "name": "rua porto dos cabalos"
+    },
+    {
+      "input": "Rúa da Democracia",
+      "normalized": "rua da democracia",
+      "type": null,
+      "name": "rua da democracia"
+    },
+    {
+      "input": "Rúa Colombia",
+      "normalized": "rua colombia",
+      "type": null,
+      "name": "rua colombia"
+    },
+    {
+      "input": "Rúa Alcalde José Aldao Limia",
+      "normalized": "rua alcalde jose aldao limia",
+      "type": null,
+      "name": "rua alcalde jose aldao limia"
+    },
+    {
+      "input": "Autovía do Porto Exterior da Coruña",
+      "normalized": "autovia do porto exterior da coruna",
+      "type": null,
+      "name": "autovia do porto exterior da coruna"
     },
     {
       "input": "Rúa Arquitecto Pedro de Monteagudo",
@@ -740,70 +758,52 @@
       "name": "rua arquitecto pedro de monteagudo"
     },
     {
-      "input": "Rúa Ría de Vigo",
-      "normalized": "rua ria de vigo",
+      "input": "Rúa Uxío Novoneyra",
+      "normalized": "rua uxio novoneyra",
       "type": null,
-      "name": "rua ria de vigo"
+      "name": "rua uxio novoneyra"
     },
     {
-      "input": "Rúa Benito Viceto",
-      "normalized": "rua benito viceto",
-      "type": null,
-      "name": "rua benito viceto"
+      "input": "Travesía Monforte",
+      "normalized": "travesia monforte",
+      "type": "travesia",
+      "name": "monforte"
     },
     {
-      "input": "Rúa Lope de Vega",
-      "normalized": "rua lope de vega",
+      "input": "Rúa Fernán Caballero",
+      "normalized": "rua fernan caballero",
       "type": null,
-      "name": "rua lope de vega"
+      "name": "rua fernan caballero"
     },
     {
-      "input": "Universidade de adultos",
-      "normalized": "universidade de adultos",
+      "input": "Mundo Estrella Galicia (Mega)",
+      "normalized": "mundo estrella galicia mega",
       "type": null,
-      "name": "universidade de adultos"
+      "name": "mundo estrella galicia mega"
     },
     {
-      "input": "Elviña-Universidade",
-      "normalized": "elvina universidade",
+      "input": "Los Rosales",
+      "normalized": "los rosales",
       "type": null,
-      "name": "elvina universidade"
+      "name": "los rosales"
     },
     {
-      "input": "Biblioteca da Facultade de Ciencias da Educación",
-      "normalized": "biblioteca da facultade de ciencias da educacion",
-      "type": null,
-      "name": "biblioteca da facultade de ciencias da educacion"
+      "input": "A Coruña",
+      "normalized": "avenida coruna",
+      "type": "avenida",
+      "name": "coruna"
     },
     {
-      "input": "Rúa Campanario",
-      "normalized": "rua campanario",
+      "input": "Normal - Espazo de Intervención Cultural - UDC",
+      "normalized": "normal espazo de intervencion cultural udc",
       "type": null,
-      "name": "rua campanario"
+      "name": "normal espazo de intervencion cultural udc"
     },
     {
-      "input": "Rúa do Rexidoiro",
-      "normalized": "rua do rexidoiro",
+      "input": "Rúa Bordeiras",
+      "normalized": "rua bordeiras",
       "type": null,
-      "name": "rua do rexidoiro"
-    },
-    {
-      "input": "Rúa Millareira",
-      "normalized": "rua millareira",
-      "type": null,
-      "name": "rua millareira"
-    },
-    {
-      "input": "Rúa Revolta",
-      "normalized": "rua revolta",
-      "type": null,
-      "name": "rua revolta"
-    },
-    {
-      "input": "Agra dos Mallos",
-      "normalized": "agra dos mallos",
-      "type": null,
-      "name": "agra dos mallos"
+      "name": "rua bordeiras"
     }
   ]
 }

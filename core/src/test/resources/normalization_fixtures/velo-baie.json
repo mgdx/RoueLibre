@@ -314,70 +314,550 @@
       "name": "de penthievre"
     },
     {
-      "input": "Impasse des Epines Blanches",
-      "normalized": "impasse des epines blanches",
+      "input": "Impasse des Jonquilles",
+      "normalized": "impasse des jonquilles",
       "type": "impasse",
-      "name": "des epines blanches"
+      "name": "des jonquilles"
     },
     {
-      "input": "Place du Limousin",
-      "normalized": "place du limousin",
+      "input": "Place Descartes",
+      "normalized": "place descartes",
       "type": "place",
-      "name": "du limousin"
+      "name": "descartes"
     },
     {
-      "input": "Rue Claude Nougaro",
-      "normalized": "rue claude nougaro",
+      "input": "Rue Claude Monet",
+      "normalized": "rue claude monet",
       "type": "rue",
-      "name": "claude nougaro"
+      "name": "claude monet"
     },
     {
-      "input": "Rue de Devant la Ville",
-      "normalized": "rue de devant la ville",
+      "input": "Rue de Cruchon",
+      "normalized": "rue de cruchon",
       "type": "rue",
-      "name": "de devant la ville"
+      "name": "de cruchon"
     },
     {
-      "input": "Rue de la Fontaine",
-      "normalized": "rue de la fontaine",
+      "input": "Rue de la Croix Samson",
+      "normalized": "rue de la croix samson",
       "type": "rue",
-      "name": "de la fontaine"
+      "name": "de la croix samson"
     },
     {
-      "input": "Rue de la Venelle Buret",
-      "normalized": "rue de la venelle buret",
+      "input": "Rue de la Tramontane",
+      "normalized": "rue de la tramontane",
       "type": "rue",
-      "name": "de la venelle buret"
+      "name": "de la tramontane"
     },
     {
-      "input": "Rue des Ajoncs",
-      "normalized": "rue des ajoncs",
+      "input": "Rue de Sur-la-Côte",
+      "normalized": "rue de sur la cote",
       "type": "rue",
-      "name": "des ajoncs"
+      "name": "de sur la cote"
     },
     {
-      "input": "Rue des Landes",
-      "normalized": "rue des landes",
+      "input": "Rue des Grignons",
+      "normalized": "rue des grignons",
       "type": "rue",
-      "name": "des landes"
+      "name": "des grignons"
     },
     {
-      "input": "Rue du Camélia",
-      "normalized": "rue du camelia",
+      "input": "Rue du Berry",
+      "normalized": "rue du berry",
       "type": "rue",
-      "name": "du camelia"
+      "name": "du berry"
     },
     {
-      "input": "Rue du Poitou",
-      "normalized": "rue du poitou",
+      "input": "Rue du Petit Clos",
+      "normalized": "rue du petit clos",
       "type": "rue",
-      "name": "du poitou"
+      "name": "du petit clos"
     },
     {
-      "input": "Rue Edith Piaf",
-      "normalized": "rue edith piaf",
+      "input": "Rue du Verger",
+      "normalized": "rue du verger",
       "type": "rue",
-      "name": "edith piaf"
+      "name": "du verger"
+    },
+    {
+      "input": "Rue Jean-Marie Baudet",
+      "normalized": "rue jean marie baudet",
+      "type": "rue",
+      "name": "jean marie baudet"
+    },
+    {
+      "input": "Rue Pasteur",
+      "normalized": "rue pasteur",
+      "type": "rue",
+      "name": "pasteur"
+    },
+    {
+      "input": "Impasse des Ajoncs d'Or",
+      "normalized": "impasse des ajoncs d or",
+      "type": "impasse",
+      "name": "des ajoncs d or"
+    },
+    {
+      "input": "Rue de l'Orchidée",
+      "normalized": "rue de l orchidee",
+      "type": "rue",
+      "name": "de l orchidee"
+    },
+    {
+      "input": "Allée des Bisquines",
+      "normalized": "allee des bisquines",
+      "type": "allee",
+      "name": "des bisquines"
+    },
+    {
+      "input": "Chemin de la Ville au Roux",
+      "normalized": "chemin de la ville au roux",
+      "type": "chemin",
+      "name": "de la ville au roux"
+    },
+    {
+      "input": "Impasse de la Lande close",
+      "normalized": "impasse de la lande close",
+      "type": "impasse",
+      "name": "de la lande close"
+    },
+    {
+      "input": "Impasse du Chat qui Pêche",
+      "normalized": "impasse du chat qui peche",
+      "type": "impasse",
+      "name": "du chat qui peche"
+    },
+    {
+      "input": "Place de Couvran",
+      "normalized": "place de couvran",
+      "type": "place",
+      "name": "de couvran"
+    },
+    {
+      "input": "Quai Gabriel Péri",
+      "normalized": "quai gabriel peri",
+      "type": "quai",
+      "name": "gabriel peri"
+    },
+    {
+      "input": "Rue Claude Bernard",
+      "normalized": "rue claude bernard",
+      "type": "rue",
+      "name": "claude bernard"
+    },
+    {
+      "input": "Rue de la Chesnaie",
+      "normalized": "rue de la chesnaie",
+      "type": "rue",
+      "name": "de la chesnaie"
+    },
+    {
+      "input": "Rue de la Mer",
+      "normalized": "rue de la mer",
+      "type": "rue",
+      "name": "de la mer"
+    },
+    {
+      "input": "Rue de la Ville Brouté",
+      "normalized": "rue de la ville broute",
+      "type": "rue",
+      "name": "de la ville broute"
+    },
+    {
+      "input": "Rue de la Ville Pipe d'or",
+      "normalized": "rue de la ville pipe d or",
+      "type": "rue",
+      "name": "de la ville pipe d or"
+    },
+    {
+      "input": "Rue des Cerisiers",
+      "normalized": "rue des cerisiers",
+      "type": "rue",
+      "name": "des cerisiers"
+    },
+    {
+      "input": "Rue des Longueraies",
+      "normalized": "rue des longueraies",
+      "type": "rue",
+      "name": "des longueraies"
+    },
+    {
+      "input": "Rue des Sapins d'or",
+      "normalized": "rue des sapins d or",
+      "type": "rue",
+      "name": "des sapins d or"
+    },
+    {
+      "input": "Rue du Docteur Charcot",
+      "normalized": "rue du docteur charcot",
+      "type": "rue",
+      "name": "du docteur charcot"
+    },
+    {
+      "input": "Rue du Pré Boissier",
+      "normalized": "rue du pre boissier",
+      "type": "rue",
+      "name": "du pre boissier"
+    },
+    {
+      "input": "Rue du Vieux Moulin",
+      "normalized": "rue du vieux moulin",
+      "type": "rue",
+      "name": "du vieux moulin"
+    },
+    {
+      "input": "Rue George Sand",
+      "normalized": "rue george sand",
+      "type": "rue",
+      "name": "george sand"
+    },
+    {
+      "input": "Rue Jean Minier",
+      "normalized": "rue jean minier",
+      "type": "rue",
+      "name": "jean minier"
+    },
+    {
+      "input": "Rue Max Jacob",
+      "normalized": "rue max jacob",
+      "type": "rue",
+      "name": "max jacob"
+    },
+    {
+      "input": "Rue Pinot Duclos",
+      "normalized": "rue pinot duclos",
+      "type": "rue",
+      "name": "pinot duclos"
+    },
+    {
+      "input": "Rue Voltaire",
+      "normalized": "rue voltaire",
+      "type": "rue",
+      "name": "voltaire"
+    },
+    {
+      "input": "Chemin des Bosses",
+      "normalized": "chemin des bosses",
+      "type": "chemin",
+      "name": "des bosses"
+    },
+    {
+      "input": "Impasse de la Maison Neuve",
+      "normalized": "impasse de la maison neuve",
+      "type": "impasse",
+      "name": "de la maison neuve"
+    },
+    {
+      "input": "Impasse des Tulipes",
+      "normalized": "impasse des tulipes",
+      "type": "impasse",
+      "name": "des tulipes"
+    },
+    {
+      "input": "Impasse du Ruisseau des Landes",
+      "normalized": "impasse du ruisseau des landes",
+      "type": "impasse",
+      "name": "du ruisseau des landes"
+    },
+    {
+      "input": "Rue Anjela Duval",
+      "normalized": "rue anjela duval",
+      "type": "rue",
+      "name": "anjela duval"
+    },
+    {
+      "input": "Rue de Brézillet",
+      "normalized": "rue de brezillet",
+      "type": "rue",
+      "name": "de brezillet"
+    },
+    {
+      "input": "Rue de la Côte des Claies",
+      "normalized": "rue de la cote des claies",
+      "type": "rue",
+      "name": "de la cote des claies"
+    },
+    {
+      "input": "Rue de la Mairie",
+      "normalized": "rue de la mairie",
+      "type": "rue",
+      "name": "de la mairie"
+    },
+    {
+      "input": "Rue de la Ville Bogard",
+      "normalized": "rue de la ville bogard",
+      "type": "rue",
+      "name": "de la ville bogard"
+    },
+    {
+      "input": "Rue de Ste Anne du Houlin",
+      "normalized": "rue de sainte anne du houlin",
+      "type": "rue",
+      "name": "de sainte anne du houlin"
+    },
+    {
+      "input": "Rue des Bouleaux",
+      "normalized": "rue des bouleaux",
+      "type": "rue",
+      "name": "des bouleaux"
+    },
+    {
+      "input": "Rue des Grands Chemins",
+      "normalized": "rue des grands chemins",
+      "type": "rue",
+      "name": "des grands chemins"
+    },
+    {
+      "input": "Rue des Quartiers",
+      "normalized": "rue des quartiers",
+      "type": "rue",
+      "name": "des quartiers"
+    },
+    {
+      "input": "Rue du 19 Mars 1962",
+      "normalized": "rue du 19 mars 1962",
+      "type": "rue",
+      "name": "du 19 mars 1962"
+    },
+    {
+      "input": "Rue du Château Gaillard",
+      "normalized": "rue du chateau gaillard",
+      "type": "rue",
+      "name": "du chateau gaillard"
+    },
+    {
+      "input": "Rue du Maine",
+      "normalized": "rue du maine",
+      "type": "rue",
+      "name": "du maine"
+    },
+    {
+      "input": "Rue du Roquet",
+      "normalized": "rue du roquet",
+      "type": "rue",
+      "name": "du roquet"
+    },
+    {
+      "input": "Rue Germaine Tillion",
+      "normalized": "rue germaine tillion",
+      "type": "rue",
+      "name": "germaine tillion"
+    },
+    {
+      "input": "Rue Marcel Cosson",
+      "normalized": "rue marcel cosson",
+      "type": "rue",
+      "name": "marcel cosson"
+    },
+    {
+      "input": "Rue de la Ville Callé",
+      "normalized": "rue de la ville calle",
+      "type": "rue",
+      "name": "de la ville calle"
+    },
+    {
+      "input": "Allée des Frégates",
+      "normalized": "allee des fregates",
+      "type": "allee",
+      "name": "des fregates"
+    },
+    {
+      "input": "Avenue Corneille",
+      "normalized": "avenue corneille",
+      "type": "avenue",
+      "name": "corneille"
+    },
+    {
+      "input": "Boulevard de la Commune",
+      "normalized": "boulevard de la commune",
+      "type": "boulevard",
+      "name": "de la commune"
+    },
+    {
+      "input": "Boulevard Saint J-B. de La Salle",
+      "normalized": "boulevard saint j b de la salle",
+      "type": "boulevard",
+      "name": "saint j b de la salle"
+    },
+    {
+      "input": "Cour Saint-Gouéno",
+      "normalized": "cour saint goueno",
+      "type": "cour",
+      "name": "saint goueno"
+    },
+    {
+      "input": "Impasse James Bouillé",
+      "normalized": "impasse james bouille",
+      "type": "impasse",
+      "name": "james bouille"
+    },
+    {
+      "input": "Place de la Résistance",
+      "normalized": "place de la resistance",
+      "type": "place",
+      "name": "de la resistance"
+    },
+    {
+      "input": "Place Saint-Guillaume",
+      "normalized": "place saint guillaume",
+      "type": "place",
+      "name": "saint guillaume"
+    },
+    {
+      "input": "Rue Abbé Vallée",
+      "normalized": "rue abbe vallee",
+      "type": "rue",
+      "name": "abbe vallee"
+    },
+    {
+      "input": "Rue Amiral Courbet",
+      "normalized": "rue amiral courbet",
+      "type": "rue",
+      "name": "amiral courbet"
+    },
+    {
+      "input": "Rue Auguste Blanqui",
+      "normalized": "rue auguste blanqui",
+      "type": "rue",
+      "name": "auguste blanqui"
+    },
+    {
+      "input": "Rue Berlioz",
+      "normalized": "rue berlioz",
+      "type": "rue",
+      "name": "berlioz"
+    },
+    {
+      "input": "Rue Chaptal",
+      "normalized": "rue chaptal",
+      "type": "rue",
+      "name": "chaptal"
+    },
+    {
+      "input": "Rue Christine de Pisan",
+      "normalized": "rue christine de pisan",
+      "type": "rue",
+      "name": "christine de pisan"
+    },
+    {
+      "input": "Rue Curie",
+      "normalized": "rue curie",
+      "type": "rue",
+      "name": "curie"
+    },
+    {
+      "input": "Rue de Bien Assis",
+      "normalized": "rue de bien assis",
+      "type": "rue",
+      "name": "de bien assis"
+    },
+    {
+      "input": "Rue de Gernugan",
+      "normalized": "rue de gernugan",
+      "type": "rue",
+      "name": "de gernugan"
+    },
+    {
+      "input": "Rue de La Beauchée",
+      "normalized": "rue de la beauchee",
+      "type": "rue",
+      "name": "de la beauchee"
+    },
+    {
+      "input": "Rue de la Gare",
+      "normalized": "rue de la gare",
+      "type": "rue",
+      "name": "de la gare"
+    },
+    {
+      "input": "Rue de La Tullaye",
+      "normalized": "rue de la tullaye",
+      "type": "rue",
+      "name": "de la tullaye"
+    },
+    {
+      "input": "Rue de Normandie",
+      "normalized": "rue de normandie",
+      "type": "rue",
+      "name": "de normandie"
+    },
+    {
+      "input": "Rue de Sercq",
+      "normalized": "rue de sercq",
+      "type": "rue",
+      "name": "de sercq"
+    },
+    {
+      "input": "Rue des Champs au Duc",
+      "normalized": "rue des champs au duc",
+      "type": "rue",
+      "name": "des champs au duc"
+    },
+    {
+      "input": "Rue des Hillionnais",
+      "normalized": "rue des hillionnais",
+      "type": "rue",
+      "name": "des hillionnais"
+    },
+    {
+      "input": "Rue Docteur Charcot",
+      "normalized": "rue docteur charcot",
+      "type": "rue",
+      "name": "docteur charcot"
+    },
+    {
+      "input": "Rue du Clos des Courlis",
+      "normalized": "rue du clos des courlis",
+      "type": "rue",
+      "name": "du clos des courlis"
+    },
+    {
+      "input": "Rue du Léon",
+      "normalized": "rue du leon",
+      "type": "rue",
+      "name": "du leon"
+    },
+    {
+      "input": "Rue du Québec",
+      "normalized": "rue du quebec",
+      "type": "rue",
+      "name": "du quebec"
+    },
+    {
+      "input": "Rue Duguay-Trouin",
+      "normalized": "rue duguay trouin",
+      "type": "rue",
+      "name": "duguay trouin"
+    },
+    {
+      "input": "Rue Emile Souvestre",
+      "normalized": "rue emile souvestre",
+      "type": "rue",
+      "name": "emile souvestre"
+    },
+    {
+      "input": "Rue François Villon",
+      "normalized": "rue francois villon",
+      "type": "rue",
+      "name": "francois villon"
+    },
+    {
+      "input": "Rue Gounod",
+      "normalized": "rue gounod",
+      "type": "rue",
+      "name": "gounod"
+    },
+    {
+      "input": "Rue Henri Wallon",
+      "normalized": "rue henri wallon",
+      "type": "rue",
+      "name": "henri wallon"
+    },
+    {
+      "input": "Rue Jean Grenier",
+      "normalized": "rue jean grenier",
+      "type": "rue",
+      "name": "jean grenier"
     },
     {
       "input": "Rue Jean Richepin",
@@ -386,562 +866,88 @@
       "name": "jean richepin"
     },
     {
-      "input": "Rue Paul Verlaine",
-      "normalized": "rue paul verlaine",
+      "input": "Rue Jules Verne",
+      "normalized": "rue jules verne",
       "type": "rue",
-      "name": "paul verlaine"
+      "name": "jules verne"
     },
     {
-      "input": "Impasse Saint-Jean",
-      "normalized": "impasse saint jean",
-      "type": "impasse",
-      "name": "saint jean"
-    },
-    {
-      "input": "Rue de la Commune",
-      "normalized": "rue de la commune",
+      "input": "Rue Léon Blum",
+      "normalized": "rue leon blum",
       "type": "rue",
-      "name": "de la commune"
+      "name": "leon blum"
     },
     {
-      "input": "Allée des Corsaires",
-      "normalized": "allee des corsaires",
+      "input": "Rue Louis Tiercelin",
+      "normalized": "rue louis tiercelin",
+      "type": "rue",
+      "name": "louis tiercelin"
+    },
+    {
+      "input": "Rue Martin Luther King",
+      "normalized": "rue martin luther king",
+      "type": "rue",
+      "name": "martin luther king"
+    },
+    {
+      "input": "Rue Mireille Chrisostome",
+      "normalized": "rue mireille chrisostome",
+      "type": "rue",
+      "name": "mireille chrisostome"
+    },
+    {
+      "input": "Rue Pascal",
+      "normalized": "rue pascal",
+      "type": "rue",
+      "name": "pascal"
+    },
+    {
+      "input": "Rue Pierre Sémard",
+      "normalized": "rue pierre semard",
+      "type": "rue",
+      "name": "pierre semard"
+    },
+    {
+      "input": "Rue René-Guy Cadou",
+      "normalized": "rue rene guy cadou",
+      "type": "rue",
+      "name": "rene guy cadou"
+    },
+    {
+      "input": "Rue Saint-François",
+      "normalized": "rue saint francois",
+      "type": "rue",
+      "name": "saint francois"
+    },
+    {
+      "input": "Rue Sully Prudhomme",
+      "normalized": "rue sully prudhomme",
+      "type": "rue",
+      "name": "sully prudhomme"
+    },
+    {
+      "input": "Rue Victor Segalen",
+      "normalized": "rue victor segalen",
+      "type": "rue",
+      "name": "victor segalen"
+    },
+    {
+      "input": "Allée Boileau",
+      "normalized": "allee boileau",
       "type": "allee",
-      "name": "des corsaires"
+      "name": "boileau"
     },
     {
-      "input": "Chemin de la Ville Gicquel",
-      "normalized": "chemin de la ville gicquel",
-      "type": "chemin",
-      "name": "de la ville gicquel"
-    },
-    {
-      "input": "Impasse des Bleuets",
-      "normalized": "impasse des bleuets",
-      "type": "impasse",
-      "name": "des bleuets"
-    },
-    {
-      "input": "Impasse du Mont-Velin",
-      "normalized": "impasse du mont velin",
-      "type": "impasse",
-      "name": "du mont velin"
-    },
-    {
-      "input": "Place Eugène Briend",
-      "normalized": "place eugene briend",
-      "type": "place",
-      "name": "eugene briend"
-    },
-    {
-      "input": "Rue Ambroise Paré",
-      "normalized": "rue ambroise pare",
-      "type": "rue",
-      "name": "ambroise pare"
-    },
-    {
-      "input": "Rue de Kerpeux",
-      "normalized": "rue de kerpeux",
-      "type": "rue",
-      "name": "de kerpeux"
-    },
-    {
-      "input": "Rue de la Croix",
-      "normalized": "rue de la croix",
-      "type": "rue",
-      "name": "de la croix"
-    },
-    {
-      "input": "Rue de la Poste",
-      "normalized": "rue de la poste",
-      "type": "rue",
-      "name": "de la poste"
-    },
-    {
-      "input": "Rue de la Ville Gicquel",
-      "normalized": "rue de la ville gicquel",
-      "type": "rue",
-      "name": "de la ville gicquel"
-    },
-    {
-      "input": "Rue des Acacias",
-      "normalized": "rue des acacias",
-      "type": "rue",
-      "name": "des acacias"
-    },
-    {
-      "input": "Rue des Fauvettes",
-      "normalized": "rue des fauvettes",
-      "type": "rue",
-      "name": "des fauvettes"
-    },
-    {
-      "input": "Rue des Ormes",
-      "normalized": "rue des ormes",
-      "type": "rue",
-      "name": "des ormes"
-    },
-    {
-      "input": "Rue du Bignon",
-      "normalized": "rue du bignon",
-      "type": "rue",
-      "name": "du bignon"
-    },
-    {
-      "input": "Rue du Moulin Maréchal",
-      "normalized": "rue du moulin marechal",
-      "type": "rue",
-      "name": "du moulin marechal"
-    },
-    {
-      "input": "Rue du Roselier",
-      "normalized": "rue du roselier",
-      "type": "rue",
-      "name": "du roselier"
-    },
-    {
-      "input": "Rue François Jégou",
-      "normalized": "rue francois jegou",
-      "type": "rue",
-      "name": "francois jegou"
-    },
-    {
-      "input": "Rue Jean Demoy",
-      "normalized": "rue jean demoy",
-      "type": "rue",
-      "name": "jean demoy"
-    },
-    {
-      "input": "Rue Magellan",
-      "normalized": "rue magellan",
-      "type": "rue",
-      "name": "magellan"
-    },
-    {
-      "input": "Rue Pierre de Coubertin",
-      "normalized": "rue pierre de coubertin",
-      "type": "rue",
-      "name": "pierre de coubertin"
-    },
-    {
-      "input": "Rue Théodore Monod",
-      "normalized": "rue theodore monod",
-      "type": "rue",
-      "name": "theodore monod"
-    },
-    {
-      "input": "Allée du Haut Champ",
-      "normalized": "allee du haut champ",
+      "input": "Allée du Clos Mabille",
+      "normalized": "allee du clos mabille",
       "type": "allee",
-      "name": "du haut champ"
+      "name": "du clos mabille"
     },
     {
-      "input": "Impasse de la Grande Corbinaie",
-      "normalized": "impasse de la grande corbinaie",
+      "input": "Impasse Armand Robin",
+      "normalized": "impasse armand robin",
       "type": "impasse",
-      "name": "de la grande corbinaie"
-    },
-    {
-      "input": "Impasse des Douets",
-      "normalized": "impasse des douets",
-      "type": "impasse",
-      "name": "des douets"
-    },
-    {
-      "input": "Impasse du Petit St Guen",
-      "normalized": "impasse du petit saint guen",
-      "type": "impasse",
-      "name": "du petit saint guen"
-    },
-    {
-      "input": "Place des Pyrénées",
-      "normalized": "place des pyrenees",
-      "type": "place",
-      "name": "des pyrenees"
-    },
-    {
-      "input": "Rue de Beaucemaine",
-      "normalized": "rue de beaucemaine",
-      "type": "rue",
-      "name": "de beaucemaine"
-    },
-    {
-      "input": "Rue de l'Etache",
-      "normalized": "rue de l etache",
-      "type": "rue",
-      "name": "de l etache"
-    },
-    {
-      "input": "Rue de la Hameletterie",
-      "normalized": "rue de la hameletterie",
-      "type": "rue",
-      "name": "de la hameletterie"
-    },
-    {
-      "input": "Rue de la Sorée",
-      "normalized": "rue de la soree",
-      "type": "rue",
-      "name": "de la soree"
-    },
-    {
-      "input": "Rue de Provence",
-      "normalized": "rue de provence",
-      "type": "rue",
-      "name": "de provence"
-    },
-    {
-      "input": "Rue des Bonniots",
-      "normalized": "rue des bonniots",
-      "type": "rue",
-      "name": "des bonniots"
-    },
-    {
-      "input": "Rue des Fusillés",
-      "normalized": "rue des fusilles",
-      "type": "rue",
-      "name": "des fusilles"
-    },
-    {
-      "input": "Rue des Petites Troises",
-      "normalized": "rue des petites troises",
-      "type": "rue",
-      "name": "des petites troises"
-    },
-    {
-      "input": "Rue Dorothée Letessier",
-      "normalized": "rue dorothee letessier",
-      "type": "rue",
-      "name": "dorothee letessier"
-    },
-    {
-      "input": "Rue du Champ Barou",
-      "normalized": "rue du champ barou",
-      "type": "rue",
-      "name": "du champ barou"
-    },
-    {
-      "input": "Rue du Gué Gaillard",
-      "normalized": "rue du gue gaillard",
-      "type": "rue",
-      "name": "du gue gaillard"
-    },
-    {
-      "input": "Rue du Pré Neuf",
-      "normalized": "rue du pre neuf",
-      "type": "rue",
-      "name": "du pre neuf"
-    },
-    {
-      "input": "Rue Galilée",
-      "normalized": "rue galilee",
-      "type": "rue",
-      "name": "galilee"
-    },
-    {
-      "input": "Rue Louis Pasteur",
-      "normalized": "rue louis pasteur",
-      "type": "rue",
-      "name": "louis pasteur"
-    },
-    {
-      "input": "Rue de Couépeur",
-      "normalized": "rue de couepeur",
-      "type": "rue",
-      "name": "de couepeur"
-    },
-    {
-      "input": "Allée de Sein",
-      "normalized": "allee de sein",
-      "type": "allee",
-      "name": "de sein"
-    },
-    {
-      "input": "Allée René Huguen",
-      "normalized": "allee rene huguen",
-      "type": "allee",
-      "name": "rene huguen"
-    },
-    {
-      "input": "Boulevard Clemenceau",
-      "normalized": "boulevard clemenceau",
-      "type": "boulevard",
-      "name": "clemenceau"
-    },
-    {
-      "input": "Boulevard Pasteur",
-      "normalized": "boulevard pasteur",
-      "type": "boulevard",
-      "name": "pasteur"
-    },
-    {
-      "input": "Cité Gourien",
-      "normalized": "cite gourien",
-      "type": "cite",
-      "name": "gourien"
-    },
-    {
-      "input": "Impasse du Champ des Nues",
-      "normalized": "impasse du champ des nues",
-      "type": "impasse",
-      "name": "du champ des nues"
-    },
-    {
-      "input": "Place de la Cité",
-      "normalized": "place de la cite",
-      "type": "place",
-      "name": "de la cite"
-    },
-    {
-      "input": "Place Octave Brilleaud",
-      "normalized": "place octave brilleaud",
-      "type": "place",
-      "name": "octave brilleaud"
-    },
-    {
-      "input": "Rue Abbé Josselin",
-      "normalized": "rue abbe josselin",
-      "type": "rue",
-      "name": "abbe josselin"
-    },
-    {
-      "input": "Rue Ambroise Paré",
-      "normalized": "rue ambroise pare",
-      "type": "rue",
-      "name": "ambroise pare"
-    },
-    {
-      "input": "Rue Arthur Rimbaud",
-      "normalized": "rue arthur rimbaud",
-      "type": "rue",
-      "name": "arthur rimbaud"
-    },
-    {
-      "input": "Rue Bergson",
-      "normalized": "rue bergson",
-      "type": "rue",
-      "name": "bergson"
-    },
-    {
-      "input": "Rue Chapelain de la Ville Guérin",
-      "normalized": "rue chapelain de la ville guerin",
-      "type": "rue",
-      "name": "chapelain de la ville guerin"
-    },
-    {
-      "input": "Rue Christiaan Barnard",
-      "normalized": "rue christiaan barnard",
-      "type": "rue",
-      "name": "christiaan barnard"
-    },
-    {
-      "input": "Rue Courteline",
-      "normalized": "rue courteline",
-      "type": "rue",
-      "name": "courteline"
-    },
-    {
-      "input": "Rue de Berrien",
-      "normalized": "rue de berrien",
-      "type": "rue",
-      "name": "de berrien"
-    },
-    {
-      "input": "Rue de Genève",
-      "normalized": "rue de geneve",
-      "type": "rue",
-      "name": "de geneve"
-    },
-    {
-      "input": "Rue de la Balavoine",
-      "normalized": "rue de la balavoine",
-      "type": "rue",
-      "name": "de la balavoine"
-    },
-    {
-      "input": "Rue de la Fontaine Sucrée",
-      "normalized": "rue de la fontaine sucree",
-      "type": "rue",
-      "name": "de la fontaine sucree"
-    },
-    {
-      "input": "Rue de la Tour",
-      "normalized": "rue de la tour",
-      "type": "rue",
-      "name": "de la tour"
-    },
-    {
-      "input": "Rue de Monte à Regret",
-      "normalized": "rue de monte a regret",
-      "type": "rue",
-      "name": "de monte a regret"
-    },
-    {
-      "input": "Rue de Savoie",
-      "normalized": "rue de savoie",
-      "type": "rue",
-      "name": "de savoie"
-    },
-    {
-      "input": "Rue des Capucins",
-      "normalized": "rue des capucins",
-      "type": "rue",
-      "name": "des capucins"
-    },
-    {
-      "input": "Rue des Gallois",
-      "normalized": "rue des gallois",
-      "type": "rue",
-      "name": "des gallois"
-    },
-    {
-      "input": "Rue Docteur Calmette",
-      "normalized": "rue docteur calmette",
-      "type": "rue",
-      "name": "docteur calmette"
-    },
-    {
-      "input": "Rue du Clos de la Grange",
-      "normalized": "rue du clos de la grange",
-      "type": "rue",
-      "name": "du clos de la grange"
-    },
-    {
-      "input": "Rue du Légué",
-      "normalized": "rue du legue",
-      "type": "rue",
-      "name": "du legue"
-    },
-    {
-      "input": "Rue du Pré Saint-Léger",
-      "normalized": "rue du pre saint leger",
-      "type": "rue",
-      "name": "du pre saint leger"
-    },
-    {
-      "input": "Rue du Vieux Séminaire",
-      "normalized": "rue du vieux seminaire",
-      "type": "rue",
-      "name": "du vieux seminaire"
-    },
-    {
-      "input": "Rue Emile Masson",
-      "normalized": "rue emile masson",
-      "type": "rue",
-      "name": "emile masson"
-    },
-    {
-      "input": "Rue François Merlet",
-      "normalized": "rue francois merlet",
-      "type": "rue",
-      "name": "francois merlet"
-    },
-    {
-      "input": "Rue Glenmor",
-      "normalized": "rue glenmor",
-      "type": "rue",
-      "name": "glenmor"
-    },
-    {
-      "input": "Rue Henri Servain",
-      "normalized": "rue henri servain",
-      "type": "rue",
-      "name": "henri servain"
-    },
-    {
-      "input": "Rue Jean Giraudoux",
-      "normalized": "rue jean giraudoux",
-      "type": "rue",
-      "name": "jean giraudoux"
-    },
-    {
-      "input": "Rue Jean-Pierre Calloc'h",
-      "normalized": "rue jean pierre calloc h",
-      "type": "rue",
-      "name": "jean pierre calloc h"
-    },
-    {
-      "input": "Rue Jules Vallès",
-      "normalized": "rue jules valles",
-      "type": "rue",
-      "name": "jules valles"
-    },
-    {
-      "input": "Rue Léo Lagrange",
-      "normalized": "rue leo lagrange",
-      "type": "rue",
-      "name": "leo lagrange"
-    },
-    {
-      "input": "Rue Louis Pergaud",
-      "normalized": "rue louis pergaud",
-      "type": "rue",
-      "name": "louis pergaud"
-    },
-    {
-      "input": "Rue Marie-Paule Salonne",
-      "normalized": "rue marie paule salonne",
-      "type": "rue",
-      "name": "marie paule salonne"
-    },
-    {
-      "input": "Rue Mirabeau",
-      "normalized": "rue mirabeau",
-      "type": "rue",
-      "name": "mirabeau"
-    },
-    {
-      "input": "Rue Parmentier",
-      "normalized": "rue parmentier",
-      "type": "rue",
-      "name": "parmentier"
-    },
-    {
-      "input": "Rue Pierre Ogé",
-      "normalized": "rue pierre oge",
-      "type": "rue",
-      "name": "pierre oge"
-    },
-    {
-      "input": "Rue René Cassin",
-      "normalized": "rue rene cassin",
-      "type": "rue",
-      "name": "rene cassin"
-    },
-    {
-      "input": "Rue Saint-Exupéry",
-      "normalized": "rue saint exupery",
-      "type": "rue",
-      "name": "saint exupery"
-    },
-    {
-      "input": "Rue Sully",
-      "normalized": "rue sully",
-      "type": "rue",
-      "name": "sully"
-    },
-    {
-      "input": "Rue Victor Schoelcher",
-      "normalized": "rue victor schoelcher",
-      "type": "rue",
-      "name": "victor schoelcher"
-    },
-    {
-      "input": "Allée Anne Caseneuve",
-      "normalized": "allee anne caseneuve",
-      "type": "allee",
-      "name": "anne caseneuve"
-    },
-    {
-      "input": "Allée des Troènes",
-      "normalized": "allee des troenes",
-      "type": "allee",
-      "name": "des troenes"
-    },
-    {
-      "input": "Impasse Anne Franck",
-      "normalized": "impasse anne franck",
-      "type": "impasse",
-      "name": "anne franck"
+      "name": "armand robin"
     },
     {
       "input": "Impasse Jacques Brel",
@@ -1020,12 +1026,6 @@
       "normalized": "rue du puits du cavalier",
       "type": "rue",
       "name": "du puits du cavalier"
-    },
-    {
-      "input": "Route du Grenier",
-      "normalized": "route du grenier",
-      "type": "route",
-      "name": "du grenier"
     }
   ]
 }

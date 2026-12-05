@@ -98,112 +98,232 @@
       "name": "barrio barreda"
     },
     {
-      "input": "Urbanización La Colina",
-      "normalized": "urbanizacion la colina",
+      "input": "Urbanización La Roca",
+      "normalized": "urbanizacion la roca",
       "type": null,
-      "name": "urbanizacion la colina"
+      "name": "urbanizacion la roca"
     },
     {
-      "input": "Grupo Miramar",
-      "normalized": "grupo miramar",
-      "type": null,
-      "name": "grupo miramar"
-    },
-    {
-      "input": "Barrio Otero",
-      "normalized": "barrio otero",
-      "type": null,
-      "name": "barrio otero"
-    },
-    {
-      "input": "Urbanización Parque II",
-      "normalized": "urbanizacion parque ii",
-      "type": null,
-      "name": "urbanizacion parque ii"
-    },
-    {
-      "input": "Calle de Cajo",
-      "normalized": "calle de cajo",
+      "input": "Calle de Zaragoza",
+      "normalized": "calle de zaragoza",
       "type": "calle",
-      "name": "de cajo"
+      "name": "de zaragoza"
     },
     {
-      "input": "Calle Miramar",
-      "normalized": "calle miramar",
+      "input": "Avenida de Juan de Herrera",
+      "normalized": "avenida de juan de herrera",
+      "type": "avenida",
+      "name": "de juan de herrera"
+    },
+    {
+      "input": "Plaza de Cantabria",
+      "normalized": "plaza de cantabria",
+      "type": "plaza",
+      "name": "de cantabria"
+    },
+    {
+      "input": "Avenida de Segundo López Vélez",
+      "normalized": "avenida de segundo lopez velez",
+      "type": "avenida",
+      "name": "de segundo lopez velez"
+    },
+    {
+      "input": "Calle Hermanos Gómez Peredo",
+      "normalized": "calle hermanos gomez peredo",
       "type": "calle",
-      "name": "miramar"
+      "name": "hermanos gomez peredo"
     },
     {
-      "input": "Calle de Tomás Soto Pidal",
-      "normalized": "calle de tomas soto pidal",
+      "input": "Plaza de Manuel Llano",
+      "normalized": "plaza de manuel llano",
+      "type": "plaza",
+      "name": "de manuel llano"
+    },
+    {
+      "input": "Calle de la Peña del Cuervo",
+      "normalized": "calle de la pena del cuervo",
       "type": "calle",
-      "name": "de tomas soto pidal"
+      "name": "de la pena del cuervo"
     },
     {
-      "input": "Calle de los Alféreces Provisionales",
-      "normalized": "calle de los alfereces provisionales",
+      "input": "Glorieta de Cuatro Caminos",
+      "normalized": "glorieta de cuatro caminos",
+      "type": "glorieta",
+      "name": "de cuatro caminos"
+    },
+    {
+      "input": "Plaza de Muergo",
+      "normalized": "plaza de muergo",
+      "type": "plaza",
+      "name": "de muergo"
+    },
+    {
+      "input": "Calle Acebedos",
+      "normalized": "calle acebedos",
       "type": "calle",
-      "name": "de los alfereces provisionales"
+      "name": "acebedos"
     },
     {
-      "input": "Muelle de Raos 2",
-      "normalized": "muelle de raos 2",
-      "type": "muelle",
-      "name": "de raos 2"
-    },
-    {
-      "input": "Puerto de Santander",
-      "normalized": "puerto de santander",
+      "input": "Cementerio de Cueto",
+      "normalized": "cementerio de cueto",
       "type": null,
-      "name": "puerto de santander"
+      "name": "cementerio de cueto"
     },
     {
-      "input": "Calle de la Salud",
-      "normalized": "calle de la salud",
+      "input": "Glorieta del Liquidámbar",
+      "normalized": "glorieta del liquidambar",
+      "type": "glorieta",
+      "name": "del liquidambar"
+    },
+    {
+      "input": "Calle de Santa Ana",
+      "normalized": "calle de santa ana",
       "type": "calle",
-      "name": "de la salud"
+      "name": "de santa ana"
     },
     {
-      "input": "Residencial Los Molinucos",
-      "normalized": "residencial los molinucos",
-      "type": null,
-      "name": "residencial los molinucos"
-    },
-    {
-      "input": "Calle de San Emeterio",
-      "normalized": "calle de san emeterio",
+      "input": "Calle de San Marcos",
+      "normalized": "calle de san marcos",
       "type": "calle",
-      "name": "de san emeterio"
+      "name": "de san marcos"
     },
     {
-      "input": "Calle de Santa Fe",
-      "normalized": "calle de santa fe",
+      "input": "Barrio Estanillo",
+      "normalized": "barrio estanillo",
+      "type": null,
+      "name": "barrio estanillo"
+    },
+    {
+      "input": "Barrio Solamaza",
+      "normalized": "barrio solamaza",
+      "type": null,
+      "name": "barrio solamaza"
+    },
+    {
+      "input": "Calle de Camargo Somavilla",
+      "normalized": "calle de camargo somavilla",
       "type": "calle",
-      "name": "de santa fe"
+      "name": "de camargo somavilla"
     },
     {
-      "input": "Urbanización Virgen del Mar",
-      "normalized": "urbanizacion virgen del mar",
+      "input": "Avenida de Juan de Herrera",
+      "normalized": "avenida de juan de herrera",
+      "type": "avenida",
+      "name": "de juan de herrera"
+    },
+    {
+      "input": "Barrio Las Tiendas",
+      "normalized": "barrio las tiendas",
       "type": null,
-      "name": "urbanizacion virgen del mar"
+      "name": "barrio las tiendas"
     },
     {
-      "input": "Barrio La Raba",
-      "normalized": "barrio la raba",
-      "type": null,
-      "name": "barrio la raba"
-    },
-    {
-      "input": "Calle Bolado",
-      "normalized": "calle bolado",
+      "input": "Calle El Santuco",
+      "normalized": "calle el santuco",
       "type": "calle",
-      "name": "bolado"
+      "name": "el santuco"
     },
     {
-      "input": "Polígono industrial de La Verde",
-      "normalized": "poligono industrial de la verde",
+      "input": "Calle de López Dóriga",
+      "normalized": "calle de lopez doriga",
+      "type": "calle",
+      "name": "de lopez doriga"
+    },
+    {
+      "input": "Avenida de Juan Carlos I",
+      "normalized": "avenida de juan carlos i",
+      "type": "avenida",
+      "name": "de juan carlos i"
+    },
+    {
+      "input": "Calle de Felipe Jayo",
+      "normalized": "calle de felipe jayo",
+      "type": "calle",
+      "name": "de felipe jayo"
+    },
+    {
+      "input": "Calle de la Mies de San Juan",
+      "normalized": "calle de la mies de san juan",
+      "type": "calle",
+      "name": "de la mies de san juan"
+    },
+    {
+      "input": "Calle del Norte",
+      "normalized": "calle del norte",
+      "type": "calle",
+      "name": "del norte"
+    },
+    {
+      "input": "Polígono Camargo",
+      "normalized": "poligono camargo",
       "type": null,
-      "name": "poligono industrial de la verde"
+      "name": "poligono camargo"
+    },
+    {
+      "input": "Calle de los Hermanos Torre Oruña",
+      "normalized": "calle de los hermanos torre oruna",
+      "type": "calle",
+      "name": "de los hermanos torre oruna"
+    },
+    {
+      "input": "Urbanización Muriedas Jardines",
+      "normalized": "urbanizacion muriedas jardines",
+      "type": null,
+      "name": "urbanizacion muriedas jardines"
+    },
+    {
+      "input": "Carril Bici",
+      "normalized": "carril bici",
+      "type": null,
+      "name": "carril bici"
+    },
+    {
+      "input": "Polígono Industrial de Otero",
+      "normalized": "poligono industrial de otero",
+      "type": null,
+      "name": "poligono industrial de otero"
+    },
+    {
+      "input": "Biblioteca municipal",
+      "normalized": "biblioteca municipal",
+      "type": null,
+      "name": "biblioteca municipal"
+    },
+    {
+      "input": "Ayuntamiento de Marina de Cudeyo",
+      "normalized": "ayuntamiento de marina de cudeyo",
+      "type": null,
+      "name": "ayuntamiento de marina de cudeyo"
+    },
+    {
+      "input": "Centro de Interpretación de la Historia de la Ciudad",
+      "normalized": "centro de interpretacion de la historia de la ciudad",
+      "type": null,
+      "name": "centro de interpretacion de la historia de la ciudad"
+    },
+    {
+      "input": "Aparcamiento de La Marga (salida sur)",
+      "normalized": "aparcamiento de la marga salida sur",
+      "type": null,
+      "name": "aparcamiento de la marga salida sur"
+    },
+    {
+      "input": "Tribuna Este",
+      "normalized": "tribuna este",
+      "type": null,
+      "name": "tribuna este"
+    },
+    {
+      "input": "Museo Machichaco",
+      "normalized": "museo machichaco",
+      "type": null,
+      "name": "museo machichaco"
+    },
+    {
+      "input": "Clínica Gardoqui",
+      "normalized": "clinica gardoqui",
+      "type": null,
+      "name": "clinica gardoqui"
     },
     {
       "input": "Barrio La Iglesia",
@@ -212,598 +332,478 @@
       "name": "barrio la iglesia"
     },
     {
-      "input": "Calle de Aurora Gutiérrez Galante",
-      "normalized": "calle de aurora gutierrez galante",
+      "input": "Calle de Agustín de Colosía",
+      "normalized": "calle de agustin de colosia",
       "type": "calle",
-      "name": "de aurora gutierrez galante"
+      "name": "de agustin de colosia"
     },
     {
-      "input": "Urbanización Nuevo Corbán",
-      "normalized": "urbanizacion nuevo corban",
+      "input": "Calle del Bombero Mijares",
+      "normalized": "calle del bombero mijares",
+      "type": "calle",
+      "name": "del bombero mijares"
+    },
+    {
+      "input": "Calle del Ojáncano",
+      "normalized": "calle del ojancano",
+      "type": "calle",
+      "name": "del ojancano"
+    },
+    {
+      "input": "Calle de la Regaña",
+      "normalized": "calle de la regana",
+      "type": "calle",
+      "name": "de la regana"
+    },
+    {
+      "input": "Barrio Cuyarriba",
+      "normalized": "barrio cuyarriba",
       "type": null,
-      "name": "urbanizacion nuevo corban"
+      "name": "barrio cuyarriba"
     },
     {
-      "input": "Calle Rualmar",
-      "normalized": "calle rualmar",
+      "input": "Calle del Duque Santo Mauro",
+      "normalized": "calle del duque santo mauro",
       "type": "calle",
-      "name": "rualmar"
+      "name": "del duque santo mauro"
     },
     {
-      "input": "Avenida de Parayas",
-      "normalized": "avenida de parayas",
-      "type": "avenida",
-      "name": "de parayas"
-    },
-    {
-      "input": "Calle de José María de Pereda",
-      "normalized": "calle de jose maria de pereda",
-      "type": "calle",
-      "name": "de jose maria de pereda"
-    },
-    {
-      "input": "Calle de Romea",
-      "normalized": "calle de romea",
-      "type": "calle",
-      "name": "de romea"
-    },
-    {
-      "input": "Carretera del Aeropuerto",
-      "normalized": "carretera del aeropuerto",
-      "type": "carretera",
-      "name": "del aeropuerto"
-    },
-    {
-      "input": "Chelsea Residencial",
-      "normalized": "chelsea residencial",
-      "type": null,
-      "name": "chelsea residencial"
-    },
-    {
-      "input": "Calle José Barros",
-      "normalized": "calle jose barros",
-      "type": "calle",
-      "name": "jose barros"
-    },
-    {
-      "input": "Calle Cliper",
-      "normalized": "calle cliper",
-      "type": "calle",
-      "name": "cliper"
-    },
-    {
-      "input": "Vial norte del Espigón Central de Raos",
-      "normalized": "vial norte del espigon central de raos",
-      "type": null,
-      "name": "vial norte del espigon central de raos"
-    },
-    {
-      "input": "Teatro La Salle",
-      "normalized": "teatro la salle",
-      "type": null,
-      "name": "teatro la salle"
-    },
-    {
-      "input": "Maliaño - La Vidriera",
-      "normalized": "maliano la vidriera",
-      "type": null,
-      "name": "maliano la vidriera"
-    },
-    {
-      "input": "Puerta 4",
-      "normalized": "puerta 4",
-      "type": null,
-      "name": "puerta 4"
-    },
-    {
-      "input": "Café de las Artes Teatro",
-      "normalized": "cafe de las artes teatro",
-      "type": null,
-      "name": "cafe de las artes teatro"
-    },
-    {
-      "input": "Tribuna Principal",
-      "normalized": "tribuna principal",
-      "type": null,
-      "name": "tribuna principal"
-    },
-    {
-      "input": "Palabra Santander",
-      "normalized": "palabra santander",
-      "type": null,
-      "name": "palabra santander"
-    },
-    {
-      "input": "Valdecilla",
-      "normalized": "valdecilla",
-      "type": null,
-      "name": "valdecilla"
-    },
-    {
-      "input": "Barrio El Monte",
-      "normalized": "barrio el monte",
-      "type": null,
-      "name": "barrio el monte"
-    },
-    {
-      "input": "Barrio Venecia",
-      "normalized": "barrio venecia",
-      "type": null,
-      "name": "barrio venecia"
-    },
-    {
-      "input": "Calle de Leopoldo Alas",
-      "normalized": "calle de leopoldo alas",
-      "type": "calle",
-      "name": "de leopoldo alas"
-    },
-    {
-      "input": "Calle de Juan de Piasca",
-      "normalized": "calle de juan de piasca",
-      "type": "calle",
-      "name": "de juan de piasca"
-    },
-    {
-      "input": "Puerto de Santander",
-      "normalized": "puerto de santander",
-      "type": null,
-      "name": "puerto de santander"
-    },
-    {
-      "input": "Glorieta de Emilio Díaz Caneja",
-      "normalized": "glorieta de emilio diaz caneja",
-      "type": "glorieta",
-      "name": "de emilio diaz caneja"
-    },
-    {
-      "input": "Barrio La Gándara",
-      "normalized": "barrio la gandara",
-      "type": null,
-      "name": "barrio la gandara"
-    },
-    {
-      "input": "Calle Nazarín",
-      "normalized": "calle nazarin",
-      "type": "calle",
-      "name": "nazarin"
-    },
-    {
-      "input": "Calle de Elena Quiroga",
-      "normalized": "calle de elena quiroga",
-      "type": "calle",
-      "name": "de elena quiroga"
-    },
-    {
-      "input": "Urbanización La Castellana",
-      "normalized": "urbanizacion la castellana",
-      "type": null,
-      "name": "urbanizacion la castellana"
-    },
-    {
-      "input": "Urbanización El Padrón",
-      "normalized": "urbanizacion el padron",
-      "type": null,
-      "name": "urbanizacion el padron"
-    },
-    {
-      "input": "Calle del Monte",
-      "normalized": "calle del monte",
-      "type": "calle",
-      "name": "del monte"
-    },
-    {
-      "input": "Avenida de Albert Einstein",
-      "normalized": "avenida de albert einstein",
-      "type": "avenida",
-      "name": "de albert einstein"
-    },
-    {
-      "input": "Avenida de José Ortega y Gasset",
-      "normalized": "avenida de jose ortega y gasset",
-      "type": "avenida",
-      "name": "de jose ortega y gasset"
-    },
-    {
-      "input": "Avenida de Parayas",
-      "normalized": "avenida de parayas",
-      "type": "avenida",
-      "name": "de parayas"
-    },
-    {
-      "input": "Avenida del Doctor Diego Madrazo",
-      "normalized": "avenida del doctor diego madrazo",
-      "type": "avenida",
-      "name": "del doctor diego madrazo"
-    },
-    {
-      "input": "Bajada del Caleruco",
-      "normalized": "bajada del caleruco",
-      "type": "bajada",
-      "name": "del caleruco"
-    },
-    {
-      "input": "Barrio El Pilón",
-      "normalized": "barrio el pilon",
-      "type": null,
-      "name": "barrio el pilon"
-    },
-    {
-      "input": "Calle Alta",
-      "normalized": "calle alta",
-      "type": "calle",
-      "name": "alta"
-    },
-    {
-      "input": "Calle Cardenal Cisneros",
-      "normalized": "calle cardenal cisneros",
-      "type": "calle",
-      "name": "cardenal cisneros"
-    },
-    {
-      "input": "Calle de Adarzo",
-      "normalized": "calle de adarzo",
-      "type": "calle",
-      "name": "de adarzo"
-    },
-    {
-      "input": "Calle de Alonso Ercilla",
-      "normalized": "calle de alonso ercilla",
-      "type": "calle",
-      "name": "de alonso ercilla"
-    },
-    {
-      "input": "Calle de Antonio López",
-      "normalized": "calle de antonio lopez",
-      "type": "calle",
-      "name": "de antonio lopez"
-    },
-    {
-      "input": "Calle de Aurora Saez González",
-      "normalized": "calle de aurora saez gonzalez",
-      "type": "calle",
-      "name": "de aurora saez gonzalez"
-    },
-    {
-      "input": "Calle de Bratislava",
-      "normalized": "calle de bratislava",
-      "type": "calle",
-      "name": "de bratislava"
-    },
-    {
-      "input": "Calle de Casimiro Sainz",
-      "normalized": "calle de casimiro sainz",
-      "type": "calle",
-      "name": "de casimiro sainz"
-    },
-    {
-      "input": "Calle de Consuelo Berges",
-      "normalized": "calle de consuelo berges",
-      "type": "calle",
-      "name": "de consuelo berges"
-    },
-    {
-      "input": "Calle de Emilia Pardo Bazán",
-      "normalized": "calle de emilia pardo bazan",
-      "type": "calle",
-      "name": "de emilia pardo bazan"
-    },
-    {
-      "input": "Calle de Fernández de Isla",
-      "normalized": "calle de fernandez de isla",
-      "type": "calle",
-      "name": "de fernandez de isla"
-    },
-    {
-      "input": "Calle de Francisco Rivas Moreno",
-      "normalized": "calle de francisco rivas moreno",
-      "type": "calle",
-      "name": "de francisco rivas moreno"
-    },
-    {
-      "input": "Calle de Gregorio Cuesta",
-      "normalized": "calle de gregorio cuesta",
-      "type": "calle",
-      "name": "de gregorio cuesta"
-    },
-    {
-      "input": "Calle de Jean León",
-      "normalized": "calle de jean leon",
-      "type": "calle",
-      "name": "de jean leon"
-    },
-    {
-      "input": "Calle de José de Bustamante y Guerra",
-      "normalized": "calle de jose de bustamante y guerra",
-      "type": "calle",
-      "name": "de jose de bustamante y guerra"
-    },
-    {
-      "input": "Calle de Josefina de la Maza",
-      "normalized": "calle de josefina de la maza",
-      "type": "calle",
-      "name": "de josefina de la maza"
-    },
-    {
-      "input": "Calle de la Armada Española",
-      "normalized": "calle de la armada espanola",
-      "type": "calle",
-      "name": "de la armada espanola"
-    },
-    {
-      "input": "Calle de La Habana",
-      "normalized": "calle de la habana",
-      "type": "calle",
-      "name": "de la habana"
-    },
-    {
-      "input": "Calle de la Mimosa",
-      "normalized": "calle de la mimosa",
-      "type": "calle",
-      "name": "de la mimosa"
-    },
-    {
-      "input": "Calle de La Torre",
-      "normalized": "calle de la torre",
-      "type": "calle",
-      "name": "de la torre"
-    },
-    {
-      "input": "Calle de las Infantas",
-      "normalized": "calle de las infantas",
-      "type": "calle",
-      "name": "de las infantas"
-    },
-    {
-      "input": "Calle de Leonor de la Vega",
-      "normalized": "calle de leonor de la vega",
-      "type": "calle",
-      "name": "de leonor de la vega"
-    },
-    {
-      "input": "Calle de los Canteros de Trasmiera",
-      "normalized": "calle de los canteros de trasmiera",
-      "type": "calle",
-      "name": "de los canteros de trasmiera"
-    },
-    {
-      "input": "Calle de los Santos Mártires",
-      "normalized": "calle de los santos martires",
-      "type": "calle",
-      "name": "de los santos martires"
-    },
-    {
-      "input": "Calle de Málaga",
-      "normalized": "calle de malaga",
-      "type": "calle",
-      "name": "de malaga"
-    },
-    {
-      "input": "Calle de Marianela",
-      "normalized": "calle de marianela",
-      "type": "calle",
-      "name": "de marianela"
-    },
-    {
-      "input": "Calle de Miralmar",
-      "normalized": "calle de miralmar",
-      "type": "calle",
-      "name": "de miralmar"
-    },
-    {
-      "input": "Calle de Pancho Cossío",
-      "normalized": "calle de pancho cossio",
-      "type": "calle",
-      "name": "de pancho cossio"
-    },
-    {
-      "input": "Calle de Peñas Redondas",
-      "normalized": "calle de penas redondas",
-      "type": "calle",
-      "name": "de penas redondas"
-    },
-    {
-      "input": "Calle de Ricardo Fernández de la Reguera",
-      "normalized": "calle de ricardo fernandez de la reguera",
-      "type": "calle",
-      "name": "de ricardo fernandez de la reguera"
-    },
-    {
-      "input": "Calle de Salamanca",
-      "normalized": "calle de salamanca",
-      "type": "calle",
-      "name": "de salamanca"
-    },
-    {
-      "input": "Calle de San Luis",
-      "normalized": "calle de san luis",
-      "type": "calle",
-      "name": "de san luis"
-    },
-    {
-      "input": "Calle de Santa Teresa de Jesús",
-      "normalized": "calle de santa teresa de jesus",
-      "type": "calle",
-      "name": "de santa teresa de jesus"
-    },
-    {
-      "input": "Calle de Tío Michelín",
-      "normalized": "calle de tio michelin",
-      "type": "calle",
-      "name": "de tio michelin"
-    },
-    {
-      "input": "Calle de Vicente Alexandre",
-      "normalized": "calle de vicente alexandre",
-      "type": "calle",
-      "name": "de vicente alexandre"
-    },
-    {
-      "input": "Calle del Capitán Palacios",
-      "normalized": "calle del capitan palacios",
-      "type": "calle",
-      "name": "del capitan palacios"
-    },
-    {
-      "input": "Calle del Jazmín",
-      "normalized": "calle del jazmin",
-      "type": "calle",
-      "name": "del jazmin"
-    },
-    {
-      "input": "Calle del Monte",
-      "normalized": "calle del monte",
-      "type": "calle",
-      "name": "del monte"
-    },
-    {
-      "input": "Calle del Pintor Gutiérrez Solana",
-      "normalized": "calle del pintor gutierrez solana",
-      "type": "calle",
-      "name": "del pintor gutierrez solana"
-    },
-    {
-      "input": "Calle del Río Danubio",
-      "normalized": "calle del rio danubio",
-      "type": "calle",
-      "name": "del rio danubio"
-    },
-    {
-      "input": "Calle del Santuco",
-      "normalized": "calle del santuco",
-      "type": "calle",
-      "name": "del santuco"
-    },
-    {
-      "input": "Calle El Somo",
-      "normalized": "calle el somo",
-      "type": "calle",
-      "name": "el somo"
-    },
-    {
-      "input": "Calle Juan de la Cosa",
-      "normalized": "calle juan de la cosa",
-      "type": "calle",
-      "name": "juan de la cosa"
-    },
-    {
-      "input": "Calle La Pereda",
-      "normalized": "calle la pereda",
-      "type": "calle",
-      "name": "la pereda"
-    },
-    {
-      "input": "Calle Madreselva",
-      "normalized": "calle madreselva",
-      "type": "calle",
-      "name": "madreselva"
-    },
-    {
-      "input": "Calle Río Cubas",
-      "normalized": "calle rio cubas",
-      "type": "calle",
-      "name": "rio cubas"
-    },
-    {
-      "input": "Centro Empresarial Zoco Gran Santander",
-      "normalized": "centro empresarial zoco gran santander",
-      "type": null,
-      "name": "centro empresarial zoco gran santander"
-    },
-    {
-      "input": "Grupo Miralmar",
-      "normalized": "grupo miralmar",
-      "type": null,
-      "name": "grupo miralmar"
-    },
-    {
-      "input": "Muelle de Maura",
-      "normalized": "muelle de maura",
-      "type": "muelle",
-      "name": "de maura"
-    },
-    {
-      "input": "Pasaje de Irene",
-      "normalized": "pasaje de irene",
-      "type": "pasaje",
-      "name": "de irene"
-    },
-    {
-      "input": "Paseo de Pereda",
-      "normalized": "paseo de pereda",
-      "type": "paseo",
-      "name": "de pereda"
-    },
-    {
-      "input": "Plaza de la Esperanza",
-      "normalized": "plaza de la esperanza",
-      "type": "plaza",
-      "name": "de la esperanza"
-    },
-    {
-      "input": "Plaza de Pedro Poveda",
-      "normalized": "plaza de pedro poveda",
-      "type": "plaza",
-      "name": "de pedro poveda"
-    },
-    {
-      "input": "Plaza del Río de la Pila",
-      "normalized": "plaza del rio de la pila",
-      "type": "plaza",
-      "name": "del rio de la pila"
-    },
-    {
-      "input": "Rampa de Sotileza",
-      "normalized": "rampa de sotileza",
-      "type": null,
-      "name": "rampa de sotileza"
-    },
-    {
-      "input": "Travesía Los Caños",
-      "normalized": "travesia los canos",
+      "input": "Travesía de Pérez Galdós",
+      "normalized": "travesia de perez galdos",
       "type": "travesia",
-      "name": "los canos"
+      "name": "de perez galdos"
     },
     {
-      "input": "Calle de Las Presas",
-      "normalized": "calle de las presas",
+      "input": "Calle de Victoriano Fernández",
+      "normalized": "calle de victoriano fernandez",
       "type": "calle",
-      "name": "de las presas"
+      "name": "de victoriano fernandez"
     },
     {
-      "input": "Calle Cayuso",
-      "normalized": "calle cayuso",
+      "input": "Calle La Nueva",
+      "normalized": "calle la nueva",
       "type": "calle",
-      "name": "cayuso"
+      "name": "la nueva"
     },
     {
-      "input": "Calle La Cotera",
-      "normalized": "calle la cotera",
-      "type": "calle",
-      "name": "la cotera"
+      "input": "Avenida del Marqués de Valdecilla",
+      "normalized": "avenida del marques de valdecilla",
+      "type": "avenida",
+      "name": "del marques de valdecilla"
     },
     {
-      "input": "Barrio Cotero",
-      "normalized": "barrio cotero",
+      "input": "Urbanización Bezana Bella",
+      "normalized": "urbanizacion bezana bella",
       "type": null,
-      "name": "barrio cotero"
+      "name": "urbanizacion bezana bella"
     },
     {
-      "input": "Calle Murillo",
-      "normalized": "calle murillo",
-      "type": "calle",
-      "name": "murillo"
+      "input": "Avenida de Eduardo García del Río",
+      "normalized": "avenida de eduardo garcia del rio",
+      "type": "avenida",
+      "name": "de eduardo garcia del rio"
     },
     {
-      "input": "Calle de Fernando Calderón Rueda",
-      "normalized": "calle de fernando calderon rueda",
-      "type": "calle",
-      "name": "de fernando calderon rueda"
+      "input": "Avenida de los Castros",
+      "normalized": "avenida de los castros",
+      "type": "avenida",
+      "name": "de los castros"
     },
     {
-      "input": "Calle del Carmen Entrehuertas",
-      "normalized": "calle del carmen entrehuertas",
+      "input": "Avenida de Valdecilla",
+      "normalized": "avenida de valdecilla",
+      "type": "avenida",
+      "name": "de valdecilla"
+    },
+    {
+      "input": "Bajada de la Media Luna",
+      "normalized": "bajada de la media luna",
+      "type": "bajada",
+      "name": "de la media luna"
+    },
+    {
+      "input": "Barrio del Camino",
+      "normalized": "barrio del camino",
+      "type": null,
+      "name": "barrio del camino"
+    },
+    {
+      "input": "Barrio Rucandial",
+      "normalized": "barrio rucandial",
+      "type": null,
+      "name": "barrio rucandial"
+    },
+    {
+      "input": "Calle Camarreal",
+      "normalized": "calle camarreal",
       "type": "calle",
-      "name": "del carmen entrehuertas"
+      "name": "camarreal"
+    },
+    {
+      "input": "Calle Costa Quebrada",
+      "normalized": "calle costa quebrada",
+      "type": "calle",
+      "name": "costa quebrada"
+    },
+    {
+      "input": "Calle de Alfredo Kraus",
+      "normalized": "calle de alfredo kraus",
+      "type": "calle",
+      "name": "de alfredo kraus"
+    },
+    {
+      "input": "Calle de Antonio de Cabezón",
+      "normalized": "calle de antonio de cabezon",
+      "type": "calle",
+      "name": "de antonio de cabezon"
+    },
+    {
+      "input": "Calle de Atilano Rodríguez",
+      "normalized": "calle de atilano rodriguez",
+      "type": "calle",
+      "name": "de atilano rodriguez"
+    },
+    {
+      "input": "Calle de Bernardo de Miera y Pacheco",
+      "normalized": "calle de bernardo de miera y pacheco",
+      "type": "calle",
+      "name": "de bernardo de miera y pacheco"
+    },
+    {
+      "input": "Calle de Carlos Haya",
+      "normalized": "calle de carlos haya",
+      "type": "calle",
+      "name": "de carlos haya"
+    },
+    {
+      "input": "Calle de Clara Campoamor",
+      "normalized": "calle de clara campoamor",
+      "type": "calle",
+      "name": "de clara campoamor"
+    },
+    {
+      "input": "Calle de Eduardo Torralda Beci",
+      "normalized": "calle de eduardo torralda beci",
+      "type": "calle",
+      "name": "de eduardo torralda beci"
+    },
+    {
+      "input": "Calle de Eusebio Santamaría",
+      "normalized": "calle de eusebio santamaria",
+      "type": "calle",
+      "name": "de eusebio santamaria"
+    },
+    {
+      "input": "Calle de Francisco Cubría",
+      "normalized": "calle de francisco cubria",
+      "type": "calle",
+      "name": "de francisco cubria"
+    },
+    {
+      "input": "Calle de Gerardo Diego",
+      "normalized": "calle de gerardo diego",
+      "type": "calle",
+      "name": "de gerardo diego"
+    },
+    {
+      "input": "Calle de Inés Diego del Noval",
+      "normalized": "calle de ines diego del noval",
+      "type": "calle",
+      "name": "de ines diego del noval"
+    },
+    {
+      "input": "Calle de Joaquín Reguera Sevilla",
+      "normalized": "calle de joaquin reguera sevilla",
+      "type": "calle",
+      "name": "de joaquin reguera sevilla"
+    },
+    {
+      "input": "Calle de José Martínez Mazas",
+      "normalized": "calle de jose martinez mazas",
+      "type": "calle",
+      "name": "de jose martinez mazas"
+    },
+    {
+      "input": "Calle de Juan José Pérez del Molino",
+      "normalized": "calle de juan jose perez del molino",
+      "type": "calle",
+      "name": "de juan jose perez del molino"
+    },
+    {
+      "input": "Calle de La Folía",
+      "normalized": "calle de la folia",
+      "type": "calle",
+      "name": "de la folia"
+    },
+    {
+      "input": "Calle de La Llanilla",
+      "normalized": "calle de la llanilla",
+      "type": "calle",
+      "name": "de la llanilla"
+    },
+    {
+      "input": "Calle de la Rosa",
+      "normalized": "calle de la rosa",
+      "type": "calle",
+      "name": "de la rosa"
+    },
+    {
+      "input": "Calle de Laredo",
+      "normalized": "calle de laredo",
+      "type": "calle",
+      "name": "de laredo"
+    },
+    {
+      "input": "Calle de Lauro Fernández González",
+      "normalized": "calle de lauro fernandez gonzalez",
+      "type": "calle",
+      "name": "de lauro fernandez gonzalez"
+    },
+    {
+      "input": "Calle de los Acebos",
+      "normalized": "calle de los acebos",
+      "type": "calle",
+      "name": "de los acebos"
+    },
+    {
+      "input": "Calle de los Hermanos Tonetti",
+      "normalized": "calle de los hermanos tonetti",
+      "type": "calle",
+      "name": "de los hermanos tonetti"
+    },
+    {
+      "input": "Calle de Luis Riera Vega",
+      "normalized": "calle de luis riera vega",
+      "type": "calle",
+      "name": "de luis riera vega"
+    },
+    {
+      "input": "Calle de Marcos Ruiloba Palazuelos",
+      "normalized": "calle de marcos ruiloba palazuelos",
+      "type": "calle",
+      "name": "de marcos ruiloba palazuelos"
+    },
+    {
+      "input": "Calle de Mies del Valle",
+      "normalized": "calle de mies del valle",
+      "type": "calle",
+      "name": "de mies del valle"
+    },
+    {
+      "input": "Calle de Navarra",
+      "normalized": "calle de navarra",
+      "type": "calle",
+      "name": "de navarra"
+    },
+    {
+      "input": "Calle de Peña Herbosa",
+      "normalized": "calle de pena herbosa",
+      "type": "calle",
+      "name": "de pena herbosa"
+    },
+    {
+      "input": "Calle de Rafael Elola Torcida",
+      "normalized": "calle de rafael elola torcida",
+      "type": "calle",
+      "name": "de rafael elola torcida"
+    },
+    {
+      "input": "Calle de Roy García de Santander",
+      "normalized": "calle de roy garcia de santander",
+      "type": "calle",
+      "name": "de roy garcia de santander"
+    },
+    {
+      "input": "Calle de San Francisco",
+      "normalized": "calle de san francisco",
+      "type": "calle",
+      "name": "de san francisco"
+    },
+    {
+      "input": "Calle de San Simón",
+      "normalized": "calle de san simon",
+      "type": "calle",
+      "name": "de san simon"
+    },
+    {
+      "input": "Calle de Sojo y Lomba",
+      "normalized": "calle de sojo y lomba",
+      "type": "calle",
+      "name": "de sojo y lomba"
+    },
+    {
+      "input": "Calle de Vallemier",
+      "normalized": "calle de vallemier",
+      "type": "calle",
+      "name": "de vallemier"
+    },
+    {
+      "input": "Calle del Arrabal",
+      "normalized": "calle del arrabal",
+      "type": "calle",
+      "name": "del arrabal"
+    },
+    {
+      "input": "Calle del Duque de Ahumada",
+      "normalized": "calle del duque de ahumada",
+      "type": "calle",
+      "name": "del duque de ahumada"
+    },
+    {
+      "input": "Calle del Marqués de La Ensenada",
+      "normalized": "calle del marques de la ensenada",
+      "type": "calle",
+      "name": "del marques de la ensenada"
+    },
+    {
+      "input": "Calle del Padre Carballo",
+      "normalized": "calle del padre carballo",
+      "type": "calle",
+      "name": "del padre carballo"
+    },
+    {
+      "input": "Calle del Real Racing Club",
+      "normalized": "calle del real racing club",
+      "type": "calle",
+      "name": "del real racing club"
+    },
+    {
+      "input": "Calle del Río Pas",
+      "normalized": "calle del rio pas",
+      "type": "calle",
+      "name": "del rio pas"
+    },
+    {
+      "input": "Calle El Castro",
+      "normalized": "calle el castro",
+      "type": "calle",
+      "name": "el castro"
+    },
+    {
+      "input": "Calle Independencia",
+      "normalized": "calle independencia",
+      "type": "calle",
+      "name": "independencia"
+    },
+    {
+      "input": "Calle La Milagrosa",
+      "normalized": "calle la milagrosa",
+      "type": "calle",
+      "name": "la milagrosa"
+    },
+    {
+      "input": "Calle Lluja",
+      "normalized": "calle lluja",
+      "type": "calle",
+      "name": "lluja"
+    },
+    {
+      "input": "Calle Pedro Ceballos Guerra",
+      "normalized": "calle pedro ceballos guerra",
+      "type": "calle",
+      "name": "pedro ceballos guerra"
+    },
+    {
+      "input": "Calle Tristana",
+      "normalized": "calle tristana",
+      "type": "calle",
+      "name": "tristana"
+    },
+    {
+      "input": "Escaleras de Vista Alegre",
+      "normalized": "escaleras de vista alegre",
+      "type": null,
+      "name": "escaleras de vista alegre"
+    },
+    {
+      "input": "Grupo Sixto Labrador 11",
+      "normalized": "grupo sixto labrador 11",
+      "type": null,
+      "name": "grupo sixto labrador 11"
+    },
+    {
+      "input": "Pasaje Cervantes",
+      "normalized": "pasaje cervantes",
+      "type": "pasaje",
+      "name": "cervantes"
+    },
+    {
+      "input": "Pasaje de Silda",
+      "normalized": "pasaje de silda",
+      "type": "pasaje",
+      "name": "de silda"
+    },
+    {
+      "input": "Plaza de Amador Toca",
+      "normalized": "plaza de amador toca",
+      "type": "plaza",
+      "name": "de amador toca"
+    },
+    {
+      "input": "Plaza de los Derechos Humanos",
+      "normalized": "plaza de los derechos humanos",
+      "type": "plaza",
+      "name": "de los derechos humanos"
+    },
+    {
+      "input": "Plaza del Cuadro",
+      "normalized": "plaza del cuadro",
+      "type": "plaza",
+      "name": "del cuadro"
+    },
+    {
+      "input": "Poblado de Cajo 1",
+      "normalized": "poblado de cajo 1",
+      "type": null,
+      "name": "poblado de cajo 1"
+    },
+    {
+      "input": "Travesía de Juan XXIII",
+      "normalized": "travesia de juan xxiii",
+      "type": "travesia",
+      "name": "de juan xxiii"
+    },
+    {
+      "input": "Calle Luz de Alvear",
+      "normalized": "calle luz de alvear",
+      "type": "calle",
+      "name": "luz de alvear"
+    },
+    {
+      "input": "Calle de María Zambrano",
+      "normalized": "calle de maria zambrano",
+      "type": "calle",
+      "name": "de maria zambrano"
+    },
+    {
+      "input": "Calle de la Isla de Mouro",
+      "normalized": "calle de la isla de mouro",
+      "type": "calle",
+      "name": "de la isla de mouro"
+    },
+    {
+      "input": "Calle Regunil",
+      "normalized": "calle regunil",
+      "type": "calle",
+      "name": "regunil"
+    },
+    {
+      "input": "Calle de la Calleja",
+      "normalized": "calle de la calleja",
+      "type": "calle",
+      "name": "de la calleja"
+    },
+    {
+      "input": "Urbanización Los Pilis",
+      "normalized": "urbanizacion los pilis",
+      "type": null,
+      "name": "urbanizacion los pilis"
+    },
+    {
+      "input": "Calle de los Padres Escolapios",
+      "normalized": "calle de los padres escolapios",
+      "type": "calle",
+      "name": "de los padres escolapios"
     }
   ]
 }

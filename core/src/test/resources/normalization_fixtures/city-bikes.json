@@ -56,286 +56,382 @@
       "name": "ilmakeha"
     },
     {
-      "input": "Sumujenaukio",
-      "normalized": "sumujenaukio",
+      "input": "Uimastadioninpolku",
+      "normalized": "uimastadioninpolku",
       "type": null,
-      "name": "sumujenaukio"
+      "name": "uimastadioninpolku"
     },
     {
-      "input": "Ankeriaankulma",
-      "normalized": "ankeriaankulma",
+      "input": "Bellinmäki",
+      "normalized": "bellinmaki",
       "type": null,
-      "name": "ankeriaankulma"
+      "name": "bellinmaki"
     },
     {
-      "input": "Hämeenkyläntie",
-      "normalized": "hameenkylantie",
+      "input": "Gransinmäki",
+      "normalized": "gransinmaki",
       "type": null,
-      "name": "hameenkylantie"
+      "name": "gransinmaki"
     },
     {
-      "input": "Hyljelahdentie",
-      "normalized": "hyljelahdentie",
+      "input": "Heinjoenpolku",
+      "normalized": "heinjoenpolku",
       "type": null,
-      "name": "hyljelahdentie"
+      "name": "heinjoenpolku"
     },
     {
-      "input": "Kalajärven puistotie",
-      "normalized": "kalajarven puistotie",
+      "input": "Iirisrinne",
+      "normalized": "iirisrinne",
       "type": null,
-      "name": "kalajarven puistotie"
+      "name": "iirisrinne"
     },
     {
-      "input": "Kiilupolku",
-      "normalized": "kiilupolku",
+      "input": "Jousenkaari",
+      "normalized": "jousenkaari",
       "type": null,
-      "name": "kiilupolku"
+      "name": "jousenkaari"
     },
     {
-      "input": "Kotkapolku",
-      "normalized": "kotkapolku",
+      "input": "Kalliotie",
+      "normalized": "kalliotie",
       "type": null,
-      "name": "kotkapolku"
+      "name": "kalliotie"
     },
     {
-      "input": "Lansantie",
-      "normalized": "lansantie",
+      "input": "Kenttämiehentie",
+      "normalized": "kenttamiehentie",
       "type": null,
-      "name": "lansantie"
+      "name": "kenttamiehentie"
     },
     {
-      "input": "Mäenrinne",
-      "normalized": "maenrinne",
+      "input": "Koivukuja",
+      "normalized": "koivukuja",
       "type": null,
-      "name": "maenrinne"
+      "name": "koivukuja"
     },
     {
-      "input": "Nassakkakuja",
-      "normalized": "nassakkakuja",
+      "input": "Kukkumäenrinne",
+      "normalized": "kukkumaenrinne",
       "type": null,
-      "name": "nassakkakuja"
+      "name": "kukkumaenrinne"
     },
     {
-      "input": "Oppilaantie",
-      "normalized": "oppilaantie",
+      "input": "Laituritie",
+      "normalized": "laituritie",
       "type": null,
-      "name": "oppilaantie"
+      "name": "laituritie"
     },
     {
-      "input": "Pitkäjärventie",
-      "normalized": "pitkajarventie",
+      "input": "Linnustajankuja",
+      "normalized": "linnustajankuja",
       "type": null,
-      "name": "pitkajarventie"
+      "name": "linnustajankuja"
     },
     {
-      "input": "Riihiniityntie",
-      "normalized": "riihiniityntie",
+      "input": "Malminhaankuja",
+      "normalized": "malminhaankuja",
       "type": null,
-      "name": "riihiniityntie"
+      "name": "malminhaankuja"
     },
     {
-      "input": "Sokinmäki",
-      "normalized": "sokinmaki",
+      "input": "Möilimäki",
+      "normalized": "moilimaki",
       "type": null,
-      "name": "sokinmaki"
+      "name": "moilimaki"
     },
     {
-      "input": "Tikasmäenlaita",
-      "normalized": "tikasmaenlaita",
+      "input": "Nokitontunkuja",
+      "normalized": "nokitontunkuja",
       "type": null,
-      "name": "tikasmaenlaita"
+      "name": "nokitontunkuja"
     },
     {
-      "input": "Vanha Hämeenkyläntie",
-      "normalized": "vanha hameenkylantie",
+      "input": "Oskarinkuja",
+      "normalized": "oskarinkuja",
       "type": null,
-      "name": "vanha hameenkylantie"
+      "name": "oskarinkuja"
     },
     {
-      "input": "Yhteiskoulunaukio",
-      "normalized": "yhteiskoulunaukio",
+      "input": "Peuraniitty",
+      "normalized": "peuraniitty",
       "type": null,
-      "name": "yhteiskoulunaukio"
+      "name": "peuraniitty"
     },
     {
-      "input": "Ryytimaankuja",
-      "normalized": "ryytimaankuja",
+      "input": "Puistotie",
+      "normalized": "puistotie",
       "type": null,
-      "name": "ryytimaankuja"
+      "name": "puistotie"
     },
     {
-      "input": "Haukiuistin",
-      "normalized": "haukiuistin",
+      "input": "Rautapolku",
+      "normalized": "rautapolku",
       "type": null,
-      "name": "haukiuistin"
+      "name": "rautapolku"
     },
     {
-      "input": "Aidasmäentie",
-      "normalized": "aidasmaentie",
+      "input": "Sammalkalliontie",
+      "normalized": "sammalkalliontie",
       "type": null,
-      "name": "aidasmaentie"
+      "name": "sammalkalliontie"
     },
     {
-      "input": "Asteritie",
-      "normalized": "asteritie",
+      "input": "Solisevantie",
+      "normalized": "solisevantie",
       "type": null,
-      "name": "asteritie"
+      "name": "solisevantie"
     },
     {
-      "input": "Erätie",
-      "normalized": "eratie",
+      "input": "Tammimäenpolku",
+      "normalized": "tammimaenpolku",
       "type": null,
-      "name": "eratie"
+      "name": "tammimaenpolku"
     },
     {
-      "input": "Hakaniemenranta",
-      "normalized": "hakaniemenranta",
+      "input": "Träskändanristi",
+      "normalized": "traskandanristi",
       "type": null,
-      "name": "hakaniemenranta"
+      "name": "traskandanristi"
     },
     {
-      "input": "Hernesaarenranta",
-      "normalized": "hernesaarenranta",
+      "input": "Valssikuja",
+      "normalized": "valssikuja",
       "type": null,
-      "name": "hernesaarenranta"
+      "name": "valssikuja"
     },
     {
-      "input": "Ilmalankatu",
-      "normalized": "ilmalankatu",
+      "input": "Ville Vallgrenin tie",
+      "normalized": "ville vallgrenin tie",
       "type": null,
-      "name": "ilmalankatu"
+      "name": "ville vallgrenin tie"
     },
     {
-      "input": "Jaluspolku",
-      "normalized": "jaluspolku",
+      "input": "Ratsukuja",
+      "normalized": "ratsukuja",
       "type": null,
-      "name": "jaluspolku"
+      "name": "ratsukuja"
     },
     {
-      "input": "Kaironkatu",
-      "normalized": "kaironkatu",
+      "input": "Lapinsarka",
+      "normalized": "lapinsarka",
       "type": null,
-      "name": "kaironkatu"
+      "name": "lapinsarka"
     },
     {
-      "input": "Käräjäkirjurintie",
-      "normalized": "karajakirjurintie",
+      "input": "Aisatie",
+      "normalized": "aisatie",
       "type": null,
-      "name": "karajakirjurintie"
+      "name": "aisatie"
     },
     {
-      "input": "Kenttäkuja",
-      "normalized": "kenttakuja",
+      "input": "Asetelmankuja",
+      "normalized": "asetelmankuja",
       "type": null,
-      "name": "kenttakuja"
+      "name": "asetelmankuja"
     },
     {
-      "input": "Kivitaskuntie",
-      "normalized": "kivitaskuntie",
+      "input": "Eevankatu",
+      "normalized": "eevankatu",
       "type": null,
-      "name": "kivitaskuntie"
+      "name": "eevankatu"
     },
     {
-      "input": "Koudantie",
-      "normalized": "koudantie",
+      "input": "Fregattitie",
+      "normalized": "fregattitie",
       "type": null,
-      "name": "koudantie"
+      "name": "fregattitie"
     },
     {
-      "input": "Kuutsalontie",
-      "normalized": "kuutsalontie",
+      "input": "Harakkamyllyntie",
+      "normalized": "harakkamyllyntie",
       "type": null,
-      "name": "kuutsalontie"
+      "name": "harakkamyllyntie"
     },
     {
-      "input": "Läntinen Teatterikuja",
-      "normalized": "lantinen teatterikuja",
+      "input": "Hietalahdenlaituri",
+      "normalized": "hietalahdenlaituri",
       "type": null,
-      "name": "lantinen teatterikuja"
+      "name": "hietalahdenlaituri"
     },
     {
-      "input": "Linnanherrankuja",
-      "normalized": "linnanherrankuja",
+      "input": "Hyväntoivonkatu",
+      "normalized": "hyvantoivonkatu",
       "type": null,
-      "name": "linnanherrankuja"
+      "name": "hyvantoivonkatu"
     },
     {
-      "input": "Mäenharju",
-      "normalized": "maenharju",
+      "input": "Itäväylä",
+      "normalized": "itavayla",
       "type": null,
-      "name": "maenharju"
+      "name": "itavayla"
     },
     {
-      "input": "Merikasarminkatu",
-      "normalized": "merikasarminkatu",
+      "input": "Juhannustie",
+      "normalized": "juhannustie",
       "type": null,
-      "name": "merikasarminkatu"
+      "name": "juhannustie"
     },
     {
-      "input": "Myllykallionrinne",
-      "normalized": "myllykallionrinne",
+      "input": "Kalainkuja",
+      "normalized": "kalainkuja",
       "type": null,
-      "name": "myllykallionrinne"
+      "name": "kalainkuja"
     },
     {
-      "input": "Ohrahuhdantie",
-      "normalized": "ohrahuhdantie",
+      "input": "Karamzininranta",
+      "normalized": "karamzininranta",
       "type": null,
-      "name": "ohrahuhdantie"
+      "name": "karamzininranta"
     },
     {
-      "input": "Pakkastie",
-      "normalized": "pakkastie",
+      "input": "Kauriintie",
+      "normalized": "kauriintie",
       "type": null,
-      "name": "pakkastie"
+      "name": "kauriintie"
     },
     {
-      "input": "Penttalantie",
-      "normalized": "penttalantie",
+      "input": "Kirjokallionkuja",
+      "normalized": "kirjokallionkuja",
       "type": null,
-      "name": "penttalantie"
+      "name": "kirjokallionkuja"
     },
     {
-      "input": "Plutonpolku",
-      "normalized": "plutonpolku",
+      "input": "Kokkosaarenpolku",
+      "normalized": "kokkosaarenpolku",
       "type": null,
-      "name": "plutonpolku"
+      "name": "kokkosaarenpolku"
     },
     {
-      "input": "Purjeentekijänkuja",
-      "normalized": "purjeentekijankuja",
+      "input": "Kousakuja",
+      "normalized": "kousakuja",
       "type": null,
-      "name": "purjeentekijankuja"
+      "name": "kousakuja"
     },
     {
-      "input": "Rattitie",
-      "normalized": "rattitie",
+      "input": "Kutteritie",
+      "normalized": "kutteritie",
       "type": null,
-      "name": "rattitie"
+      "name": "kutteritie"
     },
     {
-      "input": "Runonlaulajanpolku",
-      "normalized": "runonlaulajanpolku",
+      "input": "Lahnaruohontie",
+      "normalized": "lahnaruohontie",
       "type": null,
-      "name": "runonlaulajanpolku"
+      "name": "lahnaruohontie"
     },
     {
-      "input": "Särkikuja",
-      "normalized": "sarkikuja",
+      "input": "Lauri Mikonpojan tie",
+      "normalized": "lauri mikonpojan tie",
       "type": null,
-      "name": "sarkikuja"
+      "name": "lauri mikonpojan tie"
     },
     {
-      "input": "Sinebrychoffinkatu",
-      "normalized": "sinebrychoffinkatu",
+      "input": "Linnanrakentajantie",
+      "normalized": "linnanrakentajantie",
       "type": null,
-      "name": "sinebrychoffinkatu"
+      "name": "linnanrakentajantie"
     },
     {
-      "input": "Sunilantie",
-      "normalized": "sunilantie",
+      "input": "Maakaarenkuja",
+      "normalized": "maakaarenkuja",
       "type": null,
-      "name": "sunilantie"
+      "name": "maakaarenkuja"
+    },
+    {
+      "input": "Marmoritie",
+      "normalized": "marmoritie",
+      "type": null,
+      "name": "marmoritie"
+    },
+    {
+      "input": "Metsänhoitajanraitti",
+      "normalized": "metsanhoitajanraitti",
+      "type": null,
+      "name": "metsanhoitajanraitti"
+    },
+    {
+      "input": "Myllykalliontie",
+      "normalized": "myllykalliontie",
+      "type": null,
+      "name": "myllykalliontie"
+    },
+    {
+      "input": "Norkkokuja",
+      "normalized": "norkkokuja",
+      "type": null,
+      "name": "norkkokuja"
+    },
+    {
+      "input": "Ounasvaarankuja",
+      "normalized": "ounasvaarankuja",
+      "type": null,
+      "name": "ounasvaarankuja"
+    },
+    {
+      "input": "Papinmäentie",
+      "normalized": "papinmaentie",
+      "type": null,
+      "name": "papinmaentie"
+    },
+    {
+      "input": "Perustie",
+      "normalized": "perustie",
+      "type": null,
+      "name": "perustie"
+    },
+    {
+      "input": "Pohjavedenraitti",
+      "normalized": "pohjavedenraitti",
+      "type": null,
+      "name": "pohjavedenraitti"
+    },
+    {
+      "input": "Punttikuja",
+      "normalized": "punttikuja",
+      "type": null,
+      "name": "punttikuja"
+    },
+    {
+      "input": "Ränkitie",
+      "normalized": "rankitie",
+      "type": null,
+      "name": "rankitie"
+    },
+    {
+      "input": "Riihipellonkuja",
+      "normalized": "riihipellonkuja",
+      "type": null,
+      "name": "riihipellonkuja"
+    },
+    {
+      "input": "Ruotutorpantie",
+      "normalized": "ruotutorpantie",
+      "type": null,
+      "name": "ruotutorpantie"
+    },
+    {
+      "input": "Santakatu",
+      "normalized": "santakatu",
+      "type": null,
+      "name": "santakatu"
+    },
+    {
+      "input": "Sihteerintie",
+      "normalized": "sihteerintie",
+      "type": null,
+      "name": "sihteerintie"
+    },
+    {
+      "input": "Somerikkokuja",
+      "normalized": "somerikkokuja",
+      "type": null,
+      "name": "somerikkokuja"
+    },
+    {
+      "input": "Suurkaski",
+      "normalized": "suurkaski",
+      "type": null,
+      "name": "suurkaski"
     },
     {
       "input": "Tankomäenkatu",
@@ -344,148 +440,112 @@
       "name": "tankomaenkatu"
     },
     {
-      "input": "Töölöntorinkatu",
-      "normalized": "toolontorinkatu",
+      "input": "Toini Muonan piha",
+      "normalized": "toini muonan piha",
       "type": null,
-      "name": "toolontorinkatu"
+      "name": "toini muonan piha"
     },
     {
-      "input": "Uimarinpolku",
-      "normalized": "uimarinpolku",
+      "input": "Turkoosikuja",
+      "normalized": "turkoosikuja",
       "type": null,
-      "name": "uimarinpolku"
+      "name": "turkoosikuja"
     },
     {
-      "input": "Valssiparinkuja",
-      "normalized": "valssiparinkuja",
+      "input": "Vaajapolku",
+      "normalized": "vaajapolku",
       "type": null,
-      "name": "valssiparinkuja"
+      "name": "vaajapolku"
     },
     {
-      "input": "Verkkoneula",
-      "normalized": "verkkoneula",
+      "input": "Vanhanlinnantori",
+      "normalized": "vanhanlinnantori",
       "type": null,
-      "name": "verkkoneula"
+      "name": "vanhanlinnantori"
     },
     {
-      "input": "Vuoraitti",
-      "normalized": "vuoraitti",
+      "input": "Verkkosaarenkatu",
+      "normalized": "verkkosaarenkatu",
       "type": null,
-      "name": "vuoraitti"
+      "name": "verkkosaarenkatu"
     },
     {
-      "input": "Violankuja",
-      "normalized": "violankuja",
+      "input": "Visbynkatu",
+      "normalized": "visbynkatu",
       "type": null,
-      "name": "violankuja"
+      "name": "visbynkatu"
     },
     {
-      "input": "Hietalahdentori",
-      "normalized": "hietalahdentori",
+      "input": "Tuurinlaaksonpolku",
+      "normalized": "tuurinlaaksonpolku",
       "type": null,
-      "name": "hietalahdentori"
+      "name": "tuurinlaaksonpolku"
     },
     {
-      "input": "Hauenkallio",
-      "normalized": "hauenkallio",
+      "input": "Sävelharju",
+      "normalized": "savelharju",
       "type": null,
-      "name": "hauenkallio"
+      "name": "savelharju"
     },
     {
-      "input": "Lyypekinkuja",
-      "normalized": "lyypekinkuja",
+      "input": "Kennäspolku",
+      "normalized": "kennaspolku",
       "type": null,
-      "name": "lyypekinkuja"
+      "name": "kennaspolku"
     },
     {
-      "input": "Joupinlaaksonpolku",
-      "normalized": "joupinlaaksonpolku",
+      "input": "Pohjoisenpolku",
+      "normalized": "pohjoisenpolku",
       "type": null,
-      "name": "joupinlaaksonpolku"
+      "name": "pohjoisenpolku"
     },
     {
-      "input": "Kaltevankuja",
-      "normalized": "kaltevankuja",
+      "input": "Bredantie",
+      "normalized": "bredantie",
       "type": null,
-      "name": "kaltevankuja"
+      "name": "bredantie"
     },
     {
-      "input": "Karakallionpolku",
-      "normalized": "karakallionpolku",
+      "input": "Stockmannintie",
+      "normalized": "stockmannintie",
       "type": null,
-      "name": "karakallionpolku"
+      "name": "stockmannintie"
     },
     {
-      "input": "Kavallintie",
-      "normalized": "kavallintie",
+      "input": "Saarisen Piha",
+      "normalized": "saarisen piha",
       "type": null,
-      "name": "kavallintie"
+      "name": "saarisen piha"
     },
     {
-      "input": "Artesaaninkatu",
-      "normalized": "artesaaninkatu",
+      "input": "Haravaniitty",
+      "normalized": "haravaniitty",
       "type": null,
-      "name": "artesaaninkatu"
+      "name": "haravaniitty"
     },
     {
-      "input": "Aisakeinunpolku",
-      "normalized": "aisakeinunpolku",
+      "input": "Karpalotie",
+      "normalized": "karpalotie",
       "type": null,
-      "name": "aisakeinunpolku"
+      "name": "karpalotie"
     },
     {
-      "input": "Victor Hartwallin polku",
-      "normalized": "victor hartwallin polku",
+      "input": "Hannanportti",
+      "normalized": "hannanportti",
       "type": null,
-      "name": "victor hartwallin polku"
+      "name": "hannanportti"
     },
     {
-      "input": "Aitanurmenpolku",
-      "normalized": "aitanurmenpolku",
+      "input": "Valurinpolku",
+      "normalized": "valurinpolku",
       "type": null,
-      "name": "aitanurmenpolku"
+      "name": "valurinpolku"
     },
     {
-      "input": "Kurkiauranpolku",
-      "normalized": "kurkiauranpolku",
+      "input": "Katvepolku",
+      "normalized": "katvepolku",
       "type": null,
-      "name": "kurkiauranpolku"
-    },
-    {
-      "input": "Sarvastonraitti",
-      "normalized": "sarvastonraitti",
-      "type": null,
-      "name": "sarvastonraitti"
-    },
-    {
-      "input": "Jousenkaarenpolku",
-      "normalized": "jousenkaarenpolku",
-      "type": null,
-      "name": "jousenkaarenpolku"
-    },
-    {
-      "input": "Pistokas",
-      "normalized": "pistokas",
-      "type": null,
-      "name": "pistokas"
-    },
-    {
-      "input": "Punarinnanpolku",
-      "normalized": "punarinnanpolku",
-      "type": null,
-      "name": "punarinnanpolku"
-    },
-    {
-      "input": "Laivamiehenpolku",
-      "normalized": "laivamiehenpolku",
-      "type": null,
-      "name": "laivamiehenpolku"
-    },
-    {
-      "input": "Maksaruohonpolku",
-      "normalized": "maksaruohonpolku",
-      "type": null,
-      "name": "maksaruohonpolku"
+      "name": "katvepolku"
     },
     {
       "input": "Kallioportaankuja",
@@ -494,124 +554,88 @@
       "name": "kallioportaankuja"
     },
     {
-      "input": "Näkinsilta",
-      "normalized": "nakinsilta",
+      "input": "Laukkaluodonpolku",
+      "normalized": "laukkaluodonpolku",
       "type": null,
-      "name": "nakinsilta"
+      "name": "laukkaluodonpolku"
     },
     {
-      "input": "Haapalahdenkatu",
-      "normalized": "haapalahdenkatu",
+      "input": "Taivalportti",
+      "normalized": "taivalportti",
       "type": null,
-      "name": "haapalahdenkatu"
+      "name": "taivalportti"
     },
     {
-      "input": "Nikunahde",
-      "normalized": "nikunahde",
+      "input": "Iltapäivänpolku",
+      "normalized": "iltapaivanpolku",
       "type": null,
-      "name": "nikunahde"
+      "name": "iltapaivanpolku"
     },
     {
-      "input": "Etelä-Pohjoinen 10",
-      "normalized": "etela pohjoinen 10",
+      "input": "Taikasirkus",
+      "normalized": "taikasirkus",
       "type": null,
-      "name": "etela pohjoinen 10"
+      "name": "taikasirkus"
     },
     {
-      "input": "Aamuyöntie",
-      "normalized": "aamuyontie",
+      "input": "Arkimeden ruuvi",
+      "normalized": "arkimeden ruuvi",
       "type": null,
-      "name": "aamuyontie"
+      "name": "arkimeden ruuvi"
     },
     {
-      "input": "Tapiolan kirjasto",
-      "normalized": "tapiolan kirjasto",
+      "input": "Hakaniemi",
+      "normalized": "hakaniemi",
       "type": null,
-      "name": "tapiolan kirjasto"
+      "name": "hakaniemi"
     },
     {
-      "input": "Maa",
-      "normalized": "maa",
+      "input": "Takomotie",
+      "normalized": "takomotie",
       "type": null,
-      "name": "maa"
+      "name": "takomotie"
     },
     {
-      "input": "Ullanlinnanlaituri",
-      "normalized": "ullanlinnanlaituri",
+      "input": "Sunlines Party Cruises/J. L. Runeberg",
+      "normalized": "sunlines party cruises j l runeberg",
       "type": null,
-      "name": "ullanlinnanlaituri"
+      "name": "sunlines party cruises j l runeberg"
     },
     {
-      "input": "Helsingin aikuisopisto",
-      "normalized": "helsingin aikuisopisto",
+      "input": "Nihti",
+      "normalized": "nihti",
       "type": null,
-      "name": "helsingin aikuisopisto"
+      "name": "nihti"
     },
     {
-      "input": "Ylioppilasteatteri",
-      "normalized": "ylioppilasteatteri",
+      "input": "Painiitynreitti",
+      "normalized": "painiitynreitti",
       "type": null,
-      "name": "ylioppilasteatteri"
+      "name": "painiitynreitti"
     },
     {
-      "input": "Rajatiedon kirjasto",
-      "normalized": "rajatiedon kirjasto",
+      "input": "Myllykylänranta",
+      "normalized": "myllykylanranta",
       "type": null,
-      "name": "rajatiedon kirjasto"
+      "name": "myllykylanranta"
     },
     {
-      "input": "Retuperä",
-      "normalized": "retupera",
+      "input": "Veräjäpellonreitti",
+      "normalized": "verajapellonreitti",
       "type": null,
-      "name": "retupera"
+      "name": "verajapellonreitti"
     },
     {
-      "input": "Pasilansilta",
-      "normalized": "pasilansilta",
+      "input": "Launiksenkuja",
+      "normalized": "launiksenkuja",
       "type": null,
-      "name": "pasilansilta"
+      "name": "launiksenkuja"
     },
     {
-      "input": "Maasälväntie",
-      "normalized": "maasalvantie",
+      "input": "Bertha Tabellevägen",
+      "normalized": "bertha tabellevagen",
       "type": null,
-      "name": "maasalvantie"
-    },
-    {
-      "input": "Kriikunakuja",
-      "normalized": "kriikunakuja",
-      "type": null,
-      "name": "kriikunakuja"
-    },
-    {
-      "input": "Rauninkuja",
-      "normalized": "rauninkuja",
-      "type": null,
-      "name": "rauninkuja"
-    },
-    {
-      "input": "Maasalonpolku",
-      "normalized": "maasalonpolku",
-      "type": null,
-      "name": "maasalonpolku"
-    },
-    {
-      "input": "Ristimäenkuja",
-      "normalized": "ristimaenkuja",
-      "type": null,
-      "name": "ristimaenkuja"
-    },
-    {
-      "input": "Kärppäkuja",
-      "normalized": "karppakuja",
-      "type": null,
-      "name": "karppakuja"
-    },
-    {
-      "input": "Miinalantie",
-      "normalized": "miinalantie",
-      "type": null,
-      "name": "miinalantie"
+      "name": "bertha tabellevagen"
     },
     {
       "input": "Säterinmetsäntie",
@@ -620,154 +644,130 @@
       "name": "saterinmetsantie"
     },
     {
-      "input": "Mustikkamaanpolku",
-      "normalized": "mustikkamaanpolku",
+      "input": "Riimuniitynpolku",
+      "normalized": "riimuniitynpolku",
       "type": null,
-      "name": "mustikkamaanpolku"
+      "name": "riimuniitynpolku"
     },
     {
-      "input": "Pikku mustasaaren silta",
-      "normalized": "pikku mustasaaren silta",
+      "input": "Kalleherneenpolku",
+      "normalized": "kalleherneenpolku",
       "type": null,
-      "name": "pikku mustasaaren silta"
+      "name": "kalleherneenpolku"
     },
     {
-      "input": "Onnentie",
-      "normalized": "onnentie",
+      "input": "Rajakallionsyrjä",
+      "normalized": "rajakallionsyrja",
       "type": null,
-      "name": "onnentie"
+      "name": "rajakallionsyrja"
     },
     {
-      "input": "Helmakuja",
-      "normalized": "helmakuja",
+      "input": "Krenatöörinkuja",
+      "normalized": "krenatoorinkuja",
       "type": null,
-      "name": "helmakuja"
+      "name": "krenatoorinkuja"
     },
     {
-      "input": "Apotinpolku",
-      "normalized": "apotinpolku",
+      "input": "Ailakkitie",
+      "normalized": "ailakkitie",
       "type": null,
-      "name": "apotinpolku"
+      "name": "ailakkitie"
     },
     {
-      "input": "Tahkopolku",
-      "normalized": "tahkopolku",
+      "input": "Härkähaantie",
+      "normalized": "harkahaantie",
       "type": null,
-      "name": "tahkopolku"
+      "name": "harkahaantie"
     },
     {
-      "input": "Mäntsäläntie",
-      "normalized": "mantsalantie",
+      "input": "Jänönhäntä",
+      "normalized": "janonhanta",
       "type": null,
-      "name": "mantsalantie"
+      "name": "janonhanta"
     },
     {
-      "input": "Askistontie",
-      "normalized": "askistontie",
+      "input": "Kastanjapiha",
+      "normalized": "kastanjapiha",
       "type": null,
-      "name": "askistontie"
+      "name": "kastanjapiha"
     },
     {
-      "input": "Hiihtotie",
-      "normalized": "hiihtotie",
+      "input": "Kivivuorentie",
+      "normalized": "kivivuorentie",
       "type": null,
-      "name": "hiihtotie"
+      "name": "kivivuorentie"
     },
     {
-      "input": "Kalkkikuja",
-      "normalized": "kalkkikuja",
+      "input": "Kurjenpolvenpolku",
+      "normalized": "kurjenpolvenpolku",
       "type": null,
-      "name": "kalkkikuja"
+      "name": "kurjenpolvenpolku"
     },
     {
-      "input": "Kierretie",
-      "normalized": "kierretie",
+      "input": "Liinakkokuja",
+      "normalized": "liinakkokuja",
       "type": null,
-      "name": "kierretie"
+      "name": "liinakkokuja"
     },
     {
-      "input": "Köyhämäenkuja",
-      "normalized": "koyhamaenkuja",
+      "input": "Merkkipuuntie",
+      "normalized": "merkkipuuntie",
       "type": null,
-      "name": "koyhamaenkuja"
+      "name": "merkkipuuntie"
     },
     {
-      "input": "Lastukuja",
-      "normalized": "lastukuja",
+      "input": "Ojahaanrinne",
+      "normalized": "ojahaanrinne",
       "type": null,
-      "name": "lastukuja"
+      "name": "ojahaanrinne"
     },
     {
-      "input": "Mansikkatie",
-      "normalized": "mansikkatie",
+      "input": "Piitie",
+      "normalized": "piitie",
       "type": null,
-      "name": "mansikkatie"
+      "name": "piitie"
     },
     {
-      "input": "Norotie",
-      "normalized": "norotie",
+      "input": "Rantapolku",
+      "normalized": "rantapolku",
       "type": null,
-      "name": "norotie"
+      "name": "rantapolku"
     },
     {
-      "input": "Perintökuja",
-      "normalized": "perintokuja",
+      "input": "Santamäenkuja",
+      "normalized": "santamaenkuja",
       "type": null,
-      "name": "perintokuja"
+      "name": "santamaenkuja"
     },
     {
-      "input": "Rajavoudinkuja",
-      "normalized": "rajavoudinkuja",
+      "input": "Tallimäentie",
+      "normalized": "tallimaentie",
       "type": null,
-      "name": "rajavoudinkuja"
+      "name": "tallimaentie"
     },
     {
-      "input": "Sanomakulma",
-      "normalized": "sanomakulma",
+      "input": "Ukonkallionkuja",
+      "normalized": "ukonkallionkuja",
       "type": null,
-      "name": "sanomakulma"
+      "name": "ukonkallionkuja"
     },
     {
-      "input": "Tammiston kauppatie",
-      "normalized": "tammiston kauppatie",
+      "input": "Vaskipellontie",
+      "normalized": "vaskipellontie",
       "type": null,
-      "name": "tammiston kauppatie"
+      "name": "vaskipellontie"
     },
     {
-      "input": "Uomatie",
-      "normalized": "uomatie",
+      "input": "Talttapolku",
+      "normalized": "talttapolku",
       "type": null,
-      "name": "uomatie"
+      "name": "talttapolku"
     },
     {
-      "input": "Veromiehenkuja",
-      "normalized": "veromiehenkuja",
+      "input": "Koulupolku",
+      "normalized": "koulupolku",
       "type": null,
-      "name": "veromiehenkuja"
-    },
-    {
-      "input": "Lappeenpolku",
-      "normalized": "lappeenpolku",
-      "type": null,
-      "name": "lappeenpolku"
-    },
-    {
-      "input": "Tulvaniitynsilta",
-      "normalized": "tulvaniitynsilta",
-      "type": null,
-      "name": "tulvaniitynsilta"
-    },
-    {
-      "input": "Keskikummuntie",
-      "normalized": "keskikummuntie",
-      "type": null,
-      "name": "keskikummuntie"
-    },
-    {
-      "input": "Mustankivenaukio",
-      "normalized": "mustankivenaukio",
-      "type": null,
-      "name": "mustankivenaukio"
+      "name": "koulupolku"
     }
   ]
 }

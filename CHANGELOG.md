@@ -29,9 +29,10 @@ also records what has no visible effect.
   cluster kept; a value that is not a JSON boolean is refused.
   `add_city.py --refresh-sources` now keeps the departments `compute_bbox.py`
   wrote from the configuration's own box, taking the survey's only where a
-  configuration names none. The city list says Quimper, the largest town of the box
-  the survey drew, and the map opens on Lorient, its most populous cluster
-  and the only town with two stations. The survey names Roquebike's operator
+  configuration names none. The city list says "BreizhGo — Bretagne", the
+  region rather than Quimper, the largest town of the box the survey drew,
+  on the owner's decision, and the map opens on Lorient, its most populous
+  cluster and the only town with two stations. The survey names Roquebike's operator
   after its postal address and Schleswig's network after its district; both
   take the operator's name, nextbike GmbH and Donkey Republic, as their
   sibling cities do. The catalogue holds 365 networks; the README figures and

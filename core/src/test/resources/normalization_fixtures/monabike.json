@@ -368,106 +368,136 @@
       "name": "winston churchill"
     },
     {
-      "input": "Avenue de la Gare",
-      "normalized": "avenue de la gare",
+      "input": "Avenue Charles Blanc",
+      "normalized": "avenue charles blanc",
       "type": "avenue",
-      "name": "de la gare"
+      "name": "charles blanc"
     },
     {
-      "input": "Avenue du Général de Gaulle",
-      "normalized": "avenue du general de gaulle",
+      "input": "Avenue du Docteur Onimus",
+      "normalized": "avenue du docteur onimus",
       "type": "avenue",
-      "name": "du general de gaulle"
+      "name": "du docteur onimus"
     },
     {
-      "input": "Avenue Pierre Weck",
-      "normalized": "avenue pierre weck",
+      "input": "Avenue Maréchal de Lattre de Tassigny",
+      "normalized": "avenue marechal de lattre de tassigny",
       "type": "avenue",
-      "name": "pierre weck"
+      "name": "marechal de lattre de tassigny"
     },
     {
-      "input": "Avenue Winston Churchill",
-      "normalized": "avenue winston churchill",
+      "input": "Avenue Raymond Poincaré",
+      "normalized": "avenue raymond poincare",
       "type": "avenue",
-      "name": "winston churchill"
+      "name": "raymond poincare"
     },
     {
-      "input": "Chemin de Barnessa Supérieur",
-      "normalized": "chemin de barnessa superieur",
+      "input": "Chemin de Barnessa Inférieur",
+      "normalized": "chemin de barnessa inferieur",
       "type": "chemin",
-      "name": "de barnessa superieur"
+      "name": "de barnessa inferieur"
     },
     {
-      "input": "Chemin de Toscane",
-      "normalized": "chemin de toscane",
+      "input": "Chemin de Souta",
+      "normalized": "chemin de souta",
       "type": "chemin",
-      "name": "de toscane"
+      "name": "de souta"
     },
     {
-      "input": "Chemin des Eucalyptus",
-      "normalized": "chemin des eucalyptus",
+      "input": "Chemin des Cyclamens",
+      "normalized": "chemin des cyclamens",
       "type": "chemin",
-      "name": "des eucalyptus"
+      "name": "des cyclamens"
     },
     {
-      "input": "Chemin du Chien Bleu",
-      "normalized": "chemin du chien bleu",
+      "input": "Chemin du Cap Rosogno",
+      "normalized": "chemin du capitaine rosogno",
       "type": "chemin",
-      "name": "du chien bleu"
+      "name": "du capitaine rosogno"
     },
     {
-      "input": "Chemin Romain",
-      "normalized": "chemin romain",
+      "input": "chemin du serrier n°13",
+      "normalized": "chemin du serrier n 13",
       "type": "chemin",
-      "name": "romain"
+      "name": "du serrier n 13"
     },
     {
-      "input": "Route de la Simboula",
-      "normalized": "route de la simboula",
-      "type": "route",
-      "name": "de la simboula"
+      "input": "Moyenne Corniche",
+      "normalized": "moyenne corniche",
+      "type": null,
+      "name": "moyenne corniche"
     },
     {
-      "input": "Sentier du Bord de Mer",
-      "normalized": "sentier du bord de mer",
+      "input": "Rue du Docteur Lyons",
+      "normalized": "rue du docteur lyons",
+      "type": "rue",
+      "name": "du docteur lyons"
+    },
+    {
+      "input": "Allée Marie Henriette",
+      "normalized": "allee marie henriette",
+      "type": "allee",
+      "name": "marie henriette"
+    },
+    {
+      "input": "Avenue Centrale",
+      "normalized": "avenue centrale",
+      "type": "avenue",
+      "name": "centrale"
+    },
+    {
+      "input": "Av. de la Plage, 06190 Roquebrune-Cap-Martin, Francia",
+      "normalized": "avenue de la plage 06190 roquebrune capitaine martin francia",
+      "type": "avenue",
+      "name": "de la plage 06190 roquebrune capitaine martin francia"
+    },
+    {
+      "input": "Avenue des Mimosas",
+      "normalized": "avenue des mimosas",
+      "type": "avenue",
+      "name": "des mimosas"
+    },
+    {
+      "input": "Avenue du Sémaphore",
+      "normalized": "avenue du semaphore",
+      "type": "avenue",
+      "name": "du semaphore"
+    },
+    {
+      "input": "Avenue Robert Bineau",
+      "normalized": "avenue robert bineau",
+      "type": "avenue",
+      "name": "robert bineau"
+    },
+    {
+      "input": "Chemin de la Dragonière",
+      "normalized": "chemin de la dragoniere",
+      "type": "chemin",
+      "name": "de la dragoniere"
+    },
+    {
+      "input": "Escalier de la Plage",
+      "normalized": "escalier de la plage",
+      "type": "escalier",
+      "name": "de la plage"
+    },
+    {
+      "input": "Le Corbusier (Ancien \"Sentier des Douaniers\")",
+      "normalized": "le corbusier ancien sentier des douaniers",
+      "type": null,
+      "name": "le corbusier ancien sentier des douaniers"
+    },
+    {
+      "input": "Sentier des Genêts",
+      "normalized": "sentier des genets",
       "type": "sentier",
-      "name": "du bord de mer"
+      "name": "des genets"
     },
     {
-      "input": "Avenue Albert Premier",
-      "normalized": "avenue albert premier",
+      "input": "Avenue des Guelfes",
+      "normalized": "avenue des guelfes",
       "type": "avenue",
-      "name": "albert premier"
-    },
-    {
-      "input": "Avenue de la Lodola",
-      "normalized": "avenue de la lodola",
-      "type": "avenue",
-      "name": "de la lodola"
-    },
-    {
-      "input": "Avenue des Agaves",
-      "normalized": "avenue des agaves",
-      "type": "avenue",
-      "name": "des agaves"
-    },
-    {
-      "input": "Avenue Douine",
-      "normalized": "avenue douine",
-      "type": "avenue",
-      "name": "douine"
-    },
-    {
-      "input": "Avenue Impératrice Eugénie",
-      "normalized": "avenue imperatrice eugenie",
-      "type": "avenue",
-      "name": "imperatrice eugenie"
-    },
-    {
-      "input": "Avenue Sylvio de Monléon",
-      "normalized": "avenue sylvio de monleon",
-      "type": "avenue",
-      "name": "sylvio de monleon"
+      "name": "des guelfes"
     },
     {
       "input": "Chemin des Citronniers",
@@ -476,202 +506,178 @@
       "name": "des citronniers"
     },
     {
-      "input": "Impasse Bedoux",
-      "normalized": "impasse bedoux",
+      "input": "Impasse du Stade",
+      "normalized": "impasse du stade",
       "type": "impasse",
-      "name": "bedoux"
+      "name": "du stade"
     },
     {
-      "input": "Rue du Moulin",
-      "normalized": "rue du moulin",
-      "type": "rue",
-      "name": "du moulin"
-    },
-    {
-      "input": "Allée Auguste Dalmasso",
-      "normalized": "allee auguste dalmasso",
-      "type": "allee",
-      "name": "auguste dalmasso"
-    },
-    {
-      "input": "Avenue Hugues Savorani",
-      "normalized": "avenue hugues savorani",
-      "type": "avenue",
-      "name": "hugues savorani"
-    },
-    {
-      "input": "Escalier du Camping",
-      "normalized": "escalier du camping",
-      "type": "escalier",
-      "name": "du camping"
-    },
-    {
-      "input": "Jetée de Cap d'Ail",
-      "normalized": "jetee de capitaine d ail",
-      "type": "jetee",
+      "input": "Port de Cap d'Ail",
+      "normalized": "port de capitaine d ail",
+      "type": "port",
       "name": "de capitaine d ail"
     },
     {
-      "input": "Rue du Campanin",
-      "normalized": "rue du campanin",
-      "type": "rue",
-      "name": "du campanin"
-    },
-    {
-      "input": "Avenue Pasteur",
-      "normalized": "avenue pasteur",
-      "type": "avenue",
-      "name": "pasteur"
-    },
-    {
-      "input": "Galerie Pietonne des Salines",
-      "normalized": "galerie pietonne des salines",
-      "type": "galerie",
-      "name": "pietonne des salines"
-    },
-    {
-      "input": "Rampe des Revoirs",
-      "normalized": "rampe des revoirs",
-      "type": "rampe",
-      "name": "des revoirs"
-    },
-    {
-      "input": "Rue Biovès",
-      "normalized": "rue bioves",
-      "type": "rue",
-      "name": "bioves"
-    },
-    {
-      "input": "Tunnel de la Colle",
-      "normalized": "tunnel de la colle",
+      "input": "Tunnel Pont Cadre",
+      "normalized": "tunnel pont cadre",
       "type": "tunnel",
-      "name": "de la colle"
+      "name": "pont cadre"
     },
     {
-      "input": "Tunnel Rainier III",
-      "normalized": "tunnel rainier iii",
-      "type": "tunnel",
-      "name": "rainier iii"
+      "input": "Chemin du Signal",
+      "normalized": "chemin du signal",
+      "type": "chemin",
+      "name": "du signal"
     },
     {
-      "input": "Quai de l’Hirondelle",
-      "normalized": "quai de l hirondelle",
-      "type": "quai",
-      "name": "de l hirondelle"
+      "input": "Passerelle Fontvieille",
+      "normalized": "passerelle fontvieille",
+      "type": "passerelle",
+      "name": "fontvieille"
     },
     {
-      "input": "Rue Princesse Antoinette",
-      "normalized": "rue princesse antoinette",
+      "input": "Rond-Point de l'Hopital",
+      "normalized": "rond point de l hopital",
+      "type": "rond point",
+      "name": "de l hopital"
+    },
+    {
+      "input": "Rue Joseph Bressan",
+      "normalized": "rue joseph bressan",
       "type": "rue",
-      "name": "princesse antoinette"
+      "name": "joseph bressan"
     },
     {
-      "input": "Avenue de Saint-Romain",
-      "normalized": "avenue de saint romain",
+      "input": "Tunnel Dorsale",
+      "normalized": "tunnel dorsale",
+      "type": "tunnel",
+      "name": "dorsale"
+    },
+    {
+      "input": "Avenue Claudio Fontenelle",
+      "normalized": "avenue claudio fontenelle",
       "type": "avenue",
-      "name": "de saint romain"
+      "name": "claudio fontenelle"
     },
     {
-      "input": "Bretelle Vistaero",
-      "normalized": "bretelle vistaero",
-      "type": "bretelle",
-      "name": "vistaero"
+      "input": "Rue Baron Sainte-Suzanne",
+      "normalized": "rue baron sainte suzanne",
+      "type": "rue",
+      "name": "baron sainte suzanne"
     },
     {
-      "input": "Chemin Romain Supérieur",
-      "normalized": "chemin romain superieur",
-      "type": "chemin",
-      "name": "romain superieur"
-    },
-    {
-      "input": "Route des Serres",
-      "normalized": "route des serres",
-      "type": "route",
-      "name": "des serres"
-    },
-    {
-      "input": "Voie Romaine",
-      "normalized": "voie romaine",
-      "type": "voie",
-      "name": "romaine"
-    },
-    {
-      "input": "Avenue des Diables Bleus",
-      "normalized": "avenue des diables bleus",
-      "type": "avenue",
-      "name": "des diables bleus"
-    },
-    {
-      "input": "Chemin de Fontvieille",
-      "normalized": "chemin de fontvieille",
-      "type": "chemin",
-      "name": "de fontvieille"
-    },
-    {
-      "input": "Chemin de l'Oratoire",
-      "normalized": "chemin de l oratoire",
-      "type": "chemin",
-      "name": "de l oratoire"
-    },
-    {
-      "input": "Chemin de la Valiéra",
-      "normalized": "chemin de la valiera",
-      "type": "chemin",
-      "name": "de la valiera"
-    },
-    {
-      "input": "Chemin de Sotto Baou",
-      "normalized": "chemin de sotto baou",
-      "type": "chemin",
-      "name": "de sotto baou"
-    },
-    {
-      "input": "Chemin des Vignasses",
-      "normalized": "chemin des vignasses",
-      "type": "chemin",
-      "name": "des vignasses"
-    },
-    {
-      "input": "Chemin du Serrier Supérieur",
-      "normalized": "chemin du serrier superieur",
-      "type": "chemin",
-      "name": "du serrier superieur"
-    },
-    {
-      "input": "Grande Corniche",
-      "normalized": "grande corniche",
+      "input": "Sortie Pompiers",
+      "normalized": "sortie pompiers",
       "type": null,
-      "name": "grande corniche"
+      "name": "sortie pompiers"
     },
     {
-      "input": "Place Théodore de Banville",
-      "normalized": "place theodore de banville",
-      "type": "place",
-      "name": "theodore de banville"
+      "input": "Avenue Président Kennedy",
+      "normalized": "avenue president kennedy",
+      "type": "avenue",
+      "name": "president kennedy"
     },
     {
-      "input": "Route Stratégique",
-      "normalized": "route strategique",
-      "type": "route",
-      "name": "strategique"
-    },
-    {
-      "input": "Rue du Portail Romain",
-      "normalized": "rue du portail romain",
-      "type": "rue",
-      "name": "du portail romain"
-    },
-    {
-      "input": "Voie du Mas Del Sol",
-      "normalized": "voie du mas del sol",
-      "type": "voie",
-      "name": "du mas del sol"
-    },
-    {
-      "input": "Chemin de la Vigie",
-      "normalized": "chemin de la vigie",
+      "input": "Chemin des Grottes",
+      "normalized": "chemin des grottes",
       "type": "chemin",
-      "name": "de la vigie"
+      "name": "des grottes"
+    },
+    {
+      "input": "Impasse Delphine",
+      "normalized": "impasse delphine",
+      "type": "impasse",
+      "name": "delphine"
+    },
+    {
+      "input": "Rue Orchidées Prolongée",
+      "normalized": "rue orchidees prolongee",
+      "type": "rue",
+      "name": "orchidees prolongee"
+    },
+    {
+      "input": "Avenue de la Pinède",
+      "normalized": "avenue de la pinede",
+      "type": "avenue",
+      "name": "de la pinede"
+    },
+    {
+      "input": "avenue du General de Gaulle",
+      "normalized": "avenue du general de gaulle",
+      "type": "avenue",
+      "name": "du general de gaulle"
+    },
+    {
+      "input": "Chemin de Ghessa",
+      "normalized": "chemin de ghessa",
+      "type": "chemin",
+      "name": "de ghessa"
+    },
+    {
+      "input": "Chemin de la Batterie",
+      "normalized": "chemin de la batterie",
+      "type": "chemin",
+      "name": "de la batterie"
+    },
+    {
+      "input": "Chemin de la Vallée du Serrier",
+      "normalized": "chemin de la vallee du serrier",
+      "type": "chemin",
+      "name": "de la vallee du serrier"
+    },
+    {
+      "input": "Chemin des Carrières Romaines",
+      "normalized": "chemin des carrieres romaines",
+      "type": "chemin",
+      "name": "des carrieres romaines"
+    },
+    {
+      "input": "Chemin du Col de Guerre",
+      "normalized": "chemin du col de guerre",
+      "type": "chemin",
+      "name": "du col de guerre"
+    },
+    {
+      "input": "Chemin du Vallon",
+      "normalized": "chemin du vallon",
+      "type": "chemin",
+      "name": "du vallon"
+    },
+    {
+      "input": "Hameau du Sillet",
+      "normalized": "hameau du sillet",
+      "type": "hameau",
+      "name": "du sillet"
+    },
+    {
+      "input": "Route de Laghet",
+      "normalized": "route de laghet",
+      "type": "route",
+      "name": "de laghet"
+    },
+    {
+      "input": "Rue de la Fontaine",
+      "normalized": "rue de la fontaine",
+      "type": "rue",
+      "name": "de la fontaine"
+    },
+    {
+      "input": "Rue Edward Tuck",
+      "normalized": "rue edward tuck",
+      "type": "rue",
+      "name": "edward tuck"
+    },
+    {
+      "input": "Avenue de France",
+      "normalized": "avenue de france",
+      "type": "avenue",
+      "name": "de france"
+    },
+    {
+      "input": "Complexe Balnéaire du Larvotto\nPromenade supérieure et inférieure",
+      "normalized": "complexe balneaire du larvotto promenade superieure et inferieure",
+      "type": null,
+      "name": "complexe balneaire du larvotto promenade superieure et inferieure"
     },
     {
       "input": "Rond-Point du Sporting",
@@ -710,322 +716,316 @@
       "name": "bel respiro"
     },
     {
-      "input": "Rue Jean Bouin",
-      "normalized": "rue jean bouin",
+      "input": "Rue Jean Émile",
+      "normalized": "rue jean emile",
       "type": "rue",
-      "name": "jean bouin"
+      "name": "jean emile"
     },
     {
-      "input": "Rue Victor Hugo",
-      "normalized": "rue victor hugo",
+      "input": "Rue Vourette",
+      "normalized": "rue vourette",
       "type": "rue",
-      "name": "victor hugo"
+      "name": "vourette"
     },
     {
-      "input": "Avenue de La Quarantaine",
-      "normalized": "avenue de la quarantaine",
-      "type": "avenue",
-      "name": "de la quarantaine"
+      "input": "Passage de la Fonderie",
+      "normalized": "passage de la fonderie",
+      "type": "passage",
+      "name": "de la fonderie"
     },
     {
-      "input": "Quai Rainier 1er",
-      "normalized": "quai rainier 1er",
-      "type": "quai",
-      "name": "rainier 1er"
-    },
-    {
-      "input": "Rue Notre-Dame-de-Lorete",
-      "normalized": "rue notre dame de lorete",
+      "input": "Rue de l'Abbaye",
+      "normalized": "rue de l abbaye",
       "type": "rue",
-      "name": "notre dame de lorete"
+      "name": "de l abbaye"
     },
     {
-      "input": "Ruelle Sainte-Dévote",
-      "normalized": "ruelle sainte devote",
-      "type": "ruelle",
-      "name": "sainte devote"
+      "input": "Rue Philibert Florence",
+      "normalized": "rue philibert florence",
+      "type": "rue",
+      "name": "philibert florence"
     },
     {
-      "input": "Allée Saimt Jean-Paul II",
-      "normalized": "allee saimt jean paul ii",
+      "input": "Tunnel des Pècheurs",
+      "normalized": "tunnel des pecheurs",
+      "type": "tunnel",
+      "name": "des pecheurs"
+    },
+    {
+      "input": "Allée Lazare Sauvaigo",
+      "normalized": "allee lazare sauvaigo",
       "type": "allee",
-      "name": "saimt jean paul ii"
+      "name": "lazare sauvaigo"
     },
     {
-      "input": "Avenue de Fontvieille",
-      "normalized": "avenue de fontvieille",
+      "input": "Avenue d'Ostende",
+      "normalized": "avenue d ostende",
       "type": "avenue",
-      "name": "de fontvieille"
+      "name": "d ostende"
     },
     {
-      "input": "Avenue de Monte-Carlo",
-      "normalized": "avenue de monte carlo",
+      "input": "Avenue de la Porte Neuve",
+      "normalized": "avenue de la porte neuve",
       "type": "avenue",
-      "name": "de monte carlo"
+      "name": "de la porte neuve"
     },
     {
-      "input": "Avenue des Pins",
-      "normalized": "avenue des pins",
+      "input": "Avenue des Papalins",
+      "normalized": "avenue des papalins",
       "type": "avenue",
-      "name": "des pins"
+      "name": "des papalins"
     },
     {
-      "input": "Avenue Prince Pierre",
-      "normalized": "avenue prince pierre",
+      "input": "Avenue John F. Kennedy",
+      "normalized": "avenue john f kennedy",
       "type": "avenue",
-      "name": "prince pierre"
+      "name": "john f kennedy"
     },
     {
-      "input": "Boulevard Charles III",
-      "normalized": "boulevard charles iii",
+      "input": "Boulevard Albert 1er",
+      "normalized": "boulevard albert 1er",
       "type": "boulevard",
+      "name": "albert 1er"
+    },
+    {
+      "input": "Boulevard des Moulins",
+      "normalized": "boulevard des moulins",
+      "type": "boulevard",
+      "name": "des moulins"
+    },
+    {
+      "input": "Boulevard Rainier III",
+      "normalized": "boulevard rainier iii",
+      "type": "boulevard",
+      "name": "rainier iii"
+    },
+    {
+      "input": "Entrée Parking",
+      "normalized": "entree parking",
+      "type": null,
+      "name": "entree parking"
+    },
+    {
+      "input": "Place du Palais",
+      "normalized": "place du palais",
+      "type": "place",
+      "name": "du palais"
+    },
+    {
+      "input": "Quai Louis II",
+      "normalized": "quai louis ii",
+      "type": "quai",
+      "name": "louis ii"
+    },
+    {
+      "input": "Rue Colonel Bellando de Castro",
+      "normalized": "rue colonel bellando de castro",
+      "type": "rue",
+      "name": "colonel bellando de castro"
+    },
+    {
+      "input": "Rue de la Turbie",
+      "normalized": "rue de la turbie",
+      "type": "rue",
+      "name": "de la turbie"
+    },
+    {
+      "input": "Rue des Genêts",
+      "normalized": "rue des genets",
+      "type": "rue",
+      "name": "des genets"
+    },
+    {
+      "input": "Rue du Gabian",
+      "normalized": "rue du gabian",
+      "type": "rue",
+      "name": "du gabian"
+    },
+    {
+      "input": "Rue Hubert Clerissi",
+      "normalized": "rue hubert clerissi",
+      "type": "rue",
+      "name": "hubert clerissi"
+    },
+    {
+      "input": "Rue Princesse Caroline",
+      "normalized": "rue princesse caroline",
+      "type": "rue",
+      "name": "princesse caroline"
+    },
+    {
+      "input": "Ruelle Sainte-Barbe",
+      "normalized": "ruelle sainte barbe",
+      "type": "ruelle",
+      "name": "sainte barbe"
+    },
+    {
+      "input": "Tunnel Rocher Cathédrale",
+      "normalized": "tunnel rocher cathedrale",
+      "type": "tunnel",
+      "name": "rocher cathedrale"
+    },
+    {
+      "input": "Tunnel Serravalle",
+      "normalized": "tunnel serravalle",
+      "type": "tunnel",
+      "name": "serravalle"
+    },
+    {
+      "input": "Avenue de Roqueville",
+      "normalized": "avenue de roqueville",
+      "type": "avenue",
+      "name": "de roqueville"
+    },
+    {
+      "input": "Avenue Mareterra",
+      "normalized": "avenue mareterra",
+      "type": "avenue",
+      "name": "mareterra"
+    },
+    {
+      "input": "galerie Charles III",
+      "normalized": "galerie charles iii",
+      "type": "galerie",
       "name": "charles iii"
     },
     {
-      "input": "Boulevard du Jardin Exotique",
-      "normalized": "boulevard du jardin exotique",
-      "type": "boulevard",
-      "name": "du jardin exotique"
-    },
-    {
-      "input": "Chemin de la Rousse",
-      "normalized": "chemin de la rousse",
-      "type": "chemin",
-      "name": "de la rousse"
-    },
-    {
-      "input": "Entrée Parking de la Comdamine",
-      "normalized": "entree parking de la comdamine",
-      "type": null,
-      "name": "entree parking de la comdamine"
-    },
-    {
-      "input": "Pool Road",
-      "normalized": "pool road",
-      "type": null,
-      "name": "pool road"
-    },
-    {
-      "input": "Rampe Major",
-      "normalized": "rampe major",
-      "type": "rampe",
-      "name": "major"
-    },
-    {
-      "input": "Rue Comte Félix Gastaldi",
-      "normalized": "rue comte felix gastaldi",
-      "type": "rue",
-      "name": "comte felix gastaldi"
-    },
-    {
-      "input": "Rue de Millo",
-      "normalized": "rue de millo",
-      "type": "rue",
-      "name": "de millo"
-    },
-    {
-      "input": "Rue des Giroflées",
-      "normalized": "rue des giroflees",
-      "type": "rue",
-      "name": "des giroflees"
-    },
-    {
-      "input": "Rue du Portier",
-      "normalized": "rue du portier",
-      "type": "rue",
-      "name": "du portier"
-    },
-    {
-      "input": "Rue Langlé",
-      "normalized": "rue langle",
-      "type": "rue",
-      "name": "langle"
-    },
-    {
-      "input": "Rue Princesse Florestine",
-      "normalized": "rue princesse florestine",
-      "type": "rue",
-      "name": "princesse florestine"
-    },
-    {
-      "input": "Square Beaumarchais",
-      "normalized": "square beaumarchais",
-      "type": "square",
-      "name": "beaumarchais"
-    },
-    {
-      "input": "Tunnel Rocher-Fontvieille",
-      "normalized": "tunnel rocher fontvieille",
-      "type": "tunnel",
-      "name": "rocher fontvieille"
-    },
-    {
-      "input": "Allée François Blanc",
-      "normalized": "allee francois blanc",
-      "type": "allee",
-      "name": "francois blanc"
-    },
-    {
-      "input": "Avenue de Saint-Roman",
-      "normalized": "avenue de saint roman",
-      "type": "avenue",
-      "name": "de saint roman"
-    },
-    {
-      "input": "Avenue Saint-Michel",
-      "normalized": "avenue saint michel",
-      "type": "avenue",
-      "name": "saint michel"
-    },
-    {
-      "input": "Galeries du Parc Palace",
-      "normalized": "galeries du parc palace",
-      "type": null,
-      "name": "galeries du parc palace"
-    },
-    {
-      "input": "Passage de la Porte Rouge",
-      "normalized": "passage de la porte rouge",
+      "input": "Passage de l'Ancienne Poterie",
+      "normalized": "passage de l ancienne poterie",
       "type": "passage",
-      "name": "de la porte rouge"
+      "name": "de l ancienne poterie"
     },
     {
-      "input": "Promenade des Champions",
-      "normalized": "promenade des champions",
-      "type": "promenade",
-      "name": "des champions"
+      "input": "Place du Casino",
+      "normalized": "place du casino",
+      "type": "place",
+      "name": "du casino"
     },
     {
-      "input": "Rue des Géraniums",
-      "normalized": "rue des geraniums",
+      "input": "Rue Bel Respiro",
+      "normalized": "rue bel respiro",
       "type": "rue",
-      "name": "des geraniums"
+      "name": "bel respiro"
     },
     {
-      "input": "Rue des Violettes",
-      "normalized": "rue des violettes",
+      "input": "Rue des Roses",
+      "normalized": "rue des roses",
       "type": "rue",
-      "name": "des violettes"
+      "name": "des roses"
     },
     {
-      "input": "Olivier Millénaire de Roquebrune-Cap-Martin",
-      "normalized": "olivier millenaire de roquebrune capitaine martin",
+      "input": "Auditorium Rainier III",
+      "normalized": "auditorium rainier iii",
       "type": null,
-      "name": "olivier millenaire de roquebrune capitaine martin"
+      "name": "auditorium rainier iii"
     },
     {
-      "input": "Depart Grand Prix de Monaco",
-      "normalized": "depart grand prix de monaco",
+      "input": "Fontvieille - Centre Commercial",
+      "normalized": "fontvieille centre commercial",
       "type": null,
-      "name": "depart grand prix de monaco"
+      "name": "fontvieille centre commercial"
     },
     {
-      "input": "Musée des Timbres et des Monnaies",
-      "normalized": "musee des timbres et des monnaies",
+      "input": "Mairie de Monaco",
+      "normalized": "mairie de monaco",
       "type": null,
-      "name": "musee des timbres et des monnaies"
+      "name": "mairie de monaco"
     },
     {
-      "input": "Théâtre du Fort Antoine",
-      "normalized": "theatre du fort antoine",
+      "input": "International University of Monaco",
+      "normalized": "international university of monaco",
       "type": null,
-      "name": "theatre du fort antoine"
+      "name": "international university of monaco"
     },
     {
-      "input": "Roquebrune-Cap-Martin",
-      "normalized": "roquebrune capitaine martin",
+      "input": "Henri Rougier",
+      "normalized": "henri rougier",
       "type": null,
-      "name": "roquebrune capitaine martin"
+      "name": "henri rougier"
     },
     {
-      "input": "Grotte Bleue",
-      "normalized": "grotte bleue",
+      "input": "La Collection de Voitures de SAS Le Prince de Monaco",
+      "normalized": "la collection de voitures de sas le prince de monaco",
       "type": null,
-      "name": "grotte bleue"
+      "name": "la collection de voitures de sas le prince de monaco"
     },
     {
-      "input": "Bibliothèque Louis Notari",
-      "normalized": "bibliotheque louis notari",
+      "input": "Musée d'Anthropologie Préhistorique",
+      "normalized": "musee d anthropologie prehistorique",
       "type": null,
-      "name": "bibliotheque louis notari"
+      "name": "musee d anthropologie prehistorique"
     },
     {
-      "input": "Carriera Soutrana",
-      "normalized": "carriera soutrana",
+      "input": "Carriera Centrala",
+      "normalized": "carriera centrala",
       "type": "carriera",
-      "name": "soutrana"
+      "name": "centrala"
     },
     {
-      "input": "Avenue d'Alsace",
-      "normalized": "avenue d alsace",
-      "type": "avenue",
-      "name": "d alsace"
+      "input": "Route du Vieux Village",
+      "normalized": "route du vieux village",
+      "type": "route",
+      "name": "du vieux village"
     },
     {
-      "input": "Chemin de la Crémaillère",
-      "normalized": "chemin de la cremaillere",
+      "input": "Chemin de la Bordina",
+      "normalized": "chemin de la bordina",
       "type": "chemin",
-      "name": "de la cremaillere"
+      "name": "de la bordina"
     },
     {
-      "input": "Galerie du parking de la Costa",
-      "normalized": "galerie du parking de la costa",
-      "type": "galerie",
-      "name": "du parking de la costa"
-    },
-    {
-      "input": "Pont Sainte-Dévote",
-      "normalized": "pont sainte devote",
-      "type": "pont",
+      "input": "Escalier Sainte-Dévote",
+      "normalized": "escalier sainte devote",
+      "type": "escalier",
       "name": "sainte devote"
     },
     {
-      "input": "Rue des Lucioles",
-      "normalized": "rue des lucioles",
+      "input": "Impasse des Garages",
+      "normalized": "impasse des garages",
+      "type": "impasse",
+      "name": "des garages"
+    },
+    {
+      "input": "Rue de la Source",
+      "normalized": "rue de la source",
       "type": "rue",
-      "name": "des lucioles"
+      "name": "de la source"
     },
     {
-      "input": "Sortie Parking de la Costa",
-      "normalized": "sortie parking de la costa",
-      "type": null,
-      "name": "sortie parking de la costa"
+      "input": "Rue Pasteur",
+      "normalized": "rue pasteur",
+      "type": "rue",
+      "name": "pasteur"
     },
     {
-      "input": "Avenue Antoine Péglion",
-      "normalized": "avenue antoine peglion",
+      "input": "Avenue André Maurois",
+      "normalized": "avenue andre maurois",
       "type": "avenue",
-      "name": "antoine peglion"
+      "name": "andre maurois"
     },
     {
-      "input": "Avenue de la Toraca",
-      "normalized": "avenue de la toraca",
+      "input": "Avenue de la Paix",
+      "normalized": "avenue de la paix",
       "type": "avenue",
-      "name": "de la toraca"
+      "name": "de la paix"
     },
     {
-      "input": "Avenue du Serret",
-      "normalized": "avenue du serret",
+      "input": "Avenue du Ramingao",
+      "normalized": "avenue du ramingao",
       "type": "avenue",
-      "name": "du serret"
+      "name": "du ramingao"
     },
     {
-      "input": "Avenue Le Corbusier",
-      "normalized": "avenue le corbusier",
+      "input": "Avenue Jean Jaurès",
+      "normalized": "avenue jean jaures",
       "type": "avenue",
-      "name": "le corbusier"
+      "name": "jean jaures"
     },
     {
-      "input": "Avenue Raymond Poincaré",
-      "normalized": "avenue raymond poincare",
+      "input": "Avenue Pierre Curie",
+      "normalized": "avenue pierre curie",
       "type": "avenue",
-      "name": "raymond poincare"
-    },
-    {
-      "input": "Chemin de Gorbio",
-      "normalized": "chemin de gorbio",
-      "type": "chemin",
-      "name": "de gorbio"
+      "name": "pierre curie"
     }
   ]
 }
