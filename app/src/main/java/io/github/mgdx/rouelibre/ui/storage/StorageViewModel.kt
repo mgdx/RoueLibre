@@ -315,15 +315,15 @@ fun DataManifest.refusalFor(supportedFormatVersion: Int, servedNetwork: String?)
  * spoken spends it as well.
  *
  * **A screen opened to check** — from the welcome screen, the city choice,
- * another city's offer accepted or a place another application sent (SPEC
- * §7.8, §7.9, §15.1) — checks on that same first inventory, whatever is installed. The rule lives with the model,
- * which the system keeps across a rotation and loses with the process: a
- * rotation does not ask again, and a screen brought back after the process
- * died, its city half installed, is a new opening — it reads the manifest
- * again and offers the rest at once instead of a "Check for updates" that
- * hides two sets still missing. A model destroyed without the process dying
- * ("Don't keep activities") checks again on return as well, which costs one
- * request on a screen the user has come back to, and nothing else.
+ * another city's offer accepted or a place another application sent (SPEC §7.8,
+ * §7.9, §15.1) — checks on that same first inventory, whatever is installed.
+ * The rule lives with the model, which the system keeps across a rotation and
+ * loses with the process: a rotation does not ask again, and a screen brought
+ * back after the process died, its city half installed, is a new opening — it
+ * reads the manifest again and offers the rest at once instead of a "Check for
+ * updates" that hides two sets still missing. A model destroyed without the
+ * process dying ("Don't keep activities") checks again on return as well, which
+ * costs one request on a screen the user has come back to, and nothing else.
  *
  * Kept out of the view model so that a test can hold the rule.
  *
