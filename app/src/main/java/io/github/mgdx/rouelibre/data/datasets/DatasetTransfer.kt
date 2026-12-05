@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -321,6 +322,28 @@ class DatasetTransfer(
             }
         }
     }
+
+    /**
+     * Puts a city into service, after abandoning whatever transfer there is
+     * — see [abandonWhile] — unless it is already the one served.
+     *
+     * Whether it is served is read again under the lock: chosen while the
+     * city in service was being deleted, that very city was "already served"
+     * when asked, and out of service a moment later, with the choice lost.
+     * Not cancellable by its caller, for the same reason as a deletion: a
+     * rotation while it waits must not leave the transfer abandoned and the
+     * city unchanged.
+     *
+     * @param isServed whether the city asked for is the one in service.
+     * @param serve puts it into service; called with the lock held.
+     */
+    suspend fun switchCity(isServed: suspend () -> Boolean, serve: suspend () -> Unit): Unit =
+        withContext(NonCancellable) {
+            // Served already, and nothing holds the lock but, perhaps, its own
+            // transfer, which choosing the same city again must not stop.
+            if (isServed() && (isUnderWay || !lock.isLocked)) return@withContext
+            abandonWhile { if (!isServed()) serve() }
+        }
 
     /** Abandons whatever transfer there is — see [abandonWhile]. */
     suspend fun abandon() {

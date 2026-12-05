@@ -447,6 +447,81 @@ class DatasetTransferTest {
     }
 
     @Test
+    fun `a transfer pressed for just before a deletion is abandoned before it runs`() =
+        runTest(dispatcher) {
+            // Started, not yet at its lock: the lock alone said nothing ran.
+            val city = File(cacheRoot, "datasets/paris").apply { mkdirs() }
+            val partial = partialIn(downloads)
+            var inService: String? = "paris"
+            slow.start(manifest, DatasetKind.entries)
+
+            deletion(slow, { inService }, { inService = null }) {
+                File(cacheRoot, "datasets/$it").deleteRecursively()
+            }.delete("paris")
+            advanceUntilIdle()
+
+            assertTrue("the transfer ran after the deletion", requested.isEmpty())
+            assertFalse(city.exists())
+            assertFalse("the partial file stayed", partial.exists())
+            assertEquals(null, inService)
+        }
+
+    @Test
+    fun `the city chosen during its own deletion is in service afterwards`() = runTest(dispatcher) {
+        var inService: String? = "paris"
+        pressDownload(slow)
+        application.launch {
+            deletion(slow, { inService }, { inService = null }) {}.delete("paris")
+        }
+        advanceUntilIdle()
+
+        // Chosen again in the list while the deletion waits.
+        val chosen = screen.launch {
+            slow.switchCity(
+                isServed = { inService == "paris" },
+                serve = { inService = "paris" },
+            )
+        }
+        advanceUntilIdle()
+        assertFalse("the choice returned before the deletion", chosen.isCompleted)
+
+        unwinding.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals("paris", inService)
+    }
+
+    @Test
+    fun `choosing the city in service again leaves its transfer running`() = runTest(dispatcher) {
+        var served = 0
+        pressDownload()
+
+        transfer.switchCity(isServed = { true }, serve = { served++ })
+        bytesArrive.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(0, served)
+        assertEquals(DatasetKind.entries, installed)
+    }
+
+    @Test
+    fun `a screen left during a change of city does not cut it short`() = runTest(dispatcher) {
+        var inService: String? = "paris"
+        pressDownload(slow)
+        screen.launch {
+            slow.switchCity(isServed = { inService == "lille" }, serve = { inService = "lille" })
+        }
+        advanceUntilIdle()
+
+        screen.cancel()
+        unwinding.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals("lille", inService)
+        assertTrue(installed.isEmpty())
+    }
+
+    @Test
     fun `deleting another city leaves the transfer and its partial file alone`() =
         runTest(dispatcher) {
             val other = File(cacheRoot, "datasets/lille").apply { mkdirs() }

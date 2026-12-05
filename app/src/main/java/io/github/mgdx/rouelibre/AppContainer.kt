@@ -136,11 +136,13 @@ class AppContainer(private val context: Context) {
      * @param id the network's identifier, or `null` to serve none.
      */
     suspend fun switchToCity(id: String?) {
-        if (preferences.activeCityId() == id) return
         // The transfer stopped and waited for, and none started again before
         // the new city is in service: a set arriving in between would be
         // installed into the new city's directory.
-        datasetTransfer.abandonWhile { serve(id) }
+        datasetTransfer.switchCity(
+            isServed = { preferences.activeCityId() == id },
+            serve = { serve(id) },
+        )
     }
 
     /**
