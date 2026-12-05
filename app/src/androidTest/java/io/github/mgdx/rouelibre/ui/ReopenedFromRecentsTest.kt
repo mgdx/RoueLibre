@@ -10,9 +10,12 @@ import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import io.github.mgdx.rouelibre.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,18 +52,33 @@ class ReopenedFromRecentsTest {
 
     @Test
     fun theSameLinkReopenedFromTheRecentsIsNot() {
-        val fromHistory = unreadableLink().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
-        ActivityScenario.launch<MainActivity>(fromHistory).use { screen ->
+        // Not through ActivityScenario: it recognises the activity it started
+        // by its intent, which this very activity replaces in onCreate, and
+        // would never see it come up. The new MainActivity is found instead
+        // by the lifecycle monitor, whatever intent it ends up holding.
+        val fromHistory = unreadableLink().addFlags(
+            Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY or
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TASK,
+        )
+        val before = onMain { mainActivities(*Stage.values()) }
+        context.startActivity(fromHistory)
+        val reopened = resumedWithin(before, WAIT_MS)
+        assertNotNull("the activity reopened from the recents never came up", reopened)
+        val activity = reopened!!
+        try {
             // What every reader of `intent` sees, checked at once.
-            screen.onActivity {
-                assertEquals(Intent.ACTION_MAIN, it.intent.action)
-                assertNull(it.intent.data)
-            }
+            val (action, data) = onMain { activity.intent.action to activity.intent.data }
+            assertEquals(Intent.ACTION_MAIN, action)
+            assertNull(data)
             // And what the user sees, as visible evidence.
             assertFalse(
                 "an old link was answered again on reopening",
-                seenWithin(screen, WAIT_MS),
+                seenWithin(WAIT_MS) { activity },
             )
+        } finally {
+            onMain { activity.finish() }
+            destroyedWithin(activity, WAIT_MS)
         }
     }
 
@@ -69,14 +87,54 @@ class ReopenedFromRecentsTest {
 
     /** Whether the sentence shows up on [screen] within [timeoutMs]. */
     private fun seenWithin(screen: ActivityScenario<MainActivity>, timeoutMs: Long): Boolean {
+        var current: MainActivity? = null
+        return seenWithin(timeoutMs) {
+            screen.onActivity { current = it }
+            current!!
+        }
+    }
+
+    /** Whether the sentence shows up on the activity [shown] gives within [timeoutMs]. */
+    private fun seenWithin(timeoutMs: Long, shown: () -> Activity): Boolean {
         val deadline = SystemClock.uptimeMillis() + timeoutMs
         while (SystemClock.uptimeMillis() < deadline) {
-            var seen = false
-            screen.onActivity { activity -> seen = activity.shows(unreadable) }
-            if (seen) return true
+            val activity = shown()
+            if (onMain { activity.shows(unreadable) }) return true
             SystemClock.sleep(POLL_MS)
         }
         return false
+    }
+
+    /** The MainActivity resumed within [timeoutMs] that is none of [before]. */
+    private fun resumedWithin(before: Collection<MainActivity>, timeoutMs: Long): MainActivity? {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < deadline) {
+            val fresh = onMain { mainActivities(Stage.RESUMED) }.firstOrNull { it !in before }
+            if (fresh != null) return fresh
+            SystemClock.sleep(POLL_MS)
+        }
+        return null
+    }
+
+    /** Waits, within [timeoutMs], for [activity] to be destroyed. */
+    private fun destroyedWithin(activity: Activity, timeoutMs: Long) {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (onMain { activity in monitor().getActivitiesInStage(Stage.DESTROYED) }) return
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    /** The MainActivity instances in any of [stages]; to be called on the main thread. */
+    private fun mainActivities(vararg stages: Stage): List<MainActivity> =
+        stages.flatMap { monitor().getActivitiesInStage(it) }.filterIsInstance<MainActivity>()
+
+    private fun monitor() = ActivityLifecycleMonitorRegistry.getInstance()
+
+    private fun <T> onMain(block: () -> T): T {
+        var result: Result<T>? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { result = runCatching(block) }
+        return result!!.getOrThrow()
     }
 
     private fun Activity.shows(text: String): Boolean = window.decorView.contains(text)
