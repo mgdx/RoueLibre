@@ -125,10 +125,10 @@ standing in another served city, with a size announced in the catalogue, whose
 network is not in service (a mock position will do), and that proposal never
 declined before (a refusal is remembered, see
 `AppContainer.rememberCityProposal` and the KDoc of
-`MainActivity.proposeCityHere`). Start from the set-up — every card closed (or
-`adb shell am force-stop io.github.mgdx.rouelibre.debug`), so that no earlier
-run has already made the proposal — then follow steps 1–3, pressing Back at
-step 2 until the application closes, without launching from the icon or
-pressing "locate me" in between: reopening from the recent applications puts
-that proposal as any launch from the icon does — the old link no longer holds
-it back.
+`MainActivity.proposeCityHere`). Start from the set-up — every card closed and
+the process stopped (`adb shell am force-stop
+io.github.mgdx.rouelibre.debug`), so that no earlier run has already made the
+proposal — then follow steps 1–3, pressing Back at step 2 until the
+application closes, without launching from the icon or pressing "locate me" in
+between: reopening from the recent applications puts that proposal as any
+launch from the icon does — the old link no longer holds it back.
