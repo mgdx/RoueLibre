@@ -172,6 +172,63 @@ class DatasetDownloaderTest {
     }
 
     @Test
+    fun `a partial file already complete and right is put in place without a request`() = runTest {
+        // The process killed between the last byte and the renaming: asked
+        // for `bytes=<size>-`, the host answers 416, and it used to answer it
+        // at every press, for good.
+        File(workDirectory, "$FILE_NAME.partial").writeBytes(content)
+        server.enqueue(MockResponse.Builder().code(416).build())
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(content.size.toLong(), files.first().length())
+        assertEquals("no request was called for", 0, server.requestCount)
+        assertTrue("the partial file must be gone", partialFiles().isEmpty())
+    }
+
+    @Test
+    fun `a partial file already complete and wrong is thrown away and fetched again`() = runTest {
+        File(workDirectory, "$FILE_NAME.partial").writeBytes(ByteArray(content.size))
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(sha256Of(content), sha256Of(files.first().readBytes()))
+        assertEquals(null, server.takeRequest().headers["Range"])
+    }
+
+    @Test
+    fun `a resumption refused in 416 starts again from the first byte`() = runTest {
+        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        server.enqueue(MockResponse.Builder().code(416).build())
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(content.size.toLong(), files.first().length())
+        assertEquals("bytes=120000-", server.takeRequest().headers["Range"])
+        assertEquals(null, server.takeRequest().headers["Range"])
+    }
+
+    @Test
+    fun `a 416 never leaves a partial file that would be refused again`() = runTest {
+        File(workDirectory, "$FILE_NAME.partial").writeBytes(content.copyOfRange(0, 120_000))
+        server.enqueue(MockResponse.Builder().code(416).build())
+        server.enqueue(MockResponse.Builder().code(416).build())
+
+        val outcome = downloader.download(datasetOf(sha256 = sha256Of(content)), workDirectory)
+
+        assertEquals(DataError.ServerRefused(416), (outcome as? Outcome.Failure)?.error)
+        assertTrue("the partial file must be gone", partialFiles().isEmpty())
+    }
+
+    @Test
     fun `a body longer than announced is cut at the announced size and refused`() = runTest {
         // A compromised host need not stop sending: the digest is compared only
         // once the stream ends, so without a bound it could fill the device
