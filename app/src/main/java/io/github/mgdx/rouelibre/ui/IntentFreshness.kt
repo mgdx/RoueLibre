@@ -36,5 +36,5 @@ fun isReceivedNow(flags: Int): Boolean = flags and Intent.FLAG_ACTIVITY_LAUNCHED
  * The intent the launcher starts MainActivity with: what an activity reopened
  * from the recent applications is made to hold instead of an old link.
  */
-fun Context.launcherIntent(): Intent =
+internal fun Context.launcherIntent(): Intent =
     Intent.makeMainActivity(ComponentName(this, MainActivity::class.java))

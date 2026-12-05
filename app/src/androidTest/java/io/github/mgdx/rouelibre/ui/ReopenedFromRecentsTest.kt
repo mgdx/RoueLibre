@@ -11,7 +11,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.mgdx.rouelibre.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,9 +23,13 @@ import org.junit.runner.RunWith
  * the recent applications (SPEC §7.8).
  *
  * The recent applications start the activity again with the link the task was
- * born of and [Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY]. An unreadable link
- * makes the difference visible without any city installed: received, it is
- * answered by a sentence; brought back from history, it must not be.
+ * born of and [Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY]. The rule bears on
+ * what every reader of the activity's `intent` sees: reopened from history, it
+ * holds the launcher's intent and no link at all — not only the welcome of the
+ * link, but the city proposal and anything else reading it, stay clear of the
+ * old one. An unreadable link then makes the difference visible without any
+ * city installed: received, it is answered by a sentence; brought back from
+ * history, it must not be.
  */
 @RunWith(AndroidJUnit4::class)
 class ReopenedFromRecentsTest {
@@ -45,6 +51,12 @@ class ReopenedFromRecentsTest {
     fun theSameLinkReopenedFromTheRecentsIsNot() {
         val fromHistory = unreadableLink().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
         ActivityScenario.launch<MainActivity>(fromHistory).use { screen ->
+            // What every reader of `intent` sees, checked at once.
+            screen.onActivity {
+                assertEquals(Intent.ACTION_MAIN, it.intent.action)
+                assertNull(it.intent.data)
+            }
+            // And what the user sees, as visible evidence.
             assertFalse(
                 "an old link was answered again on reopening",
                 seenWithin(screen, WAIT_MS),
