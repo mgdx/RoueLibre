@@ -612,7 +612,9 @@ class StorageViewModel(
 
     private fun startDownload() {
         val manifest = mutableState.value.manifest ?: return
-        if (transfer.state.value.isRunning) return
+        // A transfer stopping is not under way: the press — "Download anyway"
+        // after a Wi-Fi lost — starts the next one, which waits for its turn.
+        if (transfer.isUnderWay) return
         val current = mutableState.value
         if (!transfer.mayRun(current.unmeteredOnly, current.isMetered)) {
             transfer.holdBack()

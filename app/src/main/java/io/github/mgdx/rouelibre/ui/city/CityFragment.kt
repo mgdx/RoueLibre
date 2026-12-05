@@ -533,15 +533,11 @@ class CityFragment : Fragment() {
 
     private fun delete(cityId: String, displayName: String) {
         viewLifecycleOwner.lifecycleScope.launch {
-            container.datasetStore.deleteCity(cityId)
+            // The transfer abandoned first if the city is in service, then the
+            // data and the partial downloads, then the city out of service.
+            container.deleteCity(cityId)
             // What the rider answered about this network goes with its data.
             container.preferences.forgetBikesPastCapacity(cityId)
-            // Deleting the data of the city in service means serving none:
-            // keeping it active would leave an empty map with nothing to
-            // explain why.
-            if (container.preferences.activeCityId() == cityId) {
-                container.switchToCity(null)
-            }
             showMessage(getString(R.string.city_deleted, displayName))
             catalogue?.let { publish(it) }
         }

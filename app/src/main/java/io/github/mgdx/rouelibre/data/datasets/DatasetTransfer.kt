@@ -11,11 +11,9 @@ import io.github.mgdx.rouelibre.core.data.MeteredTransferGate
 import io.github.mgdx.rouelibre.data.network.ConnectionCost
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +26,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -97,6 +97,16 @@ sealed interface TransferEvent {
  * rather than in the screen. The exemption granted by "Download anyway" is held
  * here for the same reason, and spent when the transfer ends.
  *
+ * **One lock orders everything that touches the working directory or the city
+ * the sets go into.** A transfer holds it from its first request to its last
+ * byte, so two never write at once; a change of city, the deletion of a city
+ * and the deletion of the partial files take it too, after stopping whatever
+ * transfer there is. A cancelled transfer is not over: a read blocks until its
+ * buffer arrives, and only the lock, released once the transfer has truly
+ * ended, says when it is. Nothing that holds the lock may wait for it again —
+ * the lock is not reentrant, and none of the work done under it calls back
+ * here.
+ *
  * **It lives as long as the process does**, and no longer: a process killed in
  * the background takes the transfer with it, and the partial file left behind
  * is resumed from its offset on the next press, as after any interruption.
@@ -112,7 +122,7 @@ sealed interface TransferEvent {
  * @param connectionCost what the connection in use bills.
  * @param unmeteredOnly what the setting says about billed connections
  *   (SPEC §7.6).
- * @param ioDispatcher where the leftovers of the transfers are deleted.
+ * @param ioDispatcher where the partial files are deleted.
  */
 class DatasetTransfer(
     private val scope: CoroutineScope,
@@ -147,10 +157,21 @@ class DatasetTransfer(
     /** The rule on billed connections, and the exemption that lifts it once. */
     private val gate = MeteredTransferGate()
 
+    /** See the class's description: one holder at a time, never reentered. */
+    private val lock = Mutex()
+
+    /** The transfer last started, running, stopping or waiting for its turn. */
     private var job: Job? = null
 
-    /** Counts the transfers started, so that a superseded one knows it is. */
-    private var generations = 0
+    /**
+     * Whether a transfer is under way and not stopping.
+     *
+     * A press then has nothing to add. A transfer that is stopping is not
+     * under way: a press made meanwhile — "Download anyway" after a Wi-Fi
+     * lost — starts the next one, which waits for its turn.
+     */
+    val isUnderWay: Boolean
+        get() = job?.isActive == true
 
     /**
      * Whether a transfer may run right now.
@@ -183,96 +204,44 @@ class DatasetTransfer(
     /**
      * Downloads and installs the [kinds] the [manifest] announces, in order.
      *
-     * Only ever called on a press. Does nothing while a transfer is running.
-     * The sets after one that fails are not attempted: a connection that has
-     * just failed would fail them too, ten seconds at a time.
+     * Only ever called on a press. Does nothing while a transfer is under way
+     * (see [isUnderWay]); after one that is stopping, it runs once that one has
+     * ended. The sets after one that fails are not attempted: a connection that
+     * has just failed would fail them too, ten seconds at a time.
      */
     fun start(manifest: DataManifest, kinds: List<DatasetKind>) {
-        if (job?.isActive == true) return
-        // A transfer being cancelled is no longer active, yet it may still be
-        // writing: a read blocks until its buffer arrives. Started beside it,
-        // the new transfer would write into the same partial file at the same
-        // time, so it waits for the old one to be gone.
-        val previous = job
-        val generation = ++generations
+        if (isUnderWay) return
         mutableState.value = TransferState(isRunning = true, manifest = manifest)
-        job = scope.launch {
-            val transfer = coroutineContext.job
-            var billing: Job? = null
-            try {
-                previous?.join()
-                billing = launch { stopWhenBilled(transfer) }
-                for (kind in kinds) {
-                    val dataset = manifest.datasetFor(kind) ?: continue
-                    if (!transferOne(dataset)) return@launch
-                }
-            } finally {
-                billing?.cancel()
-                // Cancelled while it waited — by a change of city — it still
-                // does not end before its predecessor: whoever joins this
-                // transfer must find nothing of either still writing.
-                withContext(NonCancellable) { previous?.join() }
-                // A transfer another one has superseded leaves the state and
-                // the exemption to it: "Download anyway" pressed while the old
-                // one was still winding down is the new one's.
-                if (generation == generations) {
-                    // Also on the way out of a cancellation, which is how a
-                    // connection that starts billing ends a transfer: the
-                    // exemption is spent with the transfer that carried it, so
-                    // the next one asks again.
-                    gate.transferEnded()
-                    mutableState.update { it.copy(isRunning = false, progress = null) }
+        // Started only once it is recorded as the last one: a transfer with
+        // nothing to fetch can end within the launch itself, and must find
+        // itself the last one started when it does.
+        val transfer = scope.launch(start = CoroutineStart.LAZY) {
+            lock.withLock {
+                val transfer = coroutineContext.job
+                val billing = launch { stopWhenBilled(transfer) }
+                try {
+                    for (kind in kinds) {
+                        val dataset = manifest.datasetFor(kind) ?: continue
+                        if (!transferOne(dataset)) break
+                    }
+                } finally {
+                    billing.cancel()
+                    // A transfer pressed for while this one was stopping owns
+                    // the state and the exemption: "Download anyway" was meant
+                    // for it.
+                    if (job === transfer) {
+                        // Also on the way out of a cancellation, which is how a
+                        // connection that starts billing ends a transfer: the
+                        // exemption is spent with the transfer that carried it,
+                        // so the next one asks again.
+                        gate.transferEnded()
+                        mutableState.update { it.copy(isRunning = false, progress = null) }
+                    }
                 }
             }
         }
-    }
-
-    /**
-     * Deletes every partial file the transfers have left, unless a transfer is
-     * running or still stopping.
-     *
-     * Called when a city is deleted (SPEC §11.9): somebody reclaiming space
-     * expects the hundred megabytes of a map given up halfway to go with it,
-     * and the working directory, one per kind, does not say which city a
-     * partial file belongs to.
-     *
-     * Decided on the scope's thread, the one [start] runs on, and the
-     * directory moved aside there in one rename, so no transfer can begin
-     * between the decision and the move. The deletion itself — a partial file
-     * can pass a gigabyte — runs on [ioDispatcher], along with whatever a
-     * process killed during an earlier one left aside.
-     */
-    suspend fun discardLeftovers() {
-        val notMoved = scope.async {
-            if (job?.isCompleted == false) return@async false
-            val aside = File(
-                discardedRoot,
-                "${workDirectory.name}$DISCARDED_INFIX${System.nanoTime()}",
-            )
-            // A directory that is not there has nothing to move; one that
-            // would not move is deleted where it stands, off this thread.
-            !workDirectory.renameTo(aside) && workDirectory.exists()
-        }.await()
-        withContext(ioDispatcher) {
-            if (notMoved) workDirectory.deleteRecursively()
-            deleteDiscarded()
-        }
-    }
-
-    /** Where [workDirectory] is moved aside before being deleted: beside it. */
-    private val discardedRoot: File? = workDirectory.absoluteFile.parentFile
-
-    init {
-        // What a process killed in the middle of a deletion left aside.
-        scope.launch(ioDispatcher) { deleteDiscarded() }
-    }
-
-    /** Deletes every working directory moved aside, this time or before. */
-    private fun deleteDiscarded() {
-        val prefix = "${workDirectory.name}$DISCARDED_INFIX"
-        discardedRoot?.listFiles().orEmpty()
-            .filter { it.name.startsWith(prefix) }
-            .forEach { it.deleteRecursively() }
+        job = transfer
+        transfer.start()
     }
 
     /** Fetches and installs one set, and answers whether to go on to the next. */
@@ -319,35 +288,66 @@ class DatasetTransfer(
     }
 
     /**
-     * Abandons whatever transfer there is, because the city in service is
-     * changing.
+     * Abandons whatever transfer there is, then runs [block] before any other
+     * can start.
      *
      * The store installs into the directory of the city in service at the
-     * moment a set arrives: a transfer left to run past the change would put
-     * one city's map into another's folder. Joined, so that nothing of it is
-     * still writing when the new city is put into service. What has already
-     * arrived stays in the working directory, as after any interruption.
+     * moment a set arrives: a transfer left to run past a change of city would
+     * put one city's map into another's folder. [block] runs once the transfer
+     * has truly ended — the lock says so — and a transfer pressed for in the
+     * meantime is abandoned with it rather than left to start in the new city.
+     * What has already arrived stays in the working directory, as after any
+     * interruption, unless [discardLeftovers] asks otherwise.
+     *
+     * @param discardLeftovers also deletes every partial file, after [block]:
+     *   nothing says which city a partial file began for.
      */
-    suspend fun abandon() {
-        // A press on "Download" while this waits starts another transfer,
-        // which the new city's directory would then receive: it is abandoned
-        // too, until the transfer joined is still the last one started.
-        while (true) {
-            val running = job ?: break
-            running.cancelAndJoin()
-            if (job === running) {
-                job = null
-                break
+    suspend fun <T> abandonWhile(discardLeftovers: Boolean = false, block: suspend () -> T): T {
+        job?.cancel()
+        return lock.withLock {
+            // Pressed for while this waited: queued behind it, a transfer that
+            // ran now would run for the city about to change.
+            job?.cancel()
+            job = null
+            mutableState.value = TransferState()
+            try {
+                block()
+            } finally {
+                if (discardLeftovers) deleteWorkDirectory()
             }
         }
-        mutableState.value = TransferState()
+    }
+
+    /** Abandons whatever transfer there is — see [abandonWhile]. */
+    suspend fun abandon() {
+        abandonWhile {}
+    }
+
+    /**
+     * Runs [block] if no transfer is running, stopping or waiting, before any
+     * can start; does nothing otherwise.
+     *
+     * @param discardLeftovers also deletes every partial file, after [block].
+     * @return whether [block] ran.
+     */
+    suspend fun whileIdle(discardLeftovers: Boolean = false, block: suspend () -> Unit): Boolean {
+        if (!lock.tryLock()) return false
+        try {
+            block()
+            if (discardLeftovers) deleteWorkDirectory()
+        } finally {
+            lock.unlock()
+        }
+        return true
+    }
+
+    /** Only under the lock: a partial file can pass a gigabyte, hence [ioDispatcher]. */
+    private suspend fun deleteWorkDirectory() {
+        withContext(ioDispatcher) { workDirectory.deleteRecursively() }
     }
 
     private companion object {
         /** Room for every announcement a transfer of three sets can make. */
         const val EVENT_BUFFER = 8
-
-        /** Between the working directory's name and a stamp, once moved aside. */
-        const val DISCARDED_INFIX = ".discarded-"
     }
 }

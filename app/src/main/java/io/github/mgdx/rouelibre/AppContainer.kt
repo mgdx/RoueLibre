@@ -26,6 +26,7 @@ import io.github.mgdx.rouelibre.data.addresses.AddressNormalizers
 import io.github.mgdx.rouelibre.data.cities.ActiveCityMemo
 import io.github.mgdx.rouelibre.data.cities.CatalogueRefresh
 import io.github.mgdx.rouelibre.data.cities.CityCatalogueSource
+import io.github.mgdx.rouelibre.data.datasets.CityDeletion
 import io.github.mgdx.rouelibre.data.datasets.DatasetDownloader
 import io.github.mgdx.rouelibre.data.datasets.DatasetStore
 import io.github.mgdx.rouelibre.data.datasets.DatasetTransfer
@@ -134,9 +135,27 @@ class AppContainer(private val context: Context) {
      */
     suspend fun switchToCity(id: String?) {
         if (preferences.activeCityId() == id) return
-        // Before the city changes, and waited for: a set arriving after it would
-        // be installed into the new city's directory.
-        datasetTransfer.abandon()
+        // The transfer stopped and waited for, and none started again before
+        // the new city is in service: a set arriving in between would be
+        // installed into the new city's directory.
+        datasetTransfer.abandonWhile { serve(id) }
+    }
+
+    /**
+     * Deletes all of city [id]'s data, its partial downloads with it, and
+     * takes it out of service if it was in — see [CityDeletion].
+     */
+    suspend fun deleteCity(id: String) {
+        CityDeletion(
+            transfer = datasetTransfer,
+            isInService = { preferences.activeCityId() == it },
+            deleteData = { datasetStore.deleteCity(it) },
+            stopServing = { serve(null) },
+        ).delete(id)
+    }
+
+    /** Puts city [id] into service; only ever with the transfer's lock held. */
+    private suspend fun serve(id: String?) {
         cityInService.switchTo(id)
         activeCityMemo.forget()
         stationRepository.forget()
@@ -320,13 +339,7 @@ class AppContainer(private val context: Context) {
      * will all read from it the file they depend on.
      */
     val datasetStore: DatasetStore by lazy {
-        DatasetStore(
-            context,
-            Dispatchers.IO,
-            // Read when a city is deleted, never at construction: the transfer
-            // itself installs into this store.
-            discardDownloads = { datasetTransfer.discardLeftovers() },
-        )
+        DatasetStore(context, Dispatchers.IO)
     }
 
     /**
