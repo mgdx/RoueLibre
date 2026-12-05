@@ -141,6 +141,8 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
      *
      * Including that of the city in service: somebody who moves house must be
      * able to reclaim the space without having to pick another city first.
+     * Only the directory: the order against the transfer, and the partial
+     * files, are [CityDeletion]'s.
      */
     suspend fun deleteCity(id: String): Unit = withContext(ioDispatcher) {
         directoryOfCity(id)?.deleteRecursively()

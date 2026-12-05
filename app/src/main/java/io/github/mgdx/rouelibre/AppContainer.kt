@@ -26,6 +26,7 @@ import io.github.mgdx.rouelibre.data.addresses.AddressNormalizers
 import io.github.mgdx.rouelibre.data.cities.ActiveCityMemo
 import io.github.mgdx.rouelibre.data.cities.CatalogueRefresh
 import io.github.mgdx.rouelibre.data.cities.CityCatalogueSource
+import io.github.mgdx.rouelibre.data.datasets.CityDeletion
 import io.github.mgdx.rouelibre.data.datasets.DatasetDownloader
 import io.github.mgdx.rouelibre.data.datasets.DatasetStore
 import io.github.mgdx.rouelibre.data.datasets.DatasetTransfer
@@ -39,8 +40,12 @@ import io.github.mgdx.rouelibre.data.network.roueLibreHttpClient
 import io.github.mgdx.rouelibre.data.routing.OfflineRouter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -133,10 +138,40 @@ class AppContainer(private val context: Context) {
      * @param id the network's identifier, or `null` to serve none.
      */
     suspend fun switchToCity(id: String?) {
-        if (preferences.activeCityId() == id) return
-        // Before the city changes, and waited for: a set arriving after it would
-        // be installed into the new city's directory.
-        datasetTransfer.abandon()
+        // The transfer stopped and waited for, and none started again before
+        // the new city is in service: a set arriving in between would be
+        // installed into the new city's directory.
+        datasetTransfer.switchCity(
+            isServed = { preferences.activeCityId() == id },
+            serve = { serve(id) },
+        )
+    }
+
+    /**
+     * Deletes all of city [id]'s data, its partial downloads with it, and
+     * takes it out of service if it was in — see [CityDeletion].
+     *
+     * Not cancellable by the screen that asks for it: it may wait for a
+     * transfer to stop, and must not be cut halfway by a rotation.
+     */
+    suspend fun deleteCity(id: String) {
+        withContext(NonCancellable) {
+            CityDeletion(
+                transfer = datasetTransfer,
+                isInService = { preferences.activeCityId() == it },
+                deleteData = { datasetStore.deleteCity(it) },
+                stopServing = { serve(null) },
+            ).delete(id)
+            // What the rider answered about this network goes with its data.
+            preferences.forgetBikesPastCapacity(id)
+        }
+        // What the screen does next — a message, its list — is the screen's,
+        // and does not run if it has gone.
+        currentCoroutineContext().ensureActive()
+    }
+
+    /** Puts city [id] into service; only ever with the transfer's lock held. */
+    private suspend fun serve(id: String?) {
         cityInService.switchTo(id)
         activeCityMemo.forget()
         stationRepository.forget()

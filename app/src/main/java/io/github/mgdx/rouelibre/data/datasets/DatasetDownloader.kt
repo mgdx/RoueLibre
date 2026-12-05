@@ -143,6 +143,9 @@ class DatasetDownloader(
      * validating, then replacing — an interrupted update must never leave the
      * application unusable.
      *
+     * Every other partial file in [workDirectory] — one that begins none of
+     * the files of [dataset] — is deleted before the first request.
+     *
      * @param dataset the set to fetch.
      * @param workDirectory where to drop the files received.
      * @param onProgress called as the transfer goes, on the calling thread.
@@ -154,6 +157,7 @@ class DatasetDownloader(
         onProgress: (DownloadProgress) -> Unit = {},
     ): Outcome<List<File>> = withContext(ioDispatcher) {
         workDirectory.mkdirs()
+        discardForeignPartials(dataset, workDirectory)
         val received = mutableListOf<File>()
         for (file in dataset.files) {
             coroutineContext.ensureActive()
@@ -165,6 +169,38 @@ class DatasetDownloader(
         Outcome.Success(received)
     }
 
+    /**
+     * Deletes the partial files in [workDirectory] that begin none of the
+     * files of [dataset].
+     *
+     * The working directory is one per kind of set, shared by every city:
+     * `tiles.mbtiles` and `addresses.sqlite` are the names of every city's
+     * files, and a routing tile such as `E0_N45.rd5` is shared by every city
+     * of its square. A partial named after the file alone was resumed for
+     * whichever city came next — the beginning of Paris's map completed with
+     * the end of Châtellerault's, refused by the digest at the end of the
+     * transfer. A partial is therefore named after the digest of the file it
+     * begins (see [partialNameOf]), and any other one is the leftover of
+     * another city's or another release's transfer, which nothing will ever
+     * resume.
+     */
+    private fun discardForeignPartials(dataset: ManifestDataset, workDirectory: File) {
+        val expected = dataset.files.mapTo(HashSet(), ::partialNameOf)
+        workDirectory.listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(PARTIAL_SUFFIX) && it.name !in expected }
+            .forEach { it.delete() }
+    }
+
+    /**
+     * The name of the partial file that begins [file], and only it.
+     *
+     * The digest alone, not the published name beside it: a name the manifest
+     * may make up to 255 bytes long would leave no room for 64 more characters,
+     * and the directory, one per kind, already says what the file is.
+     */
+    private fun partialNameOf(file: ManifestFile): String =
+        "${file.sha256.lowercase()}$PARTIAL_SUFFIX"
+
     private fun downloadFile(
         file: ManifestFile,
         workDirectory: File,
@@ -175,7 +211,10 @@ class DatasetDownloader(
             ?: return Outcome.Failure(
                 DataError.MalformedResponse("unusable file name: ${file.name}"),
             )
-        val partial = File(complete.path + PARTIAL_SUFFIX)
+        // Beside the complete file, so in the same directory: the name has
+        // already been checked to stay inside it, and the digest the partial
+        // is named after is hexadecimal.
+        val partial = File(complete.parentFile, partialNameOf(file))
         val alreadyReceived = if (partial.isFile) partial.length() else 0L
 
         // A partial file larger than what is announced is not a resumable one:
@@ -184,7 +223,27 @@ class DatasetDownloader(
             partial.delete()
         }
 
-        val outcome = fetchInto(file, partial, context, onProgress)
+        // A partial file already at the announced size has nothing left to
+        // ask for: the process died between its last byte and its renaming.
+        // Asked for `bytes=<size>-`, the host answers 416 and keeps answering
+        // it, so the file is judged by its digest here, without a request —
+        // put in place if it is the one announced, thrown away and fetched
+        // again from its first byte otherwise.
+        if (partial.isFile && alreadyReceived == file.sizeBytes) {
+            if (sha256Of(partial).equals(file.sha256, ignoreCase = true)) {
+                return putInPlace(file, partial, complete)
+            }
+            partial.delete()
+        }
+
+        var outcome = fetchInto(file, partial, context, onProgress)
+        if (alreadyReceived in 1 until file.sizeBytes && outcome.isRangeRefused()) {
+            // The host could not satisfy the resumption — the file it holds
+            // is no longer the one the partial began. [fetchInto] has already
+            // thrown the partial away; starting again from the first byte is
+            // what the next press would do, done now.
+            outcome = fetchInto(file, partial, context, onProgress)
+        }
         if (outcome is Outcome.Failure) return outcome
 
         // Unconditional: the reader refuses a manifest that announces a file
@@ -204,6 +263,11 @@ class DatasetDownloader(
             )
         }
 
+        return putInPlace(file, partial, complete)
+    }
+
+    /** Renames the verified [partial] into [complete]. */
+    private fun putInPlace(file: ManifestFile, partial: File, complete: File): Outcome<File> {
         complete.delete()
         if (!partial.renameTo(complete)) {
             return Outcome.Failure(
@@ -212,6 +276,9 @@ class DatasetDownloader(
         }
         return Outcome.Success(complete)
     }
+
+    private fun Outcome<Unit>.isRangeRefused(): Boolean =
+        this is Outcome.Failure && error == DataError.ServerRefused(HTTP_RANGE_NOT_SATISFIABLE)
 
     /**
      * Receives the file, resuming where a previous transfer stopped.
@@ -242,6 +309,13 @@ class DatasetDownloader(
             when {
                 response.code == HTTP_PARTIAL_CONTENT -> Unit
                 response.isSuccessful -> partial.delete()
+                response.code == HTTP_RANGE_NOT_SATISFIABLE -> {
+                    // What the partial file asks for is beyond what the host
+                    // holds. Kept, it would ask for the same range at every
+                    // press and be refused at every press, for good.
+                    partial.delete()
+                    return Outcome.Failure(DataError.ServerRefused(response.code))
+                }
                 else -> return Outcome.Failure(DataError.ServerRefused(response.code))
             }
             val resuming = response.code == HTTP_PARTIAL_CONTENT
@@ -436,6 +510,7 @@ class DatasetDownloader(
         const val PARTIAL_SUFFIX = ".partial"
         const val COPY_BUFFER_BYTES = 1 shl 16
         const val HTTP_PARTIAL_CONTENT = 206
+        const val HTTP_RANGE_NOT_SATISFIABLE = 416
 
         /** A `Content-Range` header, its first, last and total captured. */
         val CONTENT_RANGE = Regex("""bytes (\d+)-(\d+)/(\d+|\*)""")
