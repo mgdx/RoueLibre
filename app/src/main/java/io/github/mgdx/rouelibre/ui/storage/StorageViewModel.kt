@@ -311,12 +311,26 @@ fun DataManifest.refusalFor(supportedFormatVersion: Int, servedNetwork: String?)
  * deciding on that would check for a city whose sets are all there; the
  * decision is therefore taken on the first inventory the store hands over,
  * and never again — a rotation, a dialogue answered or a set deleted on the
- * screen does not ask a second time. A check already asked for by whoever
- * opened the screen spends it as well.
+ * screen does not ask a second time. A press made before the store has
+ * spoken spends it as well.
+ *
+ * **A screen opened to check** — from the welcome screen, the city choice,
+ * another city's offer accepted or a place another application sent (SPEC §7.8,
+ * §7.9, §15.1) — checks on that same first inventory, whatever is installed.
+ * The rule lives with the model, which the system keeps across a rotation and
+ * loses with the process: a rotation does not ask again, and a screen brought
+ * back after the process died, its city half installed, is a new opening — it
+ * reads the manifest again and offers the rest at once instead of a "Check for
+ * updates" that hides two sets still missing. A model destroyed without the
+ * process dying ("Don't keep activities") checks again on return as well, which
+ * costs one request on a screen the user has come back to, and nothing else.
  *
  * Kept out of the view model so that a test can hold the rule.
+ *
+ * @param openedToCheck the screen was opened to check (see
+ *   `StorageFragment.checkingForUpdates`).
  */
-class OpeningCheck {
+class OpeningCheck(private val openedToCheck: Boolean = false) {
 
     private var spent = false
 
@@ -328,7 +342,7 @@ class OpeningCheck {
     fun calledFor(installed: Map<DatasetKind, InstalledDataset>): Boolean {
         if (spent) return false
         spent = true
-        return installed.isEmpty()
+        return openedToCheck || installed.isEmpty()
     }
 
     /** A check has been asked for: opening the screen has nothing left to ask. */
@@ -344,8 +358,8 @@ class OpeningCheck {
  * **The check is never automatic in the background.** It happens on an explicit
  * action, from this screen: a periodic request would draw a usage profile of
  * the application, which constraint C3 rules out. Opening this screen for a city
- * with nothing installed is such an action, and checks at once — see
- * [OpeningCheck].
+ * with nothing installed, or a screen opened to check, is such an action, and
+ * checks at once — see [OpeningCheck].
  *
  * **Nothing goes out on a billed connection** while the setting asks otherwise
  * (SPEC §4.4, §7.6): a transfer is refused before its first byte, or stopped
@@ -368,6 +382,7 @@ class StorageViewModel(
     private val servedNetwork: suspend () -> String?,
     connectionCost: ConnectionCost,
     unmeteredOnly: Flow<Boolean>,
+    private val openedToCheck: Boolean = false,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(
@@ -385,7 +400,7 @@ class StorageViewModel(
     val messages: Flow<StorageMessage> = messageChannel.receiveAsFlow()
 
     /** Whether opening the screen still has a check to ask for. */
-    private val openingCheck = OpeningCheck()
+    private val openingCheck = OpeningCheck(openedToCheck)
 
     /** Whether a transfer that failed offline can now be offered again. */
     private val reconnection = ReconnectionWatch()
@@ -441,7 +456,12 @@ class StorageViewModel(
                             .takeIf { it > 0 },
                     ).withManifestApplied()
                 }
-                if (openingCheck.calledFor(installed)) readManifest(announceMissingCity = false)
+                if (openingCheck.calledFor(installed)) {
+                    // Opened to check, the screen answers as a press would; a
+                    // check of its own on an empty city says nothing more than
+                    // the screen does.
+                    readManifest(announceMissingCity = openedToCheck)
+                }
             }
         }
         // After the inventory: a failure the transfer met while nobody was
@@ -669,6 +689,7 @@ class StorageViewModel(
         private val servedNetwork: suspend () -> String?,
         private val connectionCost: ConnectionCost,
         private val unmeteredOnly: Flow<Boolean>,
+        private val openedToCheck: Boolean,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -684,6 +705,7 @@ class StorageViewModel(
                 servedNetwork,
                 connectionCost,
                 unmeteredOnly,
+                openedToCheck,
             ) as T
         }
     }

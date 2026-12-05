@@ -89,3 +89,46 @@ Expected: the application switches to Roquebike and the journey is computed
 — never "No station known". On a slow connection the computation gives up
 after fifteen seconds at most. Offline, the screen says at once that no
 station is known.
+
+## A link is not replayed from the recent applications (SPEC §7.8)
+
+**Set-up.** No Roue Libre task open: close every card of it in the recent
+applications (`adb shell am force-stop io.github.mgdx.rouelibre.debug` stops
+the process but may leave the card in place). Lille installed and in service,
+no welcome or what's-new screen pending.
+
+1. Send a link:
+
+   ```
+   adb shell am start -f 0x10000000 -a android.intent.action.VIEW -d "'geo:0,0?q=50.6372,3.0633(Gare)'" -n io.github.mgdx.rouelibre.debug/io.github.mgdx.rouelibre.ui.MainActivity
+   ```
+
+   The journey to "Gare" opens.
+2. Back (the map), Back (the application closes).
+3. Open the recent applications and touch Roue Libre's card.
+4. Close Roue Libre's card in the recent applications, then repeat steps
+   1–3 with an unreadable link:
+
+   ```
+   adb shell am start -f 0x10000000 -a android.intent.action.VIEW -d geo:999,999 -n io.github.mgdx.rouelibre.debug/io.github.mgdx.rouelibre.ui.MainActivity
+   ```
+
+   The application says the link cannot be read. No journey opens this
+   time, so at step 2 press Back until the application closes.
+
+Expected: the application opens on its first screen, as from its icon — no
+journey to "Gare", no sentence about an unreadable link. A link sent again
+afterwards still opens its journey.
+
+Variant, for the city proposal (SPEC §15.1): location allowed, the device
+standing in another served city, with a size announced in the catalogue, whose
+network is not in service (a mock position will do), and that proposal never
+declined before (a refusal is remembered, see
+`AppContainer.rememberCityProposal` and the KDoc of
+`MainActivity.proposeCityHere`). Start from the set-up — every card closed and
+the process stopped (`adb shell am force-stop
+io.github.mgdx.rouelibre.debug`), so that no earlier run has already made the
+proposal — then follow steps 1–3, pressing Back at step 2 until the
+application closes, without launching from the icon or pressing "locate me" in
+between: reopening from the recent applications puts that proposal as any
+launch from the icon does — the old link no longer holds it back.

@@ -62,6 +62,10 @@ class StorageFragment : Fragment() {
             servedNetwork = { container.activeCity()?.network?.id },
             connectionCost = container.connectionCost,
             unmeteredOnly = container.preferences.downloadOnUnmeteredOnly,
+            // From the arguments, which outlive the process: a screen opened
+            // to check checks again when it comes back after the process died
+            // (see `OpeningCheck`).
+            openedToCheck = arguments?.getBoolean(ARGUMENT_CHECK_ON_OPEN) == true,
         )
     }
 
@@ -165,16 +169,13 @@ class StorageFragment : Fragment() {
 
         views.checkUpdates.setOnClickListener { onUpdateButtonClicked() }
 
-        // Opened from the welcome screen, this one checks straight away: the
-        // user has just pressed the download button, and asking them to confirm
-        // it again here would be one more door. A city with nothing installed
-        // is checked on opening whatever the way in — the model decides that
-        // on the store's own reading (see `OpeningCheck`).
-        if (savedInstanceState == null && arguments?.getBoolean(ARGUMENT_CHECK_ON_OPEN) == true) {
-            viewModel.checkForUpdates()
-        }
-
         listenForAnswers()
+        // Opened to check — from the welcome screen, the city choice, a
+        // received place — this one checks straight away: the user has just
+        // pressed a download button, and asking them to confirm it again here
+        // would be one more door. A city with nothing installed is checked on
+        // opening whatever the way in. The model decides both, once per
+        // opening, on the store's own reading (see `OpeningCheck`).
         observeState()
         observeMessages()
     }
@@ -415,12 +416,12 @@ class StorageFragment : Fragment() {
         private const val DATASET_KIND = "dataset-kind"
 
         /**
-         * Opens the screen and checks the manifest immediately (SPEC §7.9).
-         *
-         * Reserved for the sequence coming from the welcome screen: elsewhere,
-         * the check stays triggered by a press — unless the city has nothing
-         * installed, in which case opening the screen checks on its own,
-         * whatever the way in (see `OpeningCheck`).
+         * Opens the screen and checks the manifest immediately (SPEC §7.8,
+         * §7.9, §15.1), once per opening: a rotation does not check again, a
+         * screen brought back after the death of the process does (see
+         * `OpeningCheck`). Opened any other way, the check stays a press —
+         * unless the city has nothing installed, in which case opening the
+         * screen checks on its own.
          *
          * @param fromWelcome the welcome sequence is opening it: once every set
          *   is installed, the screen hands over to the map on its own (see
