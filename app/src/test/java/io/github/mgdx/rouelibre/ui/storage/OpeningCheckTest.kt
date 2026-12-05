@@ -64,4 +64,40 @@ class OpeningCheckTest {
         rule.checkAsked()
         assertFalse(rule.calledFor(nothing))
     }
+
+    /**
+     * A screen opened for a place another application sent (SPEC §7.8), its
+     * city half installed — tiles there, graph and addresses missing. This is
+     * also what the screen sees when it comes back after the process died:
+     * the model is new, and the opening it starts reads the manifest again
+     * instead of leaving a "Check for updates" that hides two missing sets.
+     */
+    @Test
+    fun `a screen opened to check checks a city half installed`() {
+        assertTrue(OpeningCheck(openedToCheck = true).calledFor(tilesOnly))
+    }
+
+    /** Nothing installed and opened to check: one check, not two. */
+    @Test
+    fun `a screen opened to check an empty city checks once`() {
+        val rule = OpeningCheck(openedToCheck = true)
+        assertTrue(rule.calledFor(nothing))
+        assertFalse(rule.calledFor(nothing))
+    }
+
+    /** A rotation keeps the model: the inventory handed again asks nothing. */
+    @Test
+    fun `a screen opened to check does not check again on a rotation`() {
+        val rule = OpeningCheck(openedToCheck = true)
+        assertTrue(rule.calledFor(tilesOnly))
+        assertFalse(rule.calledFor(tilesOnly))
+    }
+
+    /** A press before the store has spoken has already done the opening's check. */
+    @Test
+    fun `a screen opened to check does not double a press`() {
+        val rule = OpeningCheck(openedToCheck = true)
+        rule.checkAsked()
+        assertFalse(rule.calledFor(tilesOnly))
+    }
 }
