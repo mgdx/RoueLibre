@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -217,8 +219,10 @@ class DatasetTransfer(
         // nothing to fetch can end within the launch itself, and must find
         // itself the last one started when it does.
         val transfer = scope.launch(start = CoroutineStart.LAZY) {
-            lock.withLock {
-                val transfer = coroutineContext.job
+            val transfer = coroutineContext.job
+            // Held in its own name, so that a change of city can tell this
+            // transfer holding the lock from anything else that does.
+            lock.withLock(owner = transfer) {
                 val billing = launch { stopWhenBilled(transfer) }
                 try {
                     for (kind in kinds) {
@@ -337,13 +341,24 @@ class DatasetTransfer(
      * @param isServed whether the city asked for is the one in service.
      * @param serve puts it into service; called with the lock held.
      */
-    suspend fun switchCity(isServed: suspend () -> Boolean, serve: suspend () -> Unit): Unit =
+    suspend fun switchCity(isServed: suspend () -> Boolean, serve: suspend () -> Unit) {
         withContext(NonCancellable) {
             // Served already, and nothing holds the lock but, perhaps, its own
-            // transfer, which choosing the same city again must not stop.
-            if (isServed() && (isUnderWay || !lock.isLocked)) return@withContext
+            // transfer under way, which choosing the same city again must not
+            // stop. A transfer merely pressed for does not count: what holds
+            // the lock then may be a deletion of this very city.
+            if (isServed() && (!lock.isLocked || runningTransferHoldsLock())) return@withContext
             abandonWhile { if (!isServed()) serve() }
         }
+        // Carried out whatever the caller became; what the caller does next —
+        // a screen to open on a fragment now gone — is not.
+        currentCoroutineContext().ensureActive()
+    }
+
+    private fun runningTransferHoldsLock(): Boolean {
+        val running = job ?: return false
+        return running.isActive && lock.holdsLock(running)
+    }
 
     /** Abandons whatever transfer there is — see [abandonWhile]. */
     suspend fun abandon() {

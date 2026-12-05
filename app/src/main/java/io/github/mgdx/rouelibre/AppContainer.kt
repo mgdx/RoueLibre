@@ -42,6 +42,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -152,15 +154,20 @@ class AppContainer(private val context: Context) {
      * Not cancellable by the screen that asks for it: it may wait for a
      * transfer to stop, and must not be cut halfway by a rotation.
      */
-    suspend fun deleteCity(id: String): Unit = withContext(NonCancellable) {
-        CityDeletion(
-            transfer = datasetTransfer,
-            isInService = { preferences.activeCityId() == it },
-            deleteData = { datasetStore.deleteCity(it) },
-            stopServing = { serve(null) },
-        ).delete(id)
-        // What the rider answered about this network goes with its data.
-        preferences.forgetBikesPastCapacity(id)
+    suspend fun deleteCity(id: String) {
+        withContext(NonCancellable) {
+            CityDeletion(
+                transfer = datasetTransfer,
+                isInService = { preferences.activeCityId() == it },
+                deleteData = { datasetStore.deleteCity(it) },
+                stopServing = { serve(null) },
+            ).delete(id)
+            // What the rider answered about this network goes with its data.
+            preferences.forgetBikesPastCapacity(id)
+        }
+        // What the screen does next — a message, its list — is the screen's,
+        // and does not run if it has gone.
+        currentCoroutineContext().ensureActive()
     }
 
     /** Puts city [id] into service; only ever with the transfer's lock held. */

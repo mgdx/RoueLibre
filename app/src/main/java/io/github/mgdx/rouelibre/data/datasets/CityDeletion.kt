@@ -1,6 +1,8 @@
 package io.github.mgdx.rouelibre.data.datasets
 
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -40,17 +42,22 @@ class CityDeletion(
      * halfway — the transfer abandoned and the city kept, or the city erased
      * and left in service with no data.
      */
-    suspend fun delete(id: String): Unit = withContext(NonCancellable) {
-        if (transfer.whileIdle(discardLeftovers = true) { deleteAndStopServing(id) }) {
-            return@withContext
+    suspend fun delete(id: String) {
+        withContext(NonCancellable) {
+            if (transfer.whileIdle(discardLeftovers = true) { deleteAndStopServing(id) }) {
+                return@withContext
+            }
+            if (isInService(id)) {
+                transfer.abandonWhile(discardLeftovers = true) { deleteAndStopServing(id) }
+            } else {
+                // The transfer under way installs into the city in service,
+                // which this one is not: its directory can go while it runs.
+                deleteData(id)
+            }
         }
-        if (isInService(id)) {
-            transfer.abandonWhile(discardLeftovers = true) { deleteAndStopServing(id) }
-        } else {
-            // The transfer under way installs into the city in service, which
-            // this one is not: its directory can go while the transfer runs.
-            deleteData(id)
-        }
+        // Carried out whatever the caller became; what the caller does next is
+        // not — a message on a screen now gone.
+        currentCoroutineContext().ensureActive()
     }
 
     private suspend fun deleteAndStopServing(id: String) {

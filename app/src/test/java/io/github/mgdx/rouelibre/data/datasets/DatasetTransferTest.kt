@@ -428,11 +428,14 @@ class DatasetTransferTest {
         val city = File(cacheRoot, "datasets/paris").apply { mkdirs() }
         val partial = partialIn(downloads)
         var inService: String? = "paris"
+        var screenWentOn = false
         pressDownload(slow)
         screen.launch {
             deletion(slow, { inService }, { inService = null }) {
                 File(cacheRoot, "datasets/$it").deleteRecursively()
             }.delete("paris")
+            // A message, on a screen now gone.
+            screenWentOn = true
         }
         advanceUntilIdle()
 
@@ -444,6 +447,7 @@ class DatasetTransferTest {
         assertFalse("the city stayed", city.exists())
         assertEquals("the city stayed in service", null, inService)
         assertFalse("the partial file stayed", partial.exists())
+        assertFalse("the screen gone went on after the deletion", screenWentOn)
     }
 
     @Test
@@ -507,9 +511,12 @@ class DatasetTransferTest {
     @Test
     fun `a screen left during a change of city does not cut it short`() = runTest(dispatcher) {
         var inService: String? = "paris"
+        var screenWentOn = false
         pressDownload(slow)
         screen.launch {
             slow.switchCity(isServed = { inService == "lille" }, serve = { inService = "lille" })
+            // A fragment transaction, on a fragment now gone.
+            screenWentOn = true
         }
         advanceUntilIdle()
 
@@ -519,7 +526,36 @@ class DatasetTransferTest {
 
         assertEquals("lille", inService)
         assertTrue(installed.isEmpty())
+        assertFalse("the screen gone went on after the change", screenWentOn)
     }
+
+    @Test
+    fun `the city chosen during its deletion and a new press is in service afterwards`() =
+        runTest(dispatcher) {
+            // A press on "Download" while the deletion waited made a transfer
+            // under way: choosing the city then returned at once, as if that
+            // transfer held the lock, and the deletion took the city out of
+            // service after it.
+            var inService: String? = "paris"
+            pressDownload(slow)
+            application.launch {
+                deletion(slow, { inService }, { inService = null }) {}.delete("paris")
+            }
+            advanceUntilIdle()
+            pressDownload(slow)
+
+            screen.launch {
+                slow.switchCity(
+                    isServed = { inService == "paris" },
+                    serve = { inService = "paris" },
+                )
+            }
+            advanceUntilIdle()
+            unwinding.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals("paris", inService)
+        }
 
     @Test
     fun `deleting another city leaves the transfer and its partial file alone`() =
