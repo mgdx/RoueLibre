@@ -317,9 +317,10 @@ private const val HEX_DIGITS = "0123456789abcdefABCDEF"
  * is read: neither its numbers nor its query are a place given in WGS 84. That
  * case alone: any other URI that cannot be read stays in the text, which is
  * read around it as above. What the text says beside the URI taken out is still
- * read too; a text holding nothing else is handed on as a search, the links'
- * queries left out, which finds nothing and says so, with the text in the
- * search field (SPEC §7.8).
+ * read too. Where taking them out leaves neither a letter nor a digit — a text
+ * holding nothing else, or nothing but punctuation besides — the text is handed
+ * on as a search, the links' queries left out, which is expected to find
+ * nothing and say so, with the text in the search field (SPEC §7.8).
  *
  * Nothing here decides whether the text holds an address, nor cuts the sentence
  * down to one: the index alone knows the streets, and it is asked the question
@@ -336,18 +337,20 @@ public fun findPlaceInText(text: String): PlaceRequest? {
 
     // A URI pasted into the text is still a URI: recognising it avoids looking
     // up "geo:50.6371,3.0630" in the address index.
-    val found = URI_IN_TEXT.findAll(trimmed).map { it.value }.toList()
-    found.forEach { raw -> parsePlaceUri(withoutClosingPunctuation(raw))?.let { return it } }
+    val found = URI_IN_TEXT.findAll(trimmed).toList()
+    found.forEach { match ->
+        parsePlaceUri(withoutClosingPunctuation(match.value))?.let { return it }
+    }
 
     // A link refused for its reference system is set aside whole, as it was
     // found, punctuation included: its numbers, read again as a bare pair,
     // would be taken for WGS 84 when the link said otherwise (SPEC §7.8).
     // Spaces left doubled are made single again; line breaks are kept.
-    val foreign = found.filter { isGeoUnderForeignSystem(withoutClosingPunctuation(it)) }
+    val foreign = found.filter { isGeoUnderForeignSystem(withoutClosingPunctuation(it.value)) }
     val rest = if (foreign.isEmpty()) {
         trimmed
     } else {
-        foreign.fold(trimmed) { remaining, raw -> remaining.replace(raw, "") }
+        trimmed.replacing(foreign) { "" }
             .replace(DOUBLED_SPACES, " ")
             .trim()
     }
@@ -357,9 +360,7 @@ public fun findPlaceInText(text: String): PlaceRequest? {
     // are not offered either. Punctuation left behind, the "(" of
     // "(geo:…)", is nothing left.
     if (rest.none { it.isLetterOrDigit() }) {
-        return PlaceRequest.Search(
-            foreign.fold(trimmed) { text, raw -> text.replace(raw, raw.substringBefore('?')) },
-        )
+        return PlaceRequest.Search(trimmed.replacing(foreign) { it.substringBefore('?') })
     }
 
     COORDINATES_IN_TEXT.find(rest)?.let { match ->
@@ -375,6 +376,21 @@ public fun findPlaceInText(text: String): PlaceRequest? {
     }
 
     return PlaceRequest.Search(rest)
+}
+
+/**
+ * This text with each of [matches] replaced by what [replacement] makes of it.
+ *
+ * Each is replaced where it was found, from the last to the first so that the
+ * positions still hold: replacing by value would also hit a longer link that
+ * begins the same way.
+ */
+private fun String.replacing(matches: List<MatchResult>, replacement: (String) -> String): String {
+    val text = StringBuilder(this)
+    matches.sortedByDescending { it.range.first }.forEach { match ->
+        text.replace(match.range.first, match.range.last + 1, replacement(match.value))
+    }
+    return text.toString()
 }
 
 /** A `geo:` or `google.navigation:` URI sitting in the middle of a text. */
@@ -407,10 +423,18 @@ private fun withoutClosingPunctuation(uri: String): String {
 }
 
 /** What a sentence closes a URI with, brackets apart. */
-private const val CLOSING_PUNCTUATION = ".,;:!?»\"'”’›"
+private const val CLOSING_PUNCTUATION = ".,;:!?\"'’"
 
-/** Each closing bracket, with the opening one it closes. */
-private val BRACKETS = mapOf(')' to '(', ']' to '[', '}' to '{', '>' to '<')
+/** Each closing bracket or quotation mark, with the opening one it closes. */
+private val BRACKETS = mapOf(
+    ')' to '(',
+    ']' to '[',
+    '}' to '{',
+    '>' to '<',
+    '»' to '«',
+    '”' to '“',
+    '›' to '‹',
+)
 
 /** A run of spaces or tabs, line breaks left out. */
 private val DOUBLED_SPACES = Regex("""[ \t]{2,}""")

@@ -371,6 +371,28 @@ class PlaceRequestTest {
     }
 
     @Test
+    fun `a quotation mark the link opened itself is kept`() {
+        assertEquals(PlaceRequest.Search("«Gare»"), findPlaceInText("geo:0,0?q=«Gare»"))
+        assertEquals(PlaceRequest.Search("“Gare”"), findPlaceInText("geo:0,0?q=“Gare”."))
+        assertEquals(PlaceRequest.Search("‹Gare›"), findPlaceInText("geo:0,0?q=‹Gare›"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("«geo:50.6371,3.0630»"))
+    }
+
+    @Test
+    fun `a link is taken out where it was found, not wherever it recurs`() {
+        // The first link begins the second: taken out by value, it cut the
+        // second one short and left its last letter behind.
+        assertEquals(
+            PlaceRequest.Search("geo:1.5,2.5;crs=a geo:1.5,2.5;crs=ab"),
+            findPlaceInText("geo:1.5,2.5;crs=a geo:1.5,2.5;crs=ab"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Voir et rue Nationale"),
+            findPlaceInText("Voir geo:1.5,2.5;crs=a et geo:1.5,2.5;crs=ab rue Nationale"),
+        )
+    }
+
+    @Test
     fun `an unreadable link other than a foreign system stays in the text`() {
         // Only a link refused for its reference system is taken out; any
         // other is read around as it always was.
