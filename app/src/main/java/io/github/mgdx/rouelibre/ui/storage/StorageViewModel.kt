@@ -311,8 +311,8 @@ fun DataManifest.refusalFor(supportedFormatVersion: Int, servedNetwork: String?)
  * deciding on that would check for a city whose sets are all there; the
  * decision is therefore taken on the first inventory the store hands over,
  * and never again — a rotation, a dialogue answered or a set deleted on the
- * screen does not ask a second time. A check already asked for by whoever
- * opened the screen spends it as well.
+ * screen does not ask a second time. A press made before the store has
+ * spoken spends it as well.
  *
  * **A screen opened to check** — from the welcome screen, the city choice or
  * for a place another application sent (SPEC §7.8, §7.9) — checks on that
@@ -358,8 +358,8 @@ class OpeningCheck(private val openedToCheck: Boolean = false) {
  * **The check is never automatic in the background.** It happens on an explicit
  * action, from this screen: a periodic request would draw a usage profile of
  * the application, which constraint C3 rules out. Opening this screen for a city
- * with nothing installed is such an action, and checks at once — see
- * [OpeningCheck].
+ * with nothing installed, or a screen opened to check, is such an action, and
+ * checks at once — see [OpeningCheck].
  *
  * **Nothing goes out on a billed connection** while the setting asks otherwise
  * (SPEC §4.4, §7.6): a transfer is refused before its first byte, or stopped
