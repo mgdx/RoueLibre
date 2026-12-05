@@ -142,6 +142,9 @@ class DatasetTransfer(
 
     private var job: Job? = null
 
+    /** Counts the transfers started, so that a superseded one knows it is. */
+    private var generations = 0
+
     /**
      * Whether a transfer may run right now.
      *
@@ -179,25 +182,54 @@ class DatasetTransfer(
      */
     fun start(manifest: DataManifest, kinds: List<DatasetKind>) {
         if (job?.isActive == true) return
+        // A transfer being cancelled is no longer active, yet it may still be
+        // writing: a read blocks until its buffer arrives. Started beside it,
+        // the new transfer would write into the same partial file at the same
+        // time, so it waits for the old one to be gone.
+        val previous = job
+        val generation = ++generations
         mutableState.value = TransferState(isRunning = true, manifest = manifest)
         job = scope.launch {
             val transfer = coroutineContext.job
-            val billing = launch { stopWhenBilled(transfer) }
+            var billing: Job? = null
             try {
+                previous?.join()
+                billing = launch { stopWhenBilled(transfer) }
                 for (kind in kinds) {
                     val dataset = manifest.datasetFor(kind) ?: continue
                     if (!transferOne(dataset)) return@launch
                 }
             } finally {
-                billing.cancel()
-                // Also on the way out of a cancellation, which is how a
-                // connection that starts billing ends a transfer: the exemption
-                // is spent with the transfer that carried it, so the next one
-                // asks again.
-                gate.transferEnded()
-                mutableState.update { it.copy(isRunning = false, progress = null) }
+                billing?.cancel()
+                // A transfer another one has superseded leaves the state and
+                // the exemption to it: "Download anyway" pressed while the old
+                // one was still winding down is the new one's.
+                if (generation == generations) {
+                    // Also on the way out of a cancellation, which is how a
+                    // connection that starts billing ends a transfer: the
+                    // exemption is spent with the transfer that carried it, so
+                    // the next one asks again.
+                    gate.transferEnded()
+                    mutableState.update { it.copy(isRunning = false, progress = null) }
+                }
             }
         }
+    }
+
+    /**
+     * Deletes every partial file the transfers have left, unless a transfer is
+     * running or winding down.
+     *
+     * Called when a city is deleted (SPEC §11.9): somebody reclaiming space
+     * expects the hundred megabytes of a map given up halfway to go with it,
+     * and the working directory, one per kind, does not say which city a
+     * partial file belongs to. Decided and done on the scope's thread, the one
+     * [start] runs on, so no transfer can begin between the two.
+     */
+    suspend fun discardLeftovers() {
+        scope.launch {
+            if (job?.isCompleted != false) workDirectory.deleteRecursively()
+        }.join()
     }
 
     /** Fetches and installs one set, and answers whether to go on to the next. */

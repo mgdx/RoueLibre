@@ -143,6 +143,9 @@ class DatasetDownloader(
      * validating, then replacing — an interrupted update must never leave the
      * application unusable.
      *
+     * Every other partial file in [workDirectory] — one that begins none of
+     * the files of [dataset] — is deleted before the first request.
+     *
      * @param dataset the set to fetch.
      * @param workDirectory where to drop the files received.
      * @param onProgress called as the transfer goes, on the calling thread.
@@ -188,9 +191,15 @@ class DatasetDownloader(
             .forEach { it.delete() }
     }
 
-    /** The name of the partial file that begins [file], and only it. */
+    /**
+     * The name of the partial file that begins [file], and only it.
+     *
+     * The digest alone, not the published name beside it: a name the manifest
+     * may make up to 255 bytes long would leave no room for 64 more characters,
+     * and the directory, one per kind, already says what the file is.
+     */
     private fun partialNameOf(file: ManifestFile): String =
-        "${file.name}.${file.sha256.lowercase()}$PARTIAL_SUFFIX"
+        "${file.sha256.lowercase()}$PARTIAL_SUFFIX"
 
     private fun downloadFile(
         file: ManifestFile,
@@ -203,7 +212,8 @@ class DatasetDownloader(
                 DataError.MalformedResponse("unusable file name: ${file.name}"),
             )
         // Beside the complete file, so in the same directory: the name has
-        // already been checked to stay inside it, and the digest is hexadecimal.
+        // already been checked to stay inside it, and the digest the partial
+        // is named after is hexadecimal.
         val partial = File(complete.parentFile, partialNameOf(file))
         val alreadyReceived = if (partial.isFile) partial.length() else 0L
 

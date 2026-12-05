@@ -41,8 +41,14 @@ import java.time.Instant
  * @property context access to the application's private storage.
  * @property ioDispatcher the execution context for the copies, which carry
  *   several tens of megabytes.
+ * @property discardDownloads deletes what the downloads left unfinished — see
+ *   [DatasetTransfer.discardLeftovers].
  */
-class DatasetStore(private val context: Context, private val ioDispatcher: CoroutineDispatcher) {
+class DatasetStore(
+    private val context: Context,
+    private val ioDispatcher: CoroutineDispatcher,
+    private val discardDownloads: suspend () -> Unit = {},
+) {
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -141,10 +147,16 @@ class DatasetStore(private val context: Context, private val ioDispatcher: Corou
      *
      * Including that of the city in service: somebody who moves house must be
      * able to reclaim the space without having to pick another city first.
+     * The partial files the downloads left go with it, unless a transfer is
+     * running: nothing says which city they began for, and a map given up
+     * halfway weighs as much as the space being reclaimed.
      */
-    suspend fun deleteCity(id: String): Unit = withContext(ioDispatcher) {
-        directoryOfCity(id)?.deleteRecursively()
-        if (id == cityId) mutableInstalled.value = emptyMap()
+    suspend fun deleteCity(id: String) {
+        withContext(ioDispatcher) {
+            directoryOfCity(id)?.deleteRecursively()
+            if (id == cityId) mutableInstalled.value = emptyMap()
+        }
+        discardDownloads()
     }
 
     /**

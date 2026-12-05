@@ -12,6 +12,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,11 +21,13 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.nio.file.Files
 import java.time.Instant
 
 /**
@@ -171,6 +174,107 @@ class DatasetTransferTest {
         assertTrue(installed.isEmpty())
         assertEquals(TransferState(), transfer.state.value)
     }
+
+    @Test
+    fun `a transfer started while the last one winds down waits for it`() = runTest(dispatcher) {
+        // A blocking read only sees the cancellation at its next buffer: the
+        // transfer stopped for billing is no longer active, yet still writing.
+        // "Download anyway" pressed in that window used to start a second
+        // transfer on the same partial file, and the first one's ending then
+        // spent the exemption just granted.
+        val unwinding = CompletableDeferred<Unit>()
+        var writing = 0
+        var mostAtOnce = 0
+        val slow = transferWith { dataset ->
+            requested += dataset.kind
+            writing++
+            mostAtOnce = maxOf(mostAtOnce, writing)
+            try {
+                bytesArrive.await()
+                Outcome.Success(listOf(File(dataset.kind.id)))
+            } finally {
+                withContext(NonCancellable) { unwinding.await() }
+                writing--
+            }
+        }
+        screen.launch { slow.start(manifest, DatasetKind.entries) }
+        advanceUntilIdle()
+        connection.meteredNow.value = true
+        advanceUntilIdle()
+
+        slow.exemptOneTransfer()
+        screen.launch { slow.start(manifest, DatasetKind.entries) }
+        advanceUntilIdle()
+        assertEquals("started beside the one winding down", listOf(DatasetKind.Tiles), requested)
+        assertTrue(slow.state.value.isRunning)
+
+        unwinding.complete(Unit)
+        bytesArrive.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, mostAtOnce)
+        assertEquals(DatasetKind.entries, installed)
+        assertFalse(slow.state.value.isRunning)
+    }
+
+    @Test
+    fun `the leftovers of the downloads are discarded when nothing is running`() =
+        runTest(dispatcher) {
+            val directory = Files.createTempDirectory("downloads").toFile()
+            try {
+                val leftover = File(directory, "tiles/${"a".repeat(64)}.partial")
+                leftover.parentFile?.mkdirs()
+                leftover.writeBytes(ByteArray(10))
+                val idle = transferWith(directory) { Outcome.Success(emptyList()) }
+
+                idle.discardLeftovers()
+
+                assertFalse("the leftover is still there", leftover.exists())
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `the partial file of a running transfer is not discarded`() = runTest(dispatcher) {
+        val directory = Files.createTempDirectory("downloads").toFile()
+        try {
+            val partial = File(directory, "tiles/${"a".repeat(64)}.partial")
+            partial.parentFile?.mkdirs()
+            partial.writeBytes(ByteArray(10))
+            val running = transferWith(directory) {
+                bytesArrive.await()
+                Outcome.Success(emptyList())
+            }
+            screen.launch { running.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+
+            running.discardLeftovers()
+
+            assertTrue("the transfer's partial file was deleted", partial.exists())
+            bytesArrive.complete(Unit)
+            advanceUntilIdle()
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    private fun transferWith(
+        directory: File = File("downloads"),
+        download: suspend (ManifestDataset) -> Outcome<List<File>>,
+    ) = DatasetTransfer(
+        scope = application,
+        download = { dataset, _, _ -> download(dataset) },
+        install = { kind, _, fingerprint ->
+            installed += kind
+            DatasetImportResult.Installed(
+                InstalledDataset(kind, 1L, fingerprint, Instant.EPOCH, null),
+            )
+        },
+        workDirectory = directory,
+        connectionCost = connection,
+        unmeteredOnly = unmeteredOnly,
+    )
 
     private class FakeConnectionCost : ConnectionCost {
         val meteredNow = MutableStateFlow(false)

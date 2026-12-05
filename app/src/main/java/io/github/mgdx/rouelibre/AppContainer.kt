@@ -320,7 +320,13 @@ class AppContainer(private val context: Context) {
      * will all read from it the file they depend on.
      */
     val datasetStore: DatasetStore by lazy {
-        DatasetStore(context, Dispatchers.IO)
+        DatasetStore(
+            context,
+            Dispatchers.IO,
+            // Read when a city is deleted, never at construction: the transfer
+            // itself installs into this store.
+            discardDownloads = { datasetTransfer.discardLeftovers() },
+        )
     }
 
     /**

@@ -274,6 +274,66 @@ class DatasetDownloaderTest {
     }
 
     @Test
+    fun `the partial file of a set's second file survives the download of its first`() = runTest {
+        // A routing graph is several tiles: the partial of the one the
+        // transfer stopped on is the set's own, and must not be taken for a
+        // leftover while the tiles before it come down.
+        val second = ByteArray(150_000) { (it % 13).toByte() }
+        partialOf(sha256Of(second)).writeBytes(second.copyOfRange(0, 100_000))
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
+        server.enqueue(partialResponse(second, from = 100_000))
+        val dataset = ManifestDataset(
+            kind = DatasetKind.Routing,
+            description = "Graphe",
+            files = listOf(fileOf("E0_N45.rd5", content), fileOf("E5_N45.rd5", second)),
+        )
+
+        val outcome = downloader.download(dataset, workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        val received = files.map { sha256Of(it.readBytes()) }
+        assertEquals(listOf(sha256Of(content), sha256Of(second)), received)
+        assertEquals(null, server.takeRequest().headers["Range"])
+        assertEquals("bytes=100000-", server.takeRequest().headers["Range"])
+    }
+
+    @Test
+    fun `a digest written in capitals resumes the same partial file`() = runTest {
+        partialOf(sha256Of(content)).writeBytes(content.copyOfRange(0, 120_000))
+        server.enqueue(partialResponse(content, from = 120_000))
+
+        val outcome = downloader.download(
+            datasetOf(sha256 = sha256Of(content).uppercase()),
+            workDirectory,
+        )
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(content.size.toLong(), files.first().length())
+        assertEquals("bytes=120000-", server.takeRequest().headers["Range"])
+    }
+
+    @Test
+    fun `a file whose published name is as long as allowed still comes down`() = runTest {
+        // The partial file used to carry the published name, which leaves no
+        // room for anything after a name of 255 bytes.
+        val name = "a".repeat(250) + ".rd5"
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(content)).build())
+        val dataset = ManifestDataset(
+            kind = DatasetKind.Routing,
+            description = "Graphe",
+            files = listOf(fileOf(name, content)),
+        )
+
+        val outcome = downloader.download(dataset, workDirectory)
+
+        val files = (outcome as? Outcome.Success)?.value
+            ?: throw AssertionError("failure: $outcome")
+        assertEquals(name, files.single().name)
+    }
+
+    @Test
     fun `a body longer than announced is cut at the announced size and refused`() = runTest {
         // A compromised host need not stop sending: the digest is compared only
         // once the stream ends, so without a bound it could fill the device
@@ -513,7 +573,21 @@ class DatasetDownloaderTest {
     )
 
     /** Where the transfer of the file whose digest is [sha256] keeps its partial file. */
-    private fun partialOf(sha256: String) = File(workDirectory, "$FILE_NAME.$sha256.partial")
+    private fun partialOf(sha256: String) = File(workDirectory, "${sha256.lowercase()}.partial")
+
+    private fun fileOf(name: String, bytes: ByteArray, sha256: String = sha256Of(bytes)) =
+        ManifestFile(
+            name = name,
+            url = server.url("/$name").toString(),
+            sizeBytes = bytes.size.toLong(),
+            sha256 = sha256,
+        )
+
+    private fun partialResponse(bytes: ByteArray, from: Int) = MockResponse.Builder()
+        .code(206)
+        .addHeader("Content-Range", "bytes $from-${bytes.size - 1}/${bytes.size}")
+        .body(okio.Buffer().write(bytes.copyOfRange(from, bytes.size)))
+        .build()
 
     private fun partialFiles() =
         workDirectory.listFiles().orEmpty().filter { it.name.endsWith(".partial") }
