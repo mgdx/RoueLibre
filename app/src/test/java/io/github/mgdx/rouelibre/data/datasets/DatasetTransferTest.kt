@@ -9,6 +9,7 @@ import io.github.mgdx.rouelibre.core.data.ManifestDataset
 import io.github.mgdx.rouelibre.core.data.ManifestFile
 import io.github.mgdx.rouelibre.data.network.ConnectionCost
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -22,6 +23,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -64,6 +66,14 @@ class DatasetTransferTest {
     /** Holds every download until the test lets the bytes arrive. */
     private val bytesArrive = CompletableDeferred<Unit>()
 
+    /** Stands for the cache directory: nothing here touches the module's own. */
+    private val cacheRoot: File = Files.createTempDirectory("cache").toFile()
+
+    @After
+    fun deleteCache() {
+        cacheRoot.deleteRecursively()
+    }
+
     private val transfer = DatasetTransfer(
         scope = application,
         download = { dataset, _, onProgress ->
@@ -78,9 +88,10 @@ class DatasetTransferTest {
                 InstalledDataset(kind, 1L, fingerprint, Instant.EPOCH, null),
             )
         },
-        workDirectory = File("downloads"),
+        workDirectory = File(cacheRoot, "downloads"),
         connectionCost = connection,
         unmeteredOnly = unmeteredOnly,
+        ioDispatcher = dispatcher,
     )
 
     /** The press on "Download 7.6 MB", made from the screen. */
@@ -340,6 +351,67 @@ class DatasetTransferTest {
         }
     }
 
+    @Test
+    fun `a transfer started while a change of city waits does not outlive it`() =
+        runTest(dispatcher) {
+            // abandon() joins a transfer that waits for one still writing; a
+            // press on "Download" in that window started another, which the
+            // change of city then forgot, left to install into the new city.
+            val unwinding = CompletableDeferred<Unit>()
+            val slow = transferWith { dataset ->
+                try {
+                    bytesArrive.await()
+                    Outcome.Success(listOf(File(dataset.kind.id)))
+                } finally {
+                    withContext(NonCancellable) { unwinding.await() }
+                }
+            }
+            screen.launch { slow.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+            connection.meteredNow.value = true
+            advanceUntilIdle()
+            slow.exemptOneTransfer()
+            screen.launch { slow.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+
+            val abandoned = application.launch { slow.abandon() }
+            advanceUntilIdle()
+            screen.launch { slow.start(manifest, DatasetKind.entries) }
+            advanceUntilIdle()
+            unwinding.complete(Unit)
+            advanceUntilIdle()
+            bytesArrive.complete(Unit)
+            advanceUntilIdle()
+
+            assertTrue(abandoned.isCompleted)
+            assertTrue("a transfer survived the change of city", installed.isEmpty())
+            assertEquals(TransferState(), slow.state.value)
+        }
+
+    @Test
+    fun `the leftovers are deleted on the IO dispatcher, not on the transfer's`() =
+        runTest(dispatcher) {
+            val io = StandardTestDispatcher()
+            val directory = File(cacheRoot, "downloads")
+            val leftover = partialIn(directory)
+            val idle = transferWith(directory, io) { Outcome.Success(emptyList()) }
+
+            val discarding = application.launch { idle.discardLeftovers() }
+            advanceUntilIdle()
+
+            assertFalse("not moved aside", directory.exists())
+            val asideBeforeIo = cacheRoot.list().orEmpty().toList()
+            assertTrue("deleted before the IO dispatcher ran", asideBeforeIo.isNotEmpty())
+            assertFalse(discarding.isCompleted)
+
+            io.scheduler.advanceUntilIdle()
+            advanceUntilIdle()
+
+            assertFalse("the leftover is still there", leftover.exists())
+            assertEquals(emptyList<String>(), cacheRoot.list().orEmpty().toList())
+            assertTrue(discarding.isCompleted)
+        }
+
     /** A partial file in the tiles' working directory under [directory]. */
     private fun partialIn(directory: File): File {
         val partial = File(directory, "tiles/${"a".repeat(64)}.partial")
@@ -349,7 +421,8 @@ class DatasetTransferTest {
     }
 
     private fun transferWith(
-        directory: File = File("downloads"),
+        directory: File = File(cacheRoot, "downloads"),
+        io: CoroutineDispatcher = dispatcher,
         download: suspend (ManifestDataset) -> Outcome<List<File>>,
     ) = DatasetTransfer(
         scope = application,
@@ -363,7 +436,7 @@ class DatasetTransferTest {
         workDirectory = directory,
         connectionCost = connection,
         unmeteredOnly = unmeteredOnly,
-        ioDispatcher = dispatcher,
+        ioDispatcher = io,
     )
 
     private class FakeConnectionCost : ConnectionCost {

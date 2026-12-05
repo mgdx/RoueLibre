@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -207,9 +208,9 @@ class DatasetTransfer(
                 }
             } finally {
                 billing?.cancel()
-                // Cancelled while it waited — a change of city, or a third
-                // press — it still does not end before its predecessor: whoever
-                // joins this transfer must find nothing of either still writing.
+                // Cancelled while it waited — by a change of city — it still
+                // does not end before its predecessor: whoever joins this
+                // transfer must find nothing of either still writing.
                 withContext(NonCancellable) { previous?.join() }
                 // A transfer another one has superseded leaves the state and
                 // the exemption to it: "Download anyway" pressed while the old
@@ -242,15 +243,20 @@ class DatasetTransfer(
      * process killed during an earlier one left aside.
      */
     suspend fun discardLeftovers() {
-        scope.launch {
-            if (job?.isCompleted == false) return@launch
+        val notMoved = scope.async {
+            if (job?.isCompleted == false) return@async false
             val aside = File(
                 discardedRoot,
                 "${workDirectory.name}$DISCARDED_INFIX${System.nanoTime()}",
             )
-            workDirectory.renameTo(aside)
-        }.join()
-        withContext(ioDispatcher) { deleteDiscarded() }
+            // A directory that is not there has nothing to move; one that
+            // would not move is deleted where it stands, off this thread.
+            !workDirectory.renameTo(aside) && workDirectory.exists()
+        }.await()
+        withContext(ioDispatcher) {
+            if (notMoved) workDirectory.deleteRecursively()
+            deleteDiscarded()
+        }
     }
 
     /** Where [workDirectory] is moved aside before being deleted: beside it. */
@@ -323,8 +329,17 @@ class DatasetTransfer(
      * arrived stays in the working directory, as after any interruption.
      */
     suspend fun abandon() {
-        job?.cancelAndJoin()
-        job = null
+        // A press on "Download" while this waits starts another transfer,
+        // which the new city's directory would then receive: it is abandoned
+        // too, until the transfer joined is still the last one started.
+        while (true) {
+            val running = job ?: break
+            running.cancelAndJoin()
+            if (job === running) {
+                job = null
+                break
+            }
+        }
         mutableState.value = TransferState()
     }
 
