@@ -225,6 +225,12 @@ class MainActivity : AppCompatActivity() {
         // what keeps the intro's green bars from becoming the application's.
         setTheme(R.style.Theme_RoueLibre)
         super.onCreate(savedInstanceState)
+        // Reopened from the recent applications, the task hands back the link
+        // it was born of: the application opens as from its icon instead, and
+        // everything reading `intent` from here on sees no link at all (see
+        // isReceivedNow). Done at every creation, a recreation being handed
+        // the system's intent again rather than the one set here.
+        if (!isReceivedNow(intent.flags)) setIntent(launcherIntent())
         handOverSplashWithoutFading()
         layOutEdgeToEdge()
 
@@ -587,6 +593,10 @@ class MainActivity : AppCompatActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // The recent applications bring a living task to the front without
+        // a new intent; should one ever come from there all the same, it is
+        // an old link, and nothing the user is reading is dropped for it.
+        if (!isReceivedNow(intent.flags)) return
         setIntent(intent)
         val incoming = intent.toIncomingRequest()
         if (incoming is IncomingRequest.Place) {

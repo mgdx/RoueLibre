@@ -89,3 +89,22 @@ Expected: the application switches to Roquebike and the journey is computed
 — never "No station known". On a slow connection the computation gives up
 after fifteen seconds at most. Offline, the screen says at once that no
 station is known.
+
+## A link is not replayed from the recent applications (SPEC §7.8)
+
+**Set-up.** No Roue Libre task open: close every card of it in the recent
+applications. Lille installed and in service.
+
+1. Send a link: `adb shell am start -f 0x10000000 -a android.intent.action.VIEW
+   -d 'geo:0,0?q=50.6372,3.0633(Gare)' -n
+   io.github.mgdx.rouelibre.debug/io.github.mgdx.rouelibre.ui.MainActivity`.
+   The journey to "Gare" opens.
+2. Back (the map), Back (the application closes).
+3. Open the recent applications and touch Roue Libre's card.
+4. Do it again with `geo:999,999`, which the application answers by saying
+   the link cannot be read.
+
+Expected: the application opens on its first screen, as from its icon — no
+journey to "Gare", no sentence about an unreadable link, and the proposal of
+a city where one stands (SPEC §15.1) is made as at any launch. A link sent
+again afterwards still opens its journey.
