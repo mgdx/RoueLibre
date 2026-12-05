@@ -101,8 +101,10 @@ applications. Lille installed and in service.
    The journey to "Gare" opens.
 2. Back (the map), Back (the application closes).
 3. Open the recent applications and touch Roue Libre's card.
-4. Repeat steps 1–3 with `geo:999,999`, which the application answers by
-   saying the link cannot be read.
+4. Close Roue Libre's card in the recent applications, then repeat steps
+   1–3, sending `geo:999,999` in place of the `-d` argument; the application
+   answers by saying the link cannot be read. No journey opens this time, so
+   at step 2 press Back until the application closes.
 
 Expected: the application opens on its first screen, as from its icon — no
 journey to "Gare", no sentence about an unreadable link. A link sent again
@@ -110,5 +112,8 @@ afterwards still opens its journey.
 
 Variant, for the city proposal (SPEC §15.1): with the device standing in
 another served city whose network is not in service (a mock position will do),
+and that proposal never declined before (a refusal is remembered, see
+`AppContainer.rememberCityProposal` and the KDoc of
+`MainActivity.proposeCityHere`), the task opened by a link as in steps 1–3:
 reopening from the recent applications puts that proposal as any launch from
 the icon does — the old link no longer holds it back.
