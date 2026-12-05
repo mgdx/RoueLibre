@@ -9,7 +9,8 @@ import org.junit.Test
  *
  * The flags are the ones the system log showed on the Fairphone 3: an
  * application sending a `geo:` link starts this one with `0x10000000`, and the
- * recent applications start it again with `0x10100000`.
+ * recent applications start it again with `0x10100000`. What the activity does
+ * with the answer is exercised on a device, by `ReopenedFromRecentsTest`.
  */
 class IntentFreshnessTest {
 
@@ -24,15 +25,6 @@ class IntentFreshnessTest {
     fun `the same link brought back from the recent applications is not`() {
         assertFalse(isReceivedNow(NEW_TASK or LAUNCHED_FROM_HISTORY))
         assertFalse(isReceivedNow(LAUNCHED_FROM_HISTORY))
-    }
-
-    @Test
-    fun `a recreation cutting the opening short still replays the link it received`() {
-        // Issue #16: the rebuilt activity is given back the intent its
-        // predecessor received, with the same flags, and must still read it.
-        val received = NEW_TASK
-        val replayed = received
-        assertTrue(isReceivedNow(replayed))
     }
 
     private companion object {
