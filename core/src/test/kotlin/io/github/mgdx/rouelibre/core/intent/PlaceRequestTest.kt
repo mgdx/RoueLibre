@@ -239,6 +239,206 @@ class PlaceRequestTest {
     }
 
     @Test
+    fun `spaces around a reference system do not hide it`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs =epsg2154"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630; crs=epsg2154"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs = wgs84"))
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs=wgs84 ;u=35"))
+    }
+
+    @Test
+    fun `a reference system is read once percent-decoded`() {
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;crs=wgs%384"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;cr%73=epsg2154"))
+    }
+
+    @Test
+    fun `a reference system with a trailing value is not wgs84`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84=x"))
+    }
+
+    @Test
+    fun `a semicolon inside the query is not a path parameter`() {
+        assertEquals(
+            PlaceRequest.Search("12 rue;crs=epsg2154"),
+            parsePlaceUri("geo:0,0?q=12+rue;crs=epsg2154"),
+        )
+    }
+
+    @Test
+    fun `a query written in the path of a geo uri is not a query`() {
+        // Without a "?", nothing in a geo: body is a query parameter.
+        assertEquals(PlaceRequest.Point(lille), parsePlaceUri("geo:50.6371,3.0630;u=35&q=12+rue"))
+        // google.navigation: still puts its parameters straight in the body.
+        assertEquals(
+            PlaceRequest.Search("gare de Lille"),
+            parsePlaceUri("google.navigation:q=gare+de+Lille"),
+        )
+    }
+
+    @Test
+    fun `a geo uri under another reference system in shared text is set aside whole`() {
+        // Its numbers, read again as a bare pair, would be taken for WGS 84
+        // when the link said otherwise (SPEC §7.8).
+        assertEquals(
+            PlaceRequest.Search("Rendez-vous ce soir"),
+            findPlaceInText("Rendez-vous geo:50.6371,3.0630;crs=epsg2154 ce soir"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Voir"),
+            findPlaceInText("Voir geo:1.5,2.5;crs=epsg2154."),
+        )
+    }
+
+    @Test
+    fun `a text holding only a foreign-system link is a search, never a point`() {
+        // The search finds nothing and says so, with the text in its field
+        // (SPEC §7.8); the link's numbers are never read as a pair.
+        assertEquals(
+            PlaceRequest.Search("geo:50.6371,3.0630;crs=epsg2154"),
+            findPlaceInText("geo:50.6371,3.0630;crs=epsg2154"),
+        )
+        assertEquals(
+            PlaceRequest.Search("(geo:50.6371,3.0630;crs=epsg2154)."),
+            findPlaceInText("(geo:50.6371,3.0630;crs=epsg2154)."),
+        )
+    }
+
+    @Test
+    fun `the query of a refused geo uri in shared text is not searched for`() {
+        assertEquals(
+            PlaceRequest.Search("geo:0,0;crs=epsg2154"),
+            findPlaceInText("geo:0,0;crs=epsg2154?q=12+rue+Nationale"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Ici :"),
+            findPlaceInText("Ici : geo:0,0;crs=epsg2154?q=12+rue+Nationale"),
+        )
+    }
+
+    @Test
+    fun `what the text says beside a refused geo uri is still read`() {
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 ou plutôt 50.6371, 3.0630"),
+        )
+        assertEquals(
+            PlaceRequest.Search("12 rue Nationale, Lille"),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 12 rue Nationale, Lille"),
+        )
+        // A readable URI after a refused one is still the place.
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("geo:1.5,2.5;crs=epsg2154 sinon geo:50.6371,3.0630"),
+        )
+    }
+
+    @Test
+    fun `the punctuation closing a geo uri in shared text is not part of it`() {
+        assertEquals(
+            PlaceRequest.Point(lille),
+            findPlaceInText("Rendez-vous ici : geo:50.6371,3.0630."),
+        )
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici (geo:50.6371,3.0630)"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici <geo:50.6371,3.0630>"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("Ici geo:50.6371,3.0630, à midi"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("« geo:50.6371,3.0630 »"))
+        assertEquals(
+            PlaceRequest.Point(lille, "Grand-Place"),
+            findPlaceInText("Ici : geo:0,0?q=50.6371,3.0630(Grand-Place)."),
+        )
+    }
+
+    @Test
+    fun `a bracket the link opened itself is kept`() {
+        assertEquals(PlaceRequest.Search("Gare (Lille)"), findPlaceInText("geo:0,0?q=Gare+(Lille)"))
+        assertEquals(
+            PlaceRequest.Search("Gare (Lille)"),
+            findPlaceInText("(geo:0,0?q=Gare+(Lille))"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Gare (Lille)"),
+            findPlaceInText("Voir geo:0,0?q=Gare+(Lille)."),
+        )
+        assertEquals(
+            PlaceRequest.Point(lille, "Gare (Nord)"),
+            findPlaceInText("geo:0,0?q=50.6371,3.0630(Gare+(Nord))"),
+        )
+        assertEquals(
+            PlaceRequest.Point(lille, "Gare (Nord)"),
+            findPlaceInText("(geo:0,0?q=50.6371,3.0630(Gare+(Nord)))"),
+        )
+    }
+
+    @Test
+    fun `a quotation mark the link opened itself is kept`() {
+        assertEquals(PlaceRequest.Search("«Gare»"), findPlaceInText("geo:0,0?q=«Gare»"))
+        assertEquals(PlaceRequest.Search("“Gare”"), findPlaceInText("geo:0,0?q=“Gare”."))
+        assertEquals(PlaceRequest.Search("‹Gare›"), findPlaceInText("geo:0,0?q=‹Gare›"))
+        assertEquals(PlaceRequest.Point(lille), findPlaceInText("«geo:50.6371,3.0630»"))
+    }
+
+    @Test
+    fun `a link is taken out where it was found, not wherever it recurs`() {
+        // The first link begins the second: taken out by value, it cut the
+        // second one short and left its last letter behind.
+        assertEquals(
+            PlaceRequest.Search("geo:1.5,2.5;crs=a geo:1.5,2.5;crs=ab"),
+            findPlaceInText("geo:1.5,2.5;crs=a geo:1.5,2.5;crs=ab"),
+        )
+        assertEquals(
+            PlaceRequest.Search("Voir et rue Nationale"),
+            findPlaceInText("Voir geo:1.5,2.5;crs=a et geo:1.5,2.5;crs=ab rue Nationale"),
+        )
+    }
+
+    @Test
+    fun `an unreadable link other than a foreign system stays in the text`() {
+        // Only a link refused for its reference system is taken out; any
+        // other is read around as it always was.
+        assertEquals(PlaceRequest.Search("geo:999,999"), findPlaceInText("geo:999,999"))
+        assertEquals(
+            PlaceRequest.Search("Voir geo:abc,def rue Nationale"),
+            findPlaceInText("Voir geo:abc,def rue Nationale"),
+        )
+        assertEquals(
+            PlaceRequest.Search("google.navigation:mode=b"),
+            findPlaceInText("google.navigation:mode=b"),
+        )
+    }
+
+    @Test
+    fun `taking links out leaves single spaces and keeps line breaks`() {
+        assertEquals(
+            PlaceRequest.Search("A B"),
+            findPlaceInText("A geo:1.5,2.5;crs=epsg2154 geo:3.5,4.5;crs=epsg2154 B"),
+        )
+        assertEquals(
+            PlaceRequest.Search("A\n\nB"),
+            findPlaceInText("A\ngeo:1.5,2.5;crs=epsg2154\nB"),
+        )
+    }
+
+    @Test
+    fun `a percent sign before a signed number is not an escape`() {
+        assertEquals(PlaceRequest.Search("a%-1b"), parsePlaceUri("geo:0,0?q=a%-1b"))
+        // "%+1" is no escape either: the sign stays a plus, read as a space.
+        assertEquals(PlaceRequest.Search("a% 1b"), parsePlaceUri("geo:0,0?q=a%+1b"))
+    }
+
+    @Test
+    fun `a malformed escape in a reference system is refused without failing`() {
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=%ZZ"))
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84%"))
+    }
+
+    @Test
+    fun `a plus in a path parameter is a plus, not a space`() {
+        // RFC 5870 keeps it literal; only a query reads it as a space.
+        assertNull(parsePlaceUri("geo:50.6371,3.0630;crs=wgs84+"))
+    }
+
+    @Test
     fun `an address under another reference system is refused with it`() {
         // The whole link is refused, query included (SPEC §7.8).
         assertNull(parsePlaceUri("geo:0,0;crs=epsg2154?q=12+rue+Nationale"))
