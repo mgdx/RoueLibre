@@ -64,4 +64,39 @@ class OpeningCheckTest {
         rule.checkAsked()
         assertFalse(rule.calledFor(nothing))
     }
+
+    /**
+     * A screen opened for a place another application sent (SPEC §7.8), its
+     * city half installed when the process died: the model comes back new,
+     * and the opener's check is asked again — not left behind a "Check for
+     * updates" that hides two sets still missing.
+     */
+    @Test
+    fun `a screen opened to check checks again after the death of the process`() {
+        val beforeDeath = OpeningCheck()
+        assertTrue(beforeDeath.calledByOpener())
+        beforeDeath.checkAsked()
+
+        val afterDeath = OpeningCheck()
+        assertFalse(afterDeath.calledFor(tilesOnly))
+        assertTrue(afterDeath.calledByOpener())
+    }
+
+    /** A rotation keeps the model: the opener's check is not asked twice. */
+    @Test
+    fun `a screen opened to check does not check again on a rotation`() {
+        val rule = OpeningCheck()
+        assertTrue(rule.calledByOpener())
+        rule.checkAsked()
+        assertFalse(rule.calledByOpener())
+    }
+
+    /** Nothing installed: the opening already checked, the opener adds nothing. */
+    @Test
+    fun `the opener does not double the check of an empty city`() {
+        val rule = OpeningCheck()
+        assertTrue(rule.calledFor(nothing))
+        rule.checkAsked()
+        assertFalse(rule.calledByOpener())
+    }
 }

@@ -314,11 +314,23 @@ fun DataManifest.refusalFor(supportedFormatVersion: Int, servedNetwork: String?)
  * screen does not ask a second time. A check already asked for by whoever
  * opened the screen spends it as well.
  *
+ * **A screen opened to check** — from the welcome screen, the city choice or
+ * for a place another application sent (SPEC §7.8, §7.9) — checks once per
+ * opening too, whatever is installed. The rule lives with the model, which
+ * the system keeps across a rotation and loses with the process: a rotation
+ * does not ask again, and a screen brought back after the process died, its
+ * city half installed, reads the manifest again and offers the rest at once
+ * instead of a "Check for updates" that hides two sets still missing.
+ *
  * Kept out of the view model so that a test can hold the rule.
  */
 class OpeningCheck {
 
     private var spent = false
+
+    private var asked = false
+
+    private var openerHeard = false
 
     /**
      * Whether this inventory, read as the screen opens, calls for a check.
@@ -331,9 +343,22 @@ class OpeningCheck {
         return installed.isEmpty()
     }
 
+    /**
+     * Whether the screen, opened to check, still has its check to ask for.
+     *
+     * `true` at most once, and not when a check has already been asked for
+     * during this opening.
+     */
+    fun calledByOpener(): Boolean {
+        if (openerHeard) return false
+        openerHeard = true
+        return !asked
+    }
+
     /** A check has been asked for: opening the screen has nothing left to ask. */
     fun checkAsked() {
         spent = true
+        asked = true
     }
 }
 
@@ -512,6 +537,15 @@ class StorageViewModel(
      */
     fun checkForUpdates() {
         readManifest(announceMissingCity = true)
+    }
+
+    /**
+     * Checks the published manifest because the screen was opened to check
+     * (SPEC §7.8, §7.9): once per opening, a rotation asking nothing more —
+     * see [OpeningCheck].
+     */
+    fun checkOnOpening() {
+        if (openingCheck.calledByOpener()) readManifest(announceMissingCity = true)
     }
 
     /**

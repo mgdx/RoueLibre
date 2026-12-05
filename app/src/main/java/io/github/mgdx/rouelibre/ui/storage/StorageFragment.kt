@@ -169,9 +169,12 @@ class StorageFragment : Fragment() {
         // user has just pressed the download button, and asking them to confirm
         // it again here would be one more door. A city with nothing installed
         // is checked on opening whatever the way in — the model decides that
-        // on the store's own reading (see `OpeningCheck`).
-        if (savedInstanceState == null && arguments?.getBoolean(ARGUMENT_CHECK_ON_OPEN) == true) {
-            viewModel.checkForUpdates()
+        // on the store's own reading (see `OpeningCheck`). The model, not the
+        // saved state, says whether this opening has checked: a rotation keeps
+        // it, the death of the process does not, and a city half installed
+        // when the process died is offered the rest as the screen comes back.
+        if (arguments?.getBoolean(ARGUMENT_CHECK_ON_OPEN) == true) {
+            viewModel.checkOnOpening()
         }
 
         listenForAnswers()
