@@ -9,6 +9,20 @@ also records what has no visible effect.
 
 ## [Unreleased]
 
+## [1.6.1]
+
+The release of received places and of the rider's position. A place another
+application sends from beyond the city served is taken up by the city that
+covers it — switched to when installed, offered for download otherwise. A
+coarse or ageing position no longer passes for a precise one: the map is
+framed so that its circle fits, backs off when the circle grows past the
+screen, and drops the circle and then the point once they say nothing true;
+a location permission refused for good points to the settings. Coastal maps
+draw their sea, the map opens on its stations whatever the shape of the
+screen, and downloads hold together through partial files, changes of city
+and the death of the process. Roquetas de Mar, Schleswig and Brittany's
+BreizhGo are served.
+
 ### Added
 
 - **Roquetas de Mar, Schleswig and Brittany are served.** The survey of
@@ -32,11 +46,206 @@ also records what has no visible effect.
   configuration names none. The city list says "BreizhGo — Bretagne", the
   region rather than Quimper, the largest town of the box the survey drew,
   on the owner's decision, and the map opens on Lorient, its most populous
-  cluster and the only town with two stations. The survey names Roquebike's operator
-  after its postal address and Schleswig's network after its district; both
-  take the operator's name, nextbike GmbH and Donkey Republic, as their
-  sibling cities do. The catalogue holds 365 networks; the README figures and
-  the catalogue are derived again.
+  cluster and the only town with two stations. The survey names Roquebike's
+  operator after its postal address and Schleswig's network after its
+  district; both take the operator's name, nextbike GmbH and Donkey
+  Republic, as their sibling cities do. The catalogue holds 365 networks;
+  the README figures and the catalogue are derived again.
+- **A place received from beyond the city is taken up by the city that
+  serves it** (`SPEC.md` §7.8). A pure function of `:core` settles which city
+  of the catalogue covers the place — the city in service, another city
+  installed, a city still to install, or none — covered meaning inside the
+  box the routing graph is cut from; overlaps go to the city in service,
+  then an installed city, then the nearest station, centre, name and
+  identifier, so the answer never depends on the file's order. A city counts
+  as installed only with every set on the device, and one in service that
+  is served no more covers nothing. An installed city is put into service,
+  every screen dropped first, and the link handled as usual; a city to
+  install is offered over the map showing the place, and accepted, the
+  storage screen hands the place back once every set is in. A refusal — Back
+  or a tap outside the question count as one — leaves the place on the map
+  with the sentence saying it lies outside, as before. Leaving the storage
+  screen before the install ends brings the city left back, every screen
+  rebuilt at once and the main map on the framing last left, however many
+  installs were given up, a given-up city's directory deleted when nothing
+  reached it; a link arriving meanwhile keeps the install when its place
+  lies in that city. The whole of it moves out of `MainActivity` into
+  `ReceivedPlaceCity`; questions can now be withdrawn when what they asked
+  about is gone.
+- **A location permission refused for good points to the settings**
+  (`SPEC.md` §7.1). After "don't ask again" Android turns every request down
+  at once and shows nothing: "locate me" on both maps, "nearest station
+  first", "my position" in a journey field and locating oneself on the city
+  screen did nothing visible. The five presses share one
+  `LocationPermissionRequest`, which reads the rationale flag just before
+  and just after the request (`RefusalReading`, pure and tested on the
+  JVM); false on both sides, a cancelled request or an overlay that never
+  raises the flag, it says location isn't allowed and offers a Settings
+  button opening the application's page. The map's own unprompted request
+  never points anywhere, and an answer after a rebuild only ever gives the
+  ordinary sentence. Worded in each translation's own register; the Spanish
+  sentence is shortened to fit its snackbar at twice the text size.
+- **The map backs off when the followed circle grows past the screen**
+  (`SPEC.md` §7.1, §7.4). A point precise to eight metres could give way
+  half a minute later to a fix eight hundred metres wide whose circle veiled
+  the map from edge to edge until "locate me". The main map and the journey
+  result now frame such a circle as "locate me" would — zooming out only,
+  the user's point in view, a circle seen to fit before, a gesture dropping
+  it — once the camera rests or the style arrives. A station's or a bike's
+  sheet, or a point being picked, holds the framing; the growth is owed and
+  weighed again when the sheet closes, and a turn of the phone carries what
+  is owed, and whether the point was in view, through a view model scoped to
+  the main map. Leaving for another screen, the death of the process, or
+  the point leaving the map drops it.
+
+### Changed
+
+- **The map opens on its configured centre by coming closer rather than
+  moving off it** (`SPEC.md` §4, §7.1). The served area's limits kept the
+  data's edge off the screen by moving the camera's target, which pushed
+  the stations the opening framing was chosen for aside: Schleswig showed
+  in the bottom quarter of a Fairphone 3's screen. `ServedAreaCamera` now
+  zooms in as far as the box needs to hold the centre in the middle;
+  simulated over the 365 configurations, no offset is left, for at most 1.7
+  zoom steps more. The configured zoom becomes the widest the map opens at.
+- **A snackbar's message runs to six lines, justified and hyphenated by its
+  own style.** Material holds it to two lines, with an action button taking
+  its width out of them: the French refusal of location stopped at "Tu peux
+  l'autoriser da…". The house style allows six, enough for the longest
+  translation at twice the text size on a 360 dp screen, and the storage
+  screen's own four-line limit goes. Briefly left-aligned, the message is
+  justified like the rest of the running text on the owner's decision; the
+  style sets justification and hyphenation itself, since Material's layout
+  quotes a text style whose framework parent sets no hyphenation on
+  API 35 to 37.
+- **The 83 coastal networks are regenerated with their sea and published
+  as `data-2026-12`.** Their configurations take Geofabrik's current extract
+  paths, refreshed boxes and station counts, and the catalogue their sizes;
+  Stirling is left as it was, its feed answering 404. The survey of
+  30 November 2026 is in `docs/networks.md`.
+- **Data can be published after a partial regeneration**
+  (`tools/fetch_manifests.py`, `tools/publish_data.py`). Nobody keeps every
+  city's data on one disk: `fetch_manifests.py` downloads the published
+  manifest of each configured city with none in `data/out`, checks it, and
+  never overwrites a local one; a fetched manifest is published unchanged,
+  never restamped. The index release is updated in place rather than
+  deleted and re-created, which left every phone without a manifest for
+  the length of a run: changed manifests go up, the catalogue last, and it
+  is marked latest only once complete, country releases never. The run
+  refuses an index that would lose a published city, reads the index the
+  latest release serves and stops on any doubt; `--tag` has no default.
+  `build_manifest.py` never describes hidden or partial files of a routing
+  folder. Geofabrik's extracts, moved into a directory each, are named by
+  that directory under either layout, so Chicago is not given the whole
+  United States beside Illinois.
+- **The listing and the README say which networks can be served**: only
+  those publishing a public GBFS feed that needs no key, with whom to ask
+  when a city is missing. The store description now opens on the journey.
+- **`check` compiles the instrumented tests**, which run too seldom for a
+  broken one to be noticed.
+
+### Fixed
+
+- **The sea is drawn on coastal maps.** OpenStreetMap holds it only as
+  coastlines, which the water layer's tag filter never turned into an
+  area: a coastal city's sea came out in the colour of the land. The split
+  water polygons of osmdata.openstreetmap.de (ODbL, credited) are cut to
+  the city's box and merged into the water layer, styled as a lake; an
+  inland box is unchanged (`SPEC.md` §4.2). `generate_all.sh` downloads and
+  caches them, resuming an interrupted transfer; `build_tiles.py` reads the
+  shapefile with the standard library, no GDAL, builds the sea in a
+  tippecanoe pass that never thins it, fails when tile-join skips a tile,
+  and refuses damaged polygons. `tools/sea_polygons.py --list-coastal`
+  names the networks to regenerate.
+- **A coarse position is no longer framed as a precise one** (`SPEC.md`
+  §7.1). With approximate location, the map was framed at the street's zoom
+  on a fix a kilometre wide, nothing of its circle visible but a darkened
+  map. "Locate me" on both maps and the opening on a held position now
+  stop at the zoom where the circle fits in three fifths of the view's
+  shorter side (`zoomShowingUncertainty` in `:core`, `framingOnFix`), and a
+  move waiting for the map keeps that zoom. The journey result's "locate
+  me" goes through its track's camera, honouring the system's "remove
+  animations".
+- **The position shown is the one the device holds now** (`SPEC.md` §7.1).
+  The uncertainty circle is withdrawn with the fix's greying instead of
+  staying drawn full beside a grey point, point and circle computed from
+  one staleness. Switching location off, or the permission read back as
+  withdrawn, withdraws the point, and nothing sets it back; every fix is
+  weighed against the one shown (`ShownPoint`). The five-metre threshold
+  goes, so a first 70 m circle shrinks to the 6 m the satellites reach. A
+  fix the system replays to a new listener is turned down past ten seconds
+  for "locate me" and two minutes for following (`PositionFix`); an
+  approximate fix, refreshed by Android every ten minutes, is aged from that
+  refresh, ends the wait at once, and greys at eleven minutes. Nothing
+  found with location on now speaks of the signal rather than asking to
+  switch location on.
+- **A map whose style is replaced no longer writes into the old one.** The
+  position display's pending greying or glide, and the searched point's
+  source, could reach a replaced style's freed sources; a `PerStyle`
+  delegate now releases them whenever the layers are replaced or cleared.
+- **A loading map is covered with the style's land, not MapLibre's
+  cream** (`SPEC.md` §7.0). A cold start in the dark theme showed a second
+  and a half of light cream; the three map views now load on
+  `@color/map_land`, and a JVM test holds every layout to it.
+- **A received place outside the city leaves the camera where it was**
+  (`SPEC.md` §7.8). The camera, penned in the city's box, stopped at its
+  nearest corner at an address's zoom and framed fields at Wavrin as a
+  place in Paris; the map showing the place also jumped back to the
+  opening framing instead of where the main map was left.
+- **A journey opened right after a change of city waits for its stations.**
+  An emptied station cache is filled once from the network, bounded to
+  fifteen seconds, instead of reporting no station known; a GBFS request is
+  now cancelled with its coroutine, where the socket's timeouts stretched
+  that wait to thirty-five seconds. The city in service and the dataset
+  store are read and changed under one lock: Paris's storage screen, put
+  into service for a received place, listed Lille's 44.1 MB as its own.
+- **A capacity contradicting the station's counts is hidden** (`SPEC.md`
+  §4.1). A capacity of nought, or one below the free docks counted, is no
+  longer printed in the list, the sheet or the journey's detail: BreizhGo's
+  Lorient station read "0 docking points" under "10 bikes". Bikes past the
+  capacity are real (Frelo, Vélib') and leave it shown. The rule is applied
+  at display, not in the parser.
+- **About credits the addresses to the source the city served names**
+  (`SPEC.md` §4.5). It named the Base Adresse Nationale whatever the city,
+  though 293 of the 365 configurations build their index from
+  OpenStreetMap; with no city served, or a source unknown, both lines stay.
+- **The address search finds the index installed while it was away.** The
+  "needs the address index" state stayed after the index was installed
+  from the storage screen; the screen now follows the index's live signal,
+  and a query typed before it arrived is run again through the typing
+  pipeline.
+- **A link is not replayed when the task is reopened from the recents**
+  (`SPEC.md` §7.8). Android restarted the activity with the task's base
+  intent and its old `geo:` link, reopening its journey; an intent launched
+  from history is now swapped for the launcher's own, so the city proposal
+  of §15.1 is no longer withheld either.
+- **`geo:` links follow RFC 5870** (`SPEC.md` §7.8). An altitude, `;u=` and
+  other parameters are ignored rather than refused; only a reference system
+  other than WGS 84, decoded and trimmed, refuses the link. In shared text,
+  such a link is taken out where found before a pair or an address is
+  looked for, closing punctuation is left out of a link unless it opened
+  its own brackets or quotation marks, and a text holding nothing else
+  says nothing is found.
+- **Partial downloads resume only for the file they began, and never block
+  the download** (`SPEC.md` §4.4). A partial file already at its size is
+  judged by its digest without a request, and a resumption refused in 416
+  starts again from the first byte, where every press failed. Partial files
+  are named by the expected digest, since the working directory is shared
+  by every city: what Paris left of its tiles was resumed for Châtellerault.
+  One lock in `DatasetTransfer` orders transfers, changes of city and
+  deletions (`CityDeletion`): a press while a transfer stops waits its
+  turn, a transfer started during a change of city is abandoned with it,
+  the "Download anyway" exemption is spent once, and a change or deletion
+  is neither cut short by a rotation nor carried on into a screen gone.
+- **The storage screen checks again when brought back after the death of
+  the process** (`SPEC.md` §4.4, §7.8, §7.9). Opened to check, it skipped
+  the check on any saved state, and a city half installed then offered only
+  "Check for updates"; the view model now decides it alone
+  (`OpeningCheck`).
+- **The storage screen no longer crashes when a manifest is read after a
+  rotation.** `StorageViewModel.Factory` reached the container through the
+  first fragment; it is now read once and captured on its own, as in the
+  station and street bike sheets.
 
 ## [1.6.0]
 
