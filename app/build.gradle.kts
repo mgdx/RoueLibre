@@ -97,6 +97,7 @@ val publishedVersionNames = mapOf(
     15 to "1.5.1",
     16 to "1.5.2",
     17 to "1.6.0",
+    18 to "1.6.1",
 )
 
 /**
@@ -136,12 +137,12 @@ android {
         // leaves it unable to tell one release from the next. The
         // architectures derive their own codes from it below, so the value is
         // still written once.
-        versionCode = 17
-        // Networks without docks: journeys end again where full stations or
-        // zones take bikes back, and the rider can settle it by hand. The
-        // station list gains the map's controls and the favourites at its
-        // head; Mainz is served and Pau comes back. See CHANGELOG.md.
-        versionName = "1.6.0"
+        versionCode = 18
+        // Location, received places and downloads made dependable: the
+        // position and its circle follow the fix's age, a geo: link opens in
+        // the city that serves it, and partial downloads no longer block or
+        // cross cities. Three networks join. See CHANGELOG.md.
+        versionName = "1.6.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
